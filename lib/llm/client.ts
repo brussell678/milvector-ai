@@ -403,7 +403,7 @@ export async function generateImage(args: {
   try {
     const response = await client.images.generate(
       {
-        model: "gpt-image-1",
+        model: env.IMAGE_MODEL,
         prompt: args.prompt,
         size: args.size ?? "1536x1024",
         quality: args.quality ?? "medium",
