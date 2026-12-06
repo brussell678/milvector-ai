@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## LinkedIn banners are working again {fix} {requested} {draft}
+Making a banner in the LinkedIn Builder was failing with an error. A member reported it, and it is fixed: the image service MilVector used was retired, and banners now come from its newer replacement, faster than before. If your banner failed, try it again.
+
 ## Publish your card right where you finish {improvement} {requested} {draft}
 The save bar at the bottom of the business card builder now shows whether your card is a draft or live. Finish your card and tap Save and Publish without scrolling back to the top, or save a draft for later.
 
