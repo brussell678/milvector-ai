@@ -37,7 +37,7 @@ MilVector is the fastest way to add credibility to the RIG name. It has to be to
 5. **My Plan is an interactive TEEP / POA&M**, inspired by monday.com timelines, with a phone version that opens a bottom sheet on tap.
 6. **Evaluations are never scheduled on a calendar.** FITREPs and EVALs close annually (semiannually for some grades) on a date set by grade, or on occasions that cannot be predicted (change of reporting senior, TAD over 30 days, grade change, and others). Only the annual report can be placed, from the member's grade. Everything else is "upload when it closes."
 7. **Light and dark mode switchable from every screen.**
-8. **RIG branding everywhere:** the RIG watermark (as on the live site and RIG Suite), a "Russell Innovation Group product" credit in the sidebar, and a footer whose copyright is held by Russell Innovation Group LLC.
+8. **RIG branding everywhere:** the RIG watermark (as on the live site and RIG Suite) and a footer whose copyright is held by Russell Innovation Group LLC. (Changed at the Phase 1 gate, 2026-12-08: the sidebar credit was removed because it made the sidebar look cluttered. The link to the RIG site lives in the public footer.)
 9. **Tool pages are not redesigned in this effort.** They get the new shell and lose their dark heroes; their contents get critiqued live afterwards.
 
 ## 3. Out of scope
@@ -97,7 +97,8 @@ Acceptance: `npm run check` passes; no visible change yet.
   - **My Plan** (label change only; the route stays `/app/timeline`).
   - **My Files** (active for `/app/documents` and `/app/library`).
   - Divider, then **Community** (unread badge) and **Knowledge Base**.
-  - Footer: **theme toggle row** ("Dark mode" / "Light mode"), What's New, Support, Donate, Admin (admins only), the profile row (name, "Profile and settings"), and the RIG credit ("A Russell Innovation Group product", RIG mark, links to https://www.russell-innovation-group.com; the mark inverts in dark mode).
+  - Under the logo (changed at the Phase 1 gate, 2026-12-08): a theme icon button beside the wordmark, then the profile row (name, "Profile and settings") with a Sign out icon button beside it.
+  - Footer: What's New, Support, Donate, Admin (admins only). No RIG credit in the sidebar.
 - **1.2 Phone:**
   - A slim sticky top bar: logo, theme toggle icon button (44px target), avatar linking to Profile.
   - A fixed bottom tab bar: **Home · AI Tools · Plan · Files · More**. The AI Tools icon is the sparkle in `--accent`. It respects `env(safe-area-inset-bottom)`.
@@ -139,7 +140,7 @@ Acceptance:
   - **Bottom line 1:** "© {year} Russell Innovation Group LLC. All rights reserved. MilVector AI is a product of Russell Innovation Group LLC."
   - **Bottom line 2:** "MilVector AI is not affiliated with or endorsed by the Department of Defense, the Department of the Navy, the U.S. Marine Corps, or any other branch. AI-generated content can be wrong; check it before you rely on it."
   - Footer text must pass contrast (the live bottom bar is 22% white).
-  - The workspace shows the RIG credit in the sidebar, not the full footer.
+  - The workspace shows neither the full footer nor a sidebar credit; the RIG watermark stays behind its content.
 - **2.6 Terms of Use page** at `/terms`. Claude drafts it. It goes live, and the footer link appears, only through the sign-off process in section 9. It should cover: no affiliation with DoD, AI output may be wrong, the member owns their uploads and can delete them (account deletion already exists), no CUI or classified material in uploads, acceptable use, and limitation of liability.
 
 ### Phase 3: Home

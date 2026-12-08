@@ -2122,11 +2122,19 @@ summary:focus-visible,
   }
 }
 
+.ws-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 0 12px 10px;
+}
+
 .ws-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 10px 24px;
+  min-width: 0;
   font-size: 17px;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -2305,12 +2313,22 @@ summary:focus-visible,
   font-weight: 600;
 }
 
-.ws-profile {
+.ws-account {
   display: flex;
   align-items: center;
+  gap: 2px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.ws-profile {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
   gap: 10px;
-  margin-top: 6px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: 8px;
   color: var(--foreground);
 }
@@ -2339,29 +2357,6 @@ summary:focus-visible,
 .ws-avatar {
   width: 32px;
   height: 32px;
-}
-
-.ws-rig-credit {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 12px 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.ws-rig-credit:hover {
-  color: var(--foreground);
-}
-
-.ws-rig-mark {
-  height: 18px;
-  width: auto;
-  opacity: 0.75;
-}
-
-:root[data-theme="dark"] .ws-rig-mark {
-  filter: invert(1);
 }
 
 /* Phone top bar */
