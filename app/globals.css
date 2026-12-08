@@ -2808,7 +2808,7 @@ summary:focus-visible,
   align-items: flex-start;
   gap: 14px;
   padding: 16px 18px;
-  color: var(--fg);
+  color: var(--foreground);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -3113,7 +3113,7 @@ button.home-check::after {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  color: var(--fg);
+  color: var(--foreground);
 }
 
 .home-thread:hover .home-thread-title {
@@ -3526,7 +3526,8 @@ button.home-check::after {
 
 .plan-segment {
   display: flex;
-  flex: 1;
+  /* auto basis, so the two groups wrap to their own rows on a phone */
+  flex: 1 1 auto;
   padding: 3px;
   border-radius: 10px;
   background: var(--line-soft);
@@ -3535,7 +3536,7 @@ button.home-check::after {
 .plan-segment button {
   flex: 1;
   min-height: 38px;
-  padding: 0 14px;
+  padding: 0 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -3599,13 +3600,13 @@ button.home-check::after {
 
 .plan-axis {
   position: relative;
-  height: 30px;
+  height: 52px;
   border-bottom: 1px solid var(--line-soft);
 }
 
 .plan-tick {
   position: absolute;
-  top: 8px;
+  top: 6px;
   padding-left: 3px;
   font-size: 11px;
   font-weight: 500;
@@ -3615,7 +3616,7 @@ button.home-check::after {
 
 .plan-tick[data-year] {
   font-weight: 700;
-  color: var(--fg);
+  color: var(--foreground);
 }
 
 .plan-lane {
@@ -3636,10 +3637,14 @@ button.home-check::after {
   display: flex;
   align-items: center;
   gap: 6px;
+  padding: 1px 6px 1px 2px;
+  border-radius: 4px;
+  background: var(--panel);
   font-size: 11px;
   font-weight: 700;
   color: var(--lane);
   pointer-events: none;
+  z-index: 4;
 }
 
 .plan-lane-tag .plan-lane-dot {
@@ -3660,6 +3665,7 @@ button.home-check::after {
   white-space: nowrap;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+  z-index: 2;
 }
 
 .plan-bar {
@@ -3711,6 +3717,16 @@ button.home-check::after {
   background: var(--lane-soft);
 }
 
+.plan-mile[data-edge] {
+  margin-left: 0 !important;
+}
+
+.plan-mile-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .plan-mile[data-status="done"] .plan-mile-label {
   text-decoration: line-through;
   opacity: 0.8;
@@ -3724,8 +3740,8 @@ button.home-check::after {
 
 .plan-bar[data-selected],
 .plan-mile[data-selected] {
-  box-shadow: 0 0 0 3px var(--fg), 0 6px 16px rgba(26, 31, 27, 0.2);
-  z-index: 2;
+  box-shadow: 0 0 0 3px var(--foreground), 0 6px 16px rgba(26, 31, 27, 0.2);
+  z-index: 3;
 }
 
 .plan-bar[data-preview],
@@ -3737,15 +3753,16 @@ button.home-check::after {
 .plan-today,
 .plan-eas {
   position: absolute;
-  top: 24px;
+  top: 52px;
   bottom: 0;
   width: 2px;
   pointer-events: none;
-  z-index: 3;
+  /* behind the items, so a line never strikes through a label */
+  z-index: 1;
 }
 
 .plan-today {
-  background: var(--fg);
+  background: var(--foreground);
 }
 
 .plan-eas {
@@ -3755,7 +3772,7 @@ button.home-check::after {
 .plan-today span,
 .plan-eas span {
   position: absolute;
-  top: -2px;
+  top: -24px;
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 10px;
@@ -3764,14 +3781,28 @@ button.home-check::after {
   white-space: nowrap;
 }
 
+.plan-today[data-align="center"] span,
+.plan-eas[data-align="center"] span {
+  left: 1px;
+  transform: translateX(-50%);
+}
+
+.plan-today[data-align="start"] span,
+.plan-eas[data-align="start"] span {
+  left: 0;
+}
+
+.plan-today[data-align="end"] span,
+.plan-eas[data-align="end"] span {
+  right: 0;
+}
+
 .plan-today span {
-  left: -18px;
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--foreground);
+  color: var(--background);
 }
 
 .plan-eas span {
-  right: 0;
   background: var(--btn-bg);
   color: var(--btn-fg);
 }
@@ -3959,7 +3990,7 @@ button.home-check::after {
   font-size: 15px;
   font-weight: 600;
   text-align: left;
-  color: var(--fg);
+  color: var(--foreground);
   cursor: pointer;
 }
 
@@ -4028,7 +4059,7 @@ button.plan-check::after {
 .plan-action-secondary {
   border: 1px solid var(--line-strong);
   background: var(--panel);
-  color: var(--fg);
+  color: var(--foreground);
   font-weight: 600;
 }
 
@@ -4077,7 +4108,7 @@ button.plan-check::after {
   background: none;
   font: inherit;
   text-align: left;
-  color: var(--fg);
+  color: var(--foreground);
   cursor: pointer;
 }
 
@@ -4159,7 +4190,7 @@ button.plan-check::after {
   }
 
   .plan-axis-spacer {
-    height: 44px;
+    height: 60px;
     border-bottom: 1px solid var(--line-soft);
   }
 
@@ -4181,11 +4212,11 @@ button.plan-check::after {
   }
 
   .plan-axis {
-    height: 44px;
+    height: 60px;
   }
 
   .plan-tick {
-    top: 14px;
+    top: 10px;
     padding-left: 6px;
     font-size: 12px;
   }
@@ -4224,7 +4255,7 @@ button.plan-check::after {
 
   .plan-today,
   .plan-eas {
-    top: 34px;
+    top: 60px;
   }
 
   .plan-detail {
@@ -4241,4 +4272,38 @@ button.plan-check::after {
     width: 230px;
     flex-shrink: 0;
   }
+}
+
+/* Sign-in page: plain links between sign in, sign up, reset and email link */
+.auth-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth-switch {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* Phone header: Sign in always in reach, beside the menu */
+.mobile-signin {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--foreground);
 }

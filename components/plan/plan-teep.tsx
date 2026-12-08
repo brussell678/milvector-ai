@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Sheet } from "@/components/ui/sheet";
 import { PlanDetail, StatusPill } from "@/components/plan/plan-detail";
-import { axisFor, axisTicks, placeLane, type PlanItem, type PlanModel, type PlanStatus, type PlanView } from "@/lib/plan-teep";
+import { axisFor, axisTicks, earlierMarker, placeLane, type PlanItem, type PlanModel, type PlanStatus, type PlanView } from "@/lib/plan-teep";
 import type { LaneId } from "@/lib/plan";
 
 // My Plan as a TEEP (docs/SHELL_REDESIGN_PRD.md 4.3 to 4.5): lanes across
@@ -26,6 +26,24 @@ function useIsPhone() {
 
 const number = new Intl.NumberFormat("en-US");
 
+const VIEWS: { id: PlanView; label: string }[] = [
+  { id: "quarter", label: "3 months" },
+  { id: "year", label: "12 months" },
+  { id: "all", label: "Whole plan" },
+];
+
+/**
+ * Where a TODAY or EAS label sits against its line: centred, or pushed to one
+ * side so it stays inside the timeline and clear of the other label.
+ */
+function markerAlign(leftPx: number, widthPx: number, otherPx: number | null, labelPx: number): "center" | "start" | "end" {
+  const half = labelPx / 2;
+  if (leftPx < half + 2) return "start";
+  if (leftPx > widthPx - half - 2) return "end";
+  if (otherPx !== null && Math.abs(otherPx - leftPx) < labelPx + 4) return otherPx > leftPx ? "end" : "start";
+  return "center";
+}
+
 function itemLabel(item: PlanItem, status: PlanStatus) {
   const statusWord = status === "done" ? "done" : status === "expected" ? "expected" : "to do";
   return `${item.title}, ${item.when}, ${statusWord}`;
@@ -34,7 +52,7 @@ function itemLabel(item: PlanItem, status: PlanStatus) {
 export function PlanTeep({ model, initialCompleted }: { model: PlanModel; initialCompleted: string[] }) {
   const isPhone = useIsPhone();
   const [viewChoice, setViewChoice] = useState<PlanView | null>(null);
-  const view: PlanView = viewChoice ?? (isPhone ? "year" : "all");
+  const view: PlanView = viewChoice ?? (isPhone ? "quarter" : "all");
   const [mode, setMode] = useState<"timeline" | "list">("timeline");
   const [hidden, setHidden] = useState<ReadonlySet<LaneId>>(new Set());
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -76,9 +94,21 @@ export function PlanTeep({ model, initialCompleted }: { model: PlanModel; initia
     }
     return flat;
   }, [model]);
-  const selected = selectedId ? allItems.get(selectedId) ?? null : null;
-
   const axis = useMemo(() => axisFor(model, view), [model, view]);
+  // Open items from before the view, one marker per lane at the left edge.
+  const earlier = useMemo(() => {
+    const byLane = new Map<LaneId, PlanItem>();
+    for (const lane of model.lanes) {
+      const marker = earlierMarker(
+        model.items.filter((item) => item.lane === lane.id),
+        axis,
+        (item) => statusOf(item) !== "done"
+      );
+      if (marker) byLane.set(lane.id, marker);
+    }
+    return byLane;
+  }, [model, axis, statusOf]);
+
   const span = axis.end - axis.start;
   const pct = (ms: number) => ((ms - axis.start) / span) * 100;
   const ticks = useMemo(() => axisTicks(axis, view, isPhone), [axis, view, isPhone]);
@@ -88,14 +118,27 @@ export function PlanTeep({ model, initialCompleted }: { model: PlanModel; initia
       lanes.map((lane) => ({
         lane,
         ...placeLane(
-          model.items.filter((item) => item.lane === lane.id),
+          [...(earlier.get(lane.id) ? [earlier.get(lane.id) as PlanItem] : []), ...model.items.filter((item) => item.lane === lane.id)],
           axis,
           trackWidth,
           isPhone ? 2 : 3
         ),
       })),
-    [lanes, model.items, axis, trackWidth, isPhone]
+    [lanes, model.items, earlier, axis, trackWidth, isPhone]
   );
+
+  // Markers made on screen (earlier items, diamonds too close to tell apart)
+  // aren't in the model, so look them up where they were placed.
+  const selected = useMemo(() => {
+    if (!selectedId) return null;
+    const direct = allItems.get(selectedId);
+    if (direct) return direct;
+    for (const { placed } of laneLayouts) {
+      const hit = placed.find((item) => item.id === selectedId);
+      if (hit) return hit;
+    }
+    return null;
+  }, [selectedId, allItems, laneLayouts]);
 
   const doneCount = useMemo(() => {
     let n = 0;
@@ -131,6 +174,11 @@ export function PlanTeep({ model, initialCompleted }: { model: PlanModel; initia
 
   const todayLeft = pct(model.today);
   const easLeft = model.eas !== null ? pct(model.eas) : null;
+  const todayIn = todayLeft >= 0 && todayLeft <= 100;
+  const easIn = easLeft !== null && easLeft >= 0 && easLeft <= 100;
+  const px = (p: number) => (p / 100) * trackWidth;
+  const todayAlign = markerAlign(px(todayLeft), trackWidth, easIn ? px(easLeft as number) : null, 56);
+  const easAlign = markerAlign(easIn ? px(easLeft as number) : 0, trackWidth, todayIn ? px(todayLeft) : null, 40);
   const days = model.stats.daysToEas;
 
   const detail = selected ? (
@@ -199,9 +247,9 @@ export function PlanTeep({ model, initialCompleted }: { model: PlanModel; initia
         </div>
         <div className="plan-switches">
           <div role="group" aria-label="Time span" className="plan-segment">
-            {(isPhone ? (["year", "all"] as const) : (["all", "year"] as const)).map((v) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => setViewChoice(v)}>
-                {v === "all" ? "Whole plan" : "Next 12 months"}
+            {VIEWS.map((v) => (
+              <button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => setViewChoice(v.id)}>
+                {v.label}
               </button>
             ))}
           </div>
@@ -271,9 +319,19 @@ export function PlanTeep({ model, initialCompleted }: { model: PlanModel; initia
                     onClick: () => open(item),
                   };
                   return item.end === null ? (
-                    <button key={item.id} {...common} className="plan-mile" style={{ left: `${item.left}%`, ["--track" as string]: item.track }}>
+                    <button
+                      key={item.id}
+                      {...common}
+                      className="plan-mile"
+                      data-edge={px(item.left) < 12 || undefined}
+                      style={{ left: `${item.left}%`, ["--track" as string]: item.track }}
+                    >
                       <span className="plan-diamond" aria-hidden />
-                      {item.showLabel ? <span className="plan-mile-label">{item.short}</span> : null}
+                      {item.showLabel ? (
+                        <span className="plan-mile-label" style={item.labelMaxPx !== null ? { maxWidth: `${Math.floor(item.labelMaxPx)}px` } : undefined}>
+                          {item.short}
+                        </span>
+                      ) : null}
                     </button>
                   ) : (
                     <button
@@ -288,13 +346,13 @@ export function PlanTeep({ model, initialCompleted }: { model: PlanModel; initia
                 })}
               </div>
             ))}
-            {todayLeft >= 0 && todayLeft <= 100 ? (
-              <div className="plan-today" style={{ left: `${todayLeft}%` }} aria-hidden>
+            {todayIn ? (
+              <div className="plan-today" data-align={todayAlign} style={{ left: `${todayLeft}%` }} aria-hidden>
                 <span>TODAY</span>
               </div>
             ) : null}
-            {easLeft !== null && easLeft >= 0 && easLeft <= 100 ? (
-              <div className="plan-eas" style={{ left: `${easLeft}%` }} aria-hidden>
+            {easIn ? (
+              <div className="plan-eas" data-align={easAlign} style={{ left: `${easLeft}%` }} aria-hidden>
                 <span>EAS</span>
               </div>
             ) : null}

@@ -378,34 +378,24 @@ export function AuthForm({ initialError, initialMode, next = "/app" }: AuthFormP
                 Free for service members. All you need is an email and a password.
               </p>
             </>
+          ) : mode === "magic" ? (
+            <>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight">Sign in with an email link</h2>
+              <p className="mt-2 text-sm text-[var(--muted)]">No password needed. We&apos;ll email you a link that signs you in.</p>
+            </>
+          ) : mode === "forgot" ? (
+            <>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight">Reset your password</h2>
+              <p className="mt-2 text-sm text-[var(--muted)]">We&apos;ll email you a link to set a new one.</p>
+            </>
+          ) : mode === "update-password" ? (
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight">Set a new password</h2>
           ) : (
             <>
-              <h2 className="mt-3 text-3xl font-extrabold tracking-tight">Open your workspace</h2>
-              <p className="mt-2 text-sm text-[var(--muted)]">
-                Use email and password by default. Magic links remain available if you prefer passwordless access.
-              </p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight">Sign in</h2>
+              <p className="mt-2 text-sm text-[var(--muted)]">Welcome back. Pick up where you left off.</p>
             </>
           )}
-
-          {mode !== "update-password" ? (
-            <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 sm:grid-cols-4">
-              {([
-                ["password", "Password"],
-                ["signup", "Sign Up"],
-                ["magic", "Magic Link"],
-                ["forgot", "Reset"],
-              ] as const).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={mode === value ? "btn btn-primary !min-h-11 !py-2 text-sm" : "btn btn-secondary !min-h-11 !py-2 text-sm"}
-                  onClick={() => beginMode(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          ) : null}
 
           {mode === "password" ? (
             <form onSubmit={handlePasswordLogin} className="mt-6 space-y-4">
@@ -422,11 +412,16 @@ export function AuthForm({ initialError, initialMode, next = "/app" }: AuthFormP
                 Show password
               </label>
               <button type="submit" className="btn btn-primary w-full" disabled={loading}>
-                {loading ? "Signing in..." : "Sign In"}
+                {loading ? "Signing in..." : "Sign in"}
               </button>
-              <button type="button" className="btn btn-secondary w-full" onClick={() => beginMode("forgot")}>
-                Forgot password?
-              </button>
+              <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm">
+                <button type="button" className="auth-link" onClick={() => beginMode("forgot")}>
+                  Forgot password?
+                </button>
+                <button type="button" className="auth-link" onClick={() => beginMode("magic")}>
+                  Email me a sign-in link instead
+                </button>
+              </div>
             </form>
           ) : null}
 
@@ -451,7 +446,7 @@ export function AuthForm({ initialError, initialMode, next = "/app" }: AuthFormP
                 Show passwords
               </label>
               <button type="submit" className="btn btn-primary w-full" disabled={loading}>
-                {loading ? "Creating account..." : "Create Account"}
+                {loading ? "Creating account..." : "Create account"}
               </button>
               <p className="text-xs text-[var(--muted)]">
                 That&apos;s all we need to start. We&apos;ll ask about your service after you&apos;re in. It takes about a minute.
@@ -462,27 +457,26 @@ export function AuthForm({ initialError, initialMode, next = "/app" }: AuthFormP
           {mode === "magic" ? (
             <form onSubmit={handleMagicLink} className="mt-6 space-y-4">
               <div className="alert-base alert-info">
-                Magic links may not work on some restricted networks. Use email and password if the link does not open correctly.
+                Email links may not open on some restricted networks, like a government computer. If the link doesn&apos;t work, sign in with your password.
               </div>
               <label className="block space-y-1">
                 <span className="text-sm font-medium">Email</span>
                 <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
               </label>
               <button type="submit" className="btn btn-primary w-full" disabled={loading || cooldownSeconds > 0}>
-                {loading ? "Sending..." : cooldownSeconds > 0 ? `Retry in ${cooldownSeconds}s` : "Send Magic Link"}
+                {loading ? "Sending..." : cooldownSeconds > 0 ? `Retry in ${cooldownSeconds}s` : "Email me the link"}
               </button>
             </form>
           ) : null}
 
           {mode === "forgot" ? (
             <form onSubmit={handleForgotPassword} className="mt-6 space-y-4">
-              <p className="text-sm text-[var(--muted)]">Enter your email and we will send a password reset link.</p>
-              <label className="block space-y-1">
+                            <label className="block space-y-1">
                 <span className="text-sm font-medium">Email</span>
                 <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
               </label>
               <button type="submit" className="btn btn-primary w-full" disabled={loading || cooldownSeconds > 0}>
-                {loading ? "Sending..." : cooldownSeconds > 0 ? `Retry in ${cooldownSeconds}s` : "Send Reset Link"}
+                {loading ? "Sending..." : cooldownSeconds > 0 ? `Retry in ${cooldownSeconds}s` : "Email me a reset link"}
               </button>
             </form>
           ) : null}
@@ -505,6 +499,28 @@ export function AuthForm({ initialError, initialMode, next = "/app" }: AuthFormP
           ) : null}
 
           {notificationText && <p className={`mt-4 ${notificationClass}`}>{notificationText}</p>}
+
+          {mode === "password" ? (
+            <p className="auth-switch">
+              New to MilVector?{" "}
+              <button type="button" className="auth-link" onClick={() => beginMode("signup")}>
+                Create your free account
+              </button>
+            </p>
+          ) : mode === "signup" ? (
+            <p className="auth-switch">
+              Already have an account?{" "}
+              <button type="button" className="auth-link" onClick={() => beginMode("password")}>
+                Sign in
+              </button>
+            </p>
+          ) : mode === "magic" || mode === "forgot" ? (
+            <p className="auth-switch">
+              <button type="button" className="auth-link" onClick={() => beginMode("password")}>
+                Back to sign in with a password
+              </button>
+            </p>
+          ) : null}
 
           <p className="mt-6 text-sm text-[var(--muted)]">
             Need context first? <Link href="/platform" className="font-semibold text-[var(--accent)]">See how MilVector works</Link>

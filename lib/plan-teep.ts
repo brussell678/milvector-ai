@@ -328,12 +328,13 @@ export function buildPlan(input: {
 
 // ── Layout ──────────────────────────────────────────────────────────────
 
-export type PlanView = "all" | "year";
+export type PlanView = "quarter" | "year" | "all";
 
-/** The axis for a view: whole plan, or this month and the next 12. */
+/** The axis for a view: this month and the next 2 or 11, or the whole plan. */
 export function axisFor(model: PlanModel, view: PlanView): { start: number; end: number } {
   const t = new Date(model.today);
   const thisMonth = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1);
+  if (view === "quarter") return { start: thisMonth, end: Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 3, 1) };
   if (view === "year") return { start: thisMonth, end: Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 12, 1) };
   const start = Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - 6, 1);
   const latest = Math.max(model.eas ?? 0, ...model.items.map((item) => item.end ?? item.start), model.today + 365 * DAY);
@@ -341,43 +342,176 @@ export function axisFor(model: PlanModel, view: PlanView): { start: number; end:
   return { start, end: Date.UTC(l.getUTCFullYear(), l.getUTCMonth() + 1, 1) };
 }
 
-export type PlacedItem = PlanItem & { left: number; width: number; track: number; showLabel: boolean };
+/**
+ * Open items that ended before the view starts. They'd fall off the left
+ * edge, so the timeline gathers them into one "{n} earlier" marker per lane
+ * that opens the list. `isOpen` says whether an item still needs doing.
+ */
+export function earlierMarker(items: PlanItem[], axis: { start: number }, isOpen: (item: PlanItem) => boolean): PlanItem | null {
+  const earlier = items
+    .flatMap((item) => item.children ?? [item])
+    .filter((item) => item.kind === "task" && (item.end ?? item.start) < axis.start && isOpen(item))
+    .sort((a, b) => a.start - b.start);
+  if (!earlier.length) return null;
+  const first = earlier[0];
+  return {
+    id: `earlier:${first.lane}`,
+    lane: first.lane,
+    kind: "cluster",
+    title: `${earlier.length} earlier, still open`,
+    short: `${earlier.length} earlier`,
+    start: axis.start,
+    end: null,
+    status: "todo",
+    when: `Before ${monthYear(new Date(axis.start))}`,
+    detail: "These were due before the dates on screen and aren't marked done yet. Check off what you've already done.",
+    action: null,
+    taskId: null,
+    sources: [],
+    note: null,
+    steps: [],
+    preview: false,
+    children: earlier,
+  };
+}
+
+export type PlacedItem = PlanItem & {
+  left: number;
+  width: number;
+  track: number;
+  showLabel: boolean;
+  /** Most room a milestone's label may take, in px, before the next mark. */
+  labelMaxPx: number | null;
+};
+
+export const MARK_PX = 22; // a diamond and its padding, at the desktop size
+const LABEL_GAP_PX = 6;
+/** About 7.5px a character at 12px bold, plus a little padding. */
+export const labelTextPx = (text: string) => text.length * 7.5 + 4;
+const MIN_LABEL_PX = 34; // shorter than this, the label is dropped, not cut to a stub
 
 /**
- * Places a lane's items on the axis as percentages, in tracks so labels don't
- * collide. `pxWidth` is the timeline's width, to estimate label room.
+ * Places a lane's items on the axis as percentages, in tracks. The rule is
+ * that nothing is ever drawn on top of anything else:
+ * - a mark (bar or diamond) never overlaps another mark: when every track is
+ *   busy at that date, the lane grows a track, past `maxTracks` if it must;
+ * - a milestone label is cut to the room before the next mark on its track,
+ *   and dropped when that room is too short to read. The full title is always
+ *   in the aria-label, the detail panel and the list.
+ * `pxWidth` is the timeline's width, to estimate label room.
  */
 export function placeLane(items: PlanItem[], axis: { start: number; end: number }, pxWidth: number, maxTracks = 3): { placed: PlacedItem[]; tracks: number } {
   const span = axis.end - axis.start;
   const pct = (ms: number) => ((ms - axis.start) / span) * 100;
+  const pxToPct = (px: number) => (px / pxWidth) * 100;
   const visible = items.filter((item) => (item.end ?? item.start) >= axis.start && item.start < axis.end);
-  const trackEnds: number[] = [];
+  // Per track: where its last mark ends, where its last label ends, and that item.
+  const tracks: { markEnd: number; labelEnd: number; last: PlacedItem | null }[] = [];
   const placed: PlacedItem[] = [];
-  for (const item of [...visible].sort((a, b) => a.start - b.start)) {
+
+  // Folds a diamond into the diamond it would crowd: one marker, a list inside.
+  const mergeInto = (host: PlacedItem, item: PlanItem) => {
+    const t = tracks[host.track];
+    const children: PlanItem[] = [...(host.children ?? [{ ...host }]), ...(item.children ?? [item])];
+    const open = children.filter((child) => child.status !== "done").length;
+    Object.assign(host, {
+      id: `near:${host.lane}:${children.map((child) => child.id).join("|")}`,
+      kind: "cluster",
+      title: `${children.length} items around ${monthYear(new Date(host.start))}`,
+      short: `${children.length} items`,
+      status: open === 0 ? "done" : "todo",
+      when: whenText(children[0].start, children.length > 1 ? children[children.length - 1].start : null),
+      detail: open === 0 ? "All done." : `${open} of ${children.length} still to do.`,
+      action: null,
+      taskId: null,
+      sources: [],
+      note: null,
+      steps: [],
+      preview: children.some((child) => child.preview),
+      children,
+    });
+    const hostLabelEnd = host.left + pxToPct(labelTextPx(host.short) + MARK_PX);
+    host.showLabel = hostLabelEnd <= 100;
+    t.labelEnd = Math.max(t.markEnd, host.showLabel ? hostLabelEnd + pxToPct(LABEL_GAP_PX) : t.markEnd);
+  };
+
+  for (const item of [...visible].sort((a, b) => a.start - b.start || (a.end ?? a.start) - (b.end ?? b.start))) {
     const left = Math.max(0, pct(item.start));
-    const right = item.end === null ? left : Math.min(100, pct(item.end + DAY));
-    const width = item.end === null ? 0 : Math.max(right - left, 0.6);
-    // Room the label needs, in percent: about 7px a character plus padding.
-    const labelPct = ((item.short.length * 7 + (item.end === null ? 30 : 18)) / pxWidth) * 100;
-    const occupied = item.end === null ? labelPct : Math.max(width, Math.min(labelPct, width + labelPct));
-    let track = trackEnds.findIndex((end) => end <= left);
-    let showLabel = true;
+    const isBar = item.end !== null;
+    const right = isBar ? Math.min(100, pct((item.end as number) + DAY)) : left;
+    const width = isBar ? Math.max(right - left, 0.6) : 0;
+    const markEnd = isBar ? left + width : left + pxToPct(MARK_PX);
+    // About 7.5px a character at 12px bold; a little generous on the phone.
+    const labelPx = labelTextPx(item.short) + (isBar ? 10 : MARK_PX);
+    const labelEnd = isBar ? markEnd : left + pxToPct(labelPx);
+
+    // 1. A track that is clear of marks and labels here.
+    let track = tracks.findIndex((t) => t.labelEnd <= left);
+    // 2. Room for another track.
+    if (track === -1 && tracks.length < maxTracks) track = tracks.length;
+    // 3. A track whose mark has ended; its last label gets cut short.
     if (track === -1) {
-      if (trackEnds.length < maxTracks) {
-        track = trackEnds.length;
-        trackEnds.push(0);
-      } else {
-        // Out of room: take the track that frees first and drop the label.
-        track = trackEnds.indexOf(Math.min(...trackEnds));
-        showLabel = false;
+      let best = -1;
+      for (let i = 0; i < tracks.length; i++) {
+        if (tracks[i].markEnd > left) continue;
+        if (best === -1 || tracks[i].labelEnd < tracks[best].labelEnd) best = i;
+      }
+      track = best;
+      // Cutting the last label on that track to nothing would leave a diamond
+      // nobody can read. A diamond joins it instead; a bar takes a new row.
+      const prev = track === -1 ? null : tracks[track].last;
+      if (prev && prev.end === null && prev.showLabel && ((left - prev.left) / 100) * pxWidth - MARK_PX - LABEL_GAP_PX < MIN_LABEL_PX) {
+        if (!isBar) {
+          mergeInto(prev, item);
+          continue;
+        }
+        track = -1;
       }
     }
-    // A bar too short for its label shows it only in the panel and the list.
-    if (item.end !== null && width < labelPct * 0.8) showLabel = false;
-    trackEnds[track] = Math.max(trackEnds[track], left + (showLabel ? occupied : Math.max(width, 1.2)) + 0.4);
-    placed.push({ ...item, left, width, track, showLabel });
+    // 4. Every track has a mark here. A diamond that touches another diamond
+    //    can't be told apart from it at this scale, so the two become one
+    //    marker that opens a list. A bar gets a new track: two windows that
+    //    run at once need two rows.
+    if (track === -1 && !isBar && tracks.length >= maxTracks) {
+      const host = tracks
+        .map((t) => t.last)
+        .filter((p): p is PlacedItem => !!p && p.end === null && p.left + pxToPct(MARK_PX) > left)
+        .sort((a, b) => b.left - a.left)[0];
+      if (host) {
+        mergeInto(host, item);
+        continue;
+      }
+    }
+    if (track === -1) track = tracks.length;
+    if (track === tracks.length) tracks.push({ markEnd: 0, labelEnd: 0, last: null });
+
+    const t = tracks[track];
+    const prev = t.last;
+    if (prev && prev.end === null && t.labelEnd > left) {
+      // The label starts after the diamond and stops short of the next mark.
+      const room = ((left - prev.left) / 100) * pxWidth - MARK_PX - LABEL_GAP_PX;
+      prev.labelMaxPx = Math.max(0, room);
+      if (room < MIN_LABEL_PX) prev.showLabel = false;
+    }
+
+    // Bars hold their label inside; a bar too short for it shows it in the panel.
+    const barLabelFits = !isBar || (width / 100) * pxWidth >= labelPx * 0.8;
+    // A milestone label also stops at the right edge.
+    const edgeRoom = isBar ? null : ((100 - left) / 100) * pxWidth - MARK_PX;
+    const placedItem: PlacedItem = {
+      ...item,
+      left,
+      width,
+      track,
+      showLabel: barLabelFits && (edgeRoom === null || edgeRoom >= MIN_LABEL_PX),
+      labelMaxPx: edgeRoom,
+    };
+    t.markEnd = markEnd + pxToPct(LABEL_GAP_PX);
+    t.labelEnd = Math.max(markEnd, placedItem.showLabel ? labelEnd : markEnd) + pxToPct(LABEL_GAP_PX);
+    t.last = placedItem;
+    placed.push(placedItem);
   }
-  return { placed, tracks: Math.max(1, trackEnds.length) };
+  return { placed, tracks: Math.max(1, tracks.length) };
 }
 
 /** Month ticks for the axis: every month in a year view, every quarter otherwise. */
@@ -392,6 +526,11 @@ export function axisTicks(axis: { start: number; end: number }, view: PlanView, 
     const month = d.getUTCMonth();
     const isYear = month === 0;
     if (view === "all" && month % 3 !== 0) continue;
+    // The 3-month view has room for every month in full.
+    if (view === "quarter") {
+      ticks.push({ at, label: isYear || i === 0 ? `${MONTHS[month]} ${d.getUTCFullYear()}` : MONTHS[month], year: isYear });
+      continue;
+    }
     // The phone's year view uses single letters so twelve months fit.
     const label = compact && view === "year"
       ? MONTHS[month][0]

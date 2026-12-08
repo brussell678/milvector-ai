@@ -1,8 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { axisFor, axisTicks, buildPlan, placeLane, whenText, type PlanTaskInput } from "@/lib/plan-teep";
+import { axisFor, axisTicks, buildPlan, earlierMarker, labelTextPx, MARK_PX, placeLane, whenText, type PlacedItem, type PlanTaskInput } from "@/lib/plan-teep";
 
 const now = new Date("2026-12-08T15:00:00Z");
 const planStart = new Date("2026-12-08T00:00:00Z");
+
+/** What a placed item covers on screen, in px: its mark, plus its label if shown. */
+function extent(item: PlacedItem, px: number): [number, number] {
+  const left = (item.left / 100) * px;
+  if (item.end !== null) return [left, left + (item.width / 100) * px];
+  const label = item.showLabel ? Math.min(labelTextPx(item.short), item.labelMaxPx ?? Infinity) : 0;
+  return [left, left + MARK_PX + label];
+}
+
+function expectNoOverlap(placed: PlacedItem[], px: number) {
+  for (const a of placed) {
+    for (const b of placed) {
+      if (a === b || a.track !== b.track) continue;
+      const [a0, a1] = extent(a, px);
+      const [b0, b1] = extent(b, px);
+      expect(a1 <= b0 || b1 <= a0, `${a.short} overlaps ${b.short} on track ${a.track}`).toBe(true);
+    }
+  }
+}
 
 function task(id: string, over: Partial<PlanTaskInput> = {}): PlanTaskInput {
   return { id, title: id, description: `About ${id}`, category: "Administrative", days_before_event: null, tool_link: null, ...over };
@@ -133,15 +152,44 @@ describe("layout", () => {
     const year = axisFor(model, "year");
     expect(new Date(year.start).toISOString().slice(0, 10)).toBe("2026-12-01");
     expect(new Date(year.end).toISOString().slice(0, 10)).toBe("2027-12-01");
+    const quarter = axisFor(model, "quarter");
+    expect(new Date(quarter.start).toISOString().slice(0, 10)).toBe("2026-12-01");
+    expect(new Date(quarter.end).toISOString().slice(0, 10)).toBe("2027-03-01");
   });
 
-  it("stacks close items in tracks and drops labels past the limit", () => {
+  it("stacks close items in tracks, and never draws a label or mark over another", () => {
     const axis = axisFor(model, "all");
     const tap = model.items.filter((item) => item.lane === "tap");
     const { placed, tracks } = placeLane(tap, axis, 1000, 3);
     expect(tracks).toBe(3);
-    expect(placed.map((p) => p.track)).toEqual([0, 1, 2, 0]);
-    expect(placed[3].showLabel).toBe(false);
+    expect(placed.map((p) => p.track)).toEqual([0, 1, 2]);
+    // A day apart on a four-year axis, the fourth diamond touches the third, so
+    // once the lane is full they become one marker that lists both.
+    expect(placed[2].short).toBe("2 items");
+    expect(placed[2].children?.map((c) => c.title)).toEqual(["c", "d"]);
+    expectNoOverlap(placed, 1000);
+  });
+
+  it("grows a track rather than draw a mark over a mark, past the limit if it must", () => {
+    const crowded = build({
+      ctx: { easDate: "2027-09-01", planStart },
+      tasks: Array.from({ length: 6 }, (_, i) => task(`w${i}`, { days_before_event: 200, window_days: 60, short: `Window ${i}` })),
+    });
+    const axis = axisFor(crowded, "year");
+    const { placed, tracks } = placeLane(crowded.items.filter((item) => item.lane === "tap"), axis, 360, 2);
+    expect(tracks).toBe(6);
+    expectNoOverlap(placed, 360);
+  });
+
+  it("keeps a crowded phone lane readable in every view", () => {
+    const busy = build({
+      ctx: { easDate: "2027-09-01", planStart },
+      tasks: Array.from({ length: 24 }, (_, i) => task(`m${i}`, { days_before_event: 200 - i * 7, short: `Milestone number ${i}` })),
+    });
+    for (const view of ["quarter", "year", "all"] as const) {
+      const { placed } = placeLane(busy.items.filter((item) => item.lane === "tap"), axisFor(busy, view), 330, 2);
+      expectNoOverlap(placed, 330);
+    }
   });
 
   it("labels quarters on the whole plan and months on the year view", () => {
@@ -149,5 +197,33 @@ describe("layout", () => {
     expect(all.slice(0, 4).map((t) => t.label)).toEqual(["Jul", "Oct", "2027", "Apr"]);
     const year = axisTicks(axisFor(model, "year"), "year");
     expect(year.map((t) => t.label)).toEqual(["Dec 2026", "Jan 2027", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]);
+    expect(axisTicks(axisFor(model, "quarter"), "quarter", true).map((t) => t.label)).toEqual(["Dec 2026", "Jan 2027", "Feb"]);
+  });
+});
+
+describe("earlier marker", () => {
+  const model = build({
+    ctx: { easDate: "2027-01-31", planStart },
+    tasks: [
+      task("old-open", { days_before_event: 120 }),
+      task("old-done", { days_before_event: 110 }),
+      task("now", { days_before_event: 30 }),
+    ],
+    completedIds: new Set(["old-done"]),
+  });
+  const axis = axisFor(model, "quarter");
+  const tap = model.items.filter((item) => item.lane === "tap");
+
+  it("gathers open items from before the view into one marker at its left edge", () => {
+    const marker = earlierMarker(tap, axis, (item) => item.status !== "done");
+    expect(marker?.short).toBe("1 earlier");
+    expect(marker?.start).toBe(axis.start);
+    expect(marker?.children?.map((c) => c.title)).toEqual(["old-open"]);
+    expect(marker?.when).toBe("Before Dec 2026");
+  });
+
+  it("shows nothing when everything earlier is done, or nothing is earlier", () => {
+    expect(earlierMarker(tap, axis, () => false)).toBeNull();
+    expect(earlierMarker(tap, axisFor(model, "all"), (item) => item.status !== "done")).toBeNull();
   });
 });

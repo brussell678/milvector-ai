@@ -8,7 +8,7 @@ import {
 import { PageContainer } from "@/components/layout/page-container";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import { SIGN_UP_HREF } from "@/lib/public-nav";
+import { SIGN_IN_HREF, SIGN_UP_HREF } from "@/lib/public-nav";
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -159,6 +159,12 @@ export default async function Home({
                 See how it works
               </Link>
             </div>
+            <p className="fade-up text-sm" style={{ animationDelay: "200ms", color: "#c9ddd4" }}>
+              Already have an account?{" "}
+              <Link href={SIGN_IN_HREF} className="font-semibold text-white underline">
+                Sign in
+              </Link>
+            </p>
           </div>
 
           <aside
