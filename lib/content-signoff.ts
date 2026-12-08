@@ -28,7 +28,7 @@ export const CONTENT_LABELS: Record<ContentKey, { title: string; detail: string;
     title: "While you serve plan items",
     detail: "The plan items for members more than 24 months out (Phase 4).",
     reviewSheet: "docs/content-review/while-you-serve.md",
-    preview: "/app/timeline",
+    preview: "/app/admin/content/while-you-serve",
   },
 };
 
