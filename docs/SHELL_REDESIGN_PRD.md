@@ -213,6 +213,17 @@ Remove the "My Progress" stat wall from Home and the duplicate four-step pipelin
   - **Navy EVALs and FITREPs** are not in this table. Sailors get the gap bar only until a sourced Navy table is added the same way.
   - Grades without FITREPs (Cpl and below in the Marine Corps) see the lane as "records you've added", with no expected bar.
 
+**As built (2026-12-08):**
+- **Navy is in.** `data/eval-annual-dates-navy.json` is transcribed from BUPERSINST 1610.10H CH-4 (22 Oct 2026), Table 1 through 31 Dec 2026 and Table 1A from 1 Jan 2027, with all three PDFs in `docs/sources/`. The navywriter.com chart missed Table 1A: O-5 moves from April to June and O-6 from July to March in 2027. CH-3 cancels the annual report for E-9, CWO5 and LDO O-6 from 1 Oct 2026. E-9 and CWO5 get no expected bar; O-6 shows one with a note for LDOs; E-8 shows September 15 with a note that CMDCS report November 15. Officer periods end on the last day of the month, CHIEFEVALs and EVALs on the 15th. The calendar covers ACDU, TAR and INACT Reserve.
+- **Window bars start at the task date** and run forward `window_days`, not end at it. The BDD claim (mv-0014) is a 90-day bar from 180 to 90 days before EAS; SkillBridge (mv-0061) is 180 days. The anchor `START` was added for the new items.
+- **"While you serve" items are dated from the plan start,** the later of the day the member joined and the day the content was signed off, not from EAS. They show to members more than 730 days out at plan start or with no EAS date. They live in `data/while-you-serve-tasks.json` (not the main tasks file) so they carry their own sign-off version, and cite sources in a `sources` list shown in the detail panel rather than in `knowledge_article`.
+- **The data had no Education category;** it is new with these items. "VA Benefits" is spelled with a space.
+- **Accessibility:** the TEEP is not `aria-hidden`. Every bar and diamond is a button with a full label (title, dates, status), and the List view is offered beside it.
+- **Same-day diamonds in one lane merge into one** that opens a checklist, because up to ten admin tasks share a date.
+- **Admins always see "While you serve" as a preview,** dated from today, tagged "Admin preview: not live yet", until sign-off.
+- **Period end:** parsed from the extracted text when a FITREP or EVAL is read (USMC YYYYMMDD, Navy YYMMMDD and common formats). The member confirms or edits it on My Documents. A report with no period end shows as a diamond at its upload date marked "(date?)".
+- **Detail panel** also shows the task's existing guidance note and knowledge article, carried over from the old task drawer. `TimelinePhaseBoard`, `TaskCard`, `TaskDrawer` and `task-linking.ts` were removed.
+
 ### Phase 5: Questionnaire and reminders (Peter's idea)
 
 - **5.1 "What have you already done?"** A short checklist at the end of onboarding, and anytime from My Plan. It pre-checks tasks through a deterministic mapping, and My Plan says "{n} items were checked off from your sign-up answers. Change".
@@ -251,11 +262,11 @@ Brandon runs migrations himself. Every feature that needs one degrades harmlessl
 
 ## 8. Open questions for Brandon
 
-1. ~~Annual FITREP end dates by grade~~ Answered 2026-12-08: PES Appendix A (20241204), now in `data/eval-annual-dates.json`. Still open: are Navy EVALs in scope now or later?
+1. ~~Annual FITREP end dates by grade~~ Answered 2026-12-08: PES Appendix A (20241204), now in `data/eval-annual-dates.json`. Navy is in scope now, verified against BUPERSINST 1610.10H CH-4 (see Phase 4 as built).
 2. ~~Terms of Use counsel review~~ Answered 2026-12-08: yes, counsel reviews before it goes live. The admin switch requires confirming counsel review.
 3. ~~Trade name~~ Answered 2026-12-08: not registered. Footer says "MilVector AI is a product of Russell Innovation Group LLC."
 4. ~~Veteran-owned~~ Answered 2026-12-08: yes. Brandon is on terminal leave until 2027-01-31, so the footer line "A veteran-owned business." appears automatically from 2027-02-01. SDVOSB certification to follow; update the line when certified.
-5. **"While you serve" task list:** approve, cut or add before Phase 4.2.
+5. ~~"While you serve" task list~~ Answered 2026-12-08: all seven approved. Wording and sources are in `docs/content-review/while-you-serve.md` for sign-off.
 6. **Email reminders:** the digest frequency you're comfortable with.
 
 ## 9. How Brandon signs off on content

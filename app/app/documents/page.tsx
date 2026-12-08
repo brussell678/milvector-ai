@@ -5,6 +5,7 @@ import { FilesSegment } from "@/components/layout/files-segment";
 import { UploadWarning } from "@/components/upload-warning";
 import { optionForDocument, type MasterOption } from "@/lib/master-resume";
 import { PageHeader } from "@/components/layout/page-header";
+import { ReportPeriodField } from "@/components/documents/report-period-field";
 
 type DocumentRow = {
   id: string;
@@ -15,6 +16,8 @@ type DocumentRow = {
   text_extracted: boolean;
   created_at: string;
   updated_at: string;
+  /** Absent until migration 0048 adds the column. */
+  period_end?: string | null;
 };
 
 type DocType = DocumentRow["doc_type"];
@@ -510,6 +513,14 @@ export default function DocumentsPage() {
                       <p className="mt-1 text-xs text-[var(--muted)]">
                         Added {new Date(doc.created_at).toLocaleDateString()} · {formatSize(doc.size_bytes)}
                       </p>
+                      {(doc.doc_type === "FITREP" || doc.doc_type === "EVAL") && doc.period_end !== undefined && doc.text_extracted ? (
+                        <ReportPeriodField
+                          key={`${doc.id}:${doc.period_end ?? ""}`}
+                          documentId={doc.id}
+                          value={doc.period_end}
+                          onSaved={(value) => setDocuments((prev) => prev.map((d) => (d.id === doc.id ? { ...d, period_end: value } : d)))}
+                        />
+                      ) : null}
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">

@@ -1,5 +1,6 @@
 import path from "node:path";
 import { readFile } from "node:fs/promises";
+import type { PlanExtras } from "@/lib/plan";
 
 type FallbackSupportingTask = {
   title: string;
@@ -7,7 +8,7 @@ type FallbackSupportingTask = {
   order_index: number;
 };
 
-type FallbackTask = {
+type FallbackTask = PlanExtras & {
   external_id: string;
   title: string;
   description: string | null;
@@ -92,9 +93,45 @@ const LEGACY_TIMELINE_TITLES = new Set([
   "finalize transition handoff",
 ]);
 
-export async function getTransitionTaskFallbacks() {
-  const payload = await readJson<FallbackTaskPayload>("milvector_transition_tasks.json");
-  return payload.tasks ?? [];
+type WhileYouServePayload = {
+  contentKey: string;
+  tasks: (PlanExtras & { external_id: string; title: string; description: string; category: string; tool_link: string | null })[];
+};
+
+/**
+ * The curated task data: the transition workbook's tasks, then the "While you
+ * serve" items (data/while-you-serve-tasks.json), which carry their content
+ * key so they stay hidden until signed off (lib/plan.ts).
+ */
+export async function getTransitionTaskFallbacks(): Promise<FallbackTask[]> {
+  const [payload, serve] = await Promise.all([
+    readJson<FallbackTaskPayload>("milvector_transition_tasks.json"),
+    readJson<WhileYouServePayload>("while-you-serve-tasks.json"),
+  ]);
+  const whileYouServe: FallbackTask[] = (serve.tasks ?? []).map((task) => ({
+    ...task,
+    content_key: serve.contentKey,
+    phase_month: 36,
+    days_before_event: null,
+    assistance_type: "none",
+    assistance_ref: null,
+    assistance_notes: null,
+    supporting_tasks: [],
+  }));
+  return [...(payload.tasks ?? []), ...whileYouServe];
+}
+
+/** The plan fields only the curated data carries. */
+function planExtras(task: FallbackTask): PlanExtras {
+  return {
+    days_after_start: task.days_after_start ?? null,
+    window_days: task.window_days ?? null,
+    content_key: task.content_key ?? null,
+    short: task.short ?? null,
+    action_href: task.action_href ?? null,
+    action_label: task.action_label ?? null,
+    sources: task.sources ?? [],
+  };
 }
 
 export async function getLibraryLinkFallbacks() {
@@ -137,6 +174,7 @@ function toFallbackDashboardTasks<T extends DashboardTaskLike>(fallbackTasks: Fa
         assistance_ref: task.assistance_ref,
         assistance_notes: task.assistance_notes,
         transition_supporting_tasks: task.supporting_tasks,
+        ...planExtras(task),
       }) as T
   );
 }
@@ -174,6 +212,7 @@ export function mergeDashboardTasks<T extends DashboardTaskLike>(tasks: T[], fal
 
     return finish({
       ...task,
+      ...planExtras(fallback),
       // The curated title wins, so a corrected title shows without a reseed.
       title: fallback.title ?? task.title,
       description: fallback.description ?? task.description,

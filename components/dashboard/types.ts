@@ -1,3 +1,5 @@
+import type { PlanExtras } from "@/lib/plan";
+
 export type SupportingTask = {
   id?: string;
   title: string;
@@ -5,7 +7,7 @@ export type SupportingTask = {
   order_index: number;
 };
 
-export type DashboardTask = {
+export type DashboardTask = PlanExtras & {
   id: string;
   external_id?: string | null;
   title: string;

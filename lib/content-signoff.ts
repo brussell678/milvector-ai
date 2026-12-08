@@ -10,6 +10,7 @@
 // content stays hidden.
 
 import { TERMS_VERSION } from "@/lib/legal/terms";
+import whileYouServe from "@/data/while-you-serve-tasks.json";
 
 export const CONTENT_KEYS = ["terms", "while_you_serve"] as const;
 export type ContentKey = (typeof CONTENT_KEYS)[number];
@@ -34,7 +35,7 @@ export const CONTENT_LABELS: Record<ContentKey, { title: string; detail: string;
 /** The current version of each piece of content, recorded when it is signed off. */
 export const CONTENT_VERSIONS: Record<ContentKey, string> = {
   terms: TERMS_VERSION,
-  while_you_serve: "not-built",
+  while_you_serve: whileYouServe.version,
 };
 
 export const CONTENT_SIGNOFF_TAG = "content-signoff";

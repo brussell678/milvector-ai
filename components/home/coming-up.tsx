@@ -48,7 +48,7 @@ export function ComingUp({ items, hasDate }: { items: ComingUpItem[]; hasDate: b
         </Link>
       </div>
 
-      {!hasDate ? (
+      {!hasDate && !items.length ? (
         <p className="home-coming-empty">
           <Link href="/app/profile">Set your EAS date</Link> and the next items on your plan show here with real dates.
         </p>
