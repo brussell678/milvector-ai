@@ -7,14 +7,13 @@ Content sign-off per docs/SHELL_REDESIGN_PRD.md, section 9. Version: `draft-2026
 **Before sign-off:**
 
 1. Run migration `0048_plan_teep.sql` in Supabase. Without it, the items exist only in the code and never reach anyone's plan.
-2. Settle the open item below.
-3. Read each item as a member would, then flip "While you serve" live on /app/admin.
+2. Read each item as a member would, then flip "While you serve" live on /app/admin.
 
 The text below is copied from `data/while-you-serve-tasks.json`, which is what the plan renders. `lib/plan.test.ts` fails if migration 0048 and that file drift apart.
 
 ## Open items
 
-1. **Navy College Program link (item 5).** `https://www.navycollege.navy.mil/` is not yet verified. Its source label currently reads "NOT YET VERIFIED: Brandon to confirm the link", and members would see that text. Confirm the link or give me the right one, and I'll clean up the label before you sign off.
+None. The Navy College Program link (item 5) was verified by Brandon on 2026-12-08.
 
 ## Who sees these, and when
 
@@ -75,7 +74,7 @@ Sources:
 
 - NAVMC 1560.25, Marine Corps Lifelong Learning Program (Tuition Assistance): https://www.marines.mil/Portals/1/Publications/NAVMC%201560.25%20(SECURED).pdf
 - MARADMIN 404/25, interim guidance on changes to the Marine Corps Tuition Assistance Program: https://www.marines.mil/News/Messages/Messages-Display/Article/4288107/interim-guidance-to-implement-changes-to-the-marine-corps-tuition-assistance-pr/
-- Navy College Program: https://www.navycollege.navy.mil/ (**not yet verified**, see Open items)
+- Navy College Program: https://www.navycollege.navy.mil/
 
 The wording "within limits your service sets" is deliberate. TA caps changed in 2025 (MARADMIN 404/25), so the plan names no dollar or credit-hour figure that could go stale.
 
