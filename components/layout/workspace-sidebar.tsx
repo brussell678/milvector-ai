@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronRight, LogOut } from "lucide-react";
 import { ALL_TOOLS_HREF, navItem, toolMatches, visibleNavItems, type NavItem, type NavTool } from "@/lib/nav";
 import { setStoredValue, useStoredValue } from "@/lib/use-stored-value";
-import { ThemeToggleRow } from "@/components/layout/workspace-theme-toggle";
+import { ThemeToggleIcon } from "@/components/layout/workspace-theme-toggle";
 
 // The desktop workspace nav: a fixed 248px column that scrolls on short
 // screens, so Sign out never falls off the bottom. Navigation is drawn as
@@ -61,10 +61,31 @@ export function WorkspaceSidebar({ isAdmin, unreadBoardNotifications, tools, dis
 
   return (
     <div className="ws-sidebar">
-      <Link href="/app" className="ws-brand">
-        <Image src="/assets/milvector-ai-logo-transparent.png" alt="" width={30} height={30} className="object-contain" />
-        <span>MILVECTOR AI</span>
-      </Link>
+      <div className="ws-brand-row">
+        <Link href="/app" className="ws-brand">
+          <Image src="/assets/milvector-ai-logo-transparent.png" alt="" width={30} height={30} className="object-contain" />
+          <span>MILVECTOR AI</span>
+        </Link>
+        <ThemeToggleIcon />
+      </div>
+
+      {/* Who is signed in, and the way out, sit together under the logo. */}
+      <div className="ws-account">
+        <Link href={profile.href} className="ws-profile" aria-current={profileActive ? "page" : undefined}>
+          <span className="ws-avatar" aria-hidden="true">
+            {initials}
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-sm font-semibold">{displayName}</span>
+            <span className="text-xs text-[var(--muted)]">Profile and settings</span>
+          </span>
+        </Link>
+        <form action="/api/auth/signout" method="post">
+          <button type="submit" className="ws-icon-button" aria-label="Sign out" title="Sign out">
+            <LogOut size={18} strokeWidth={2} aria-hidden="true" />
+          </button>
+        </form>
+      </div>
 
       <nav aria-label="Workspace" className="ws-nav">
         {link(main[0])}
@@ -105,35 +126,13 @@ export function WorkspaceSidebar({ isAdmin, unreadBoardNotifications, tools, dis
         {community.map(link)}
       </nav>
 
-      <div className="ws-footer">
-        <ThemeToggleRow />
-        <nav aria-label="More" className="flex flex-col">
-          {utility.map((item) => (
-            <Link key={item.id} href={item.href} className="ws-small-link" aria-current={item.matches(pathname) ? "page" : undefined}>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <Link href={profile.href} className="ws-profile" aria-current={profileActive ? "page" : undefined}>
-          <span className="ws-avatar" aria-hidden="true">
-            {initials}
-          </span>
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-semibold">{displayName}</span>
-            <span className="text-xs text-[var(--muted)]">Profile and settings</span>
-          </span>
-        </Link>
-        <form action="/api/auth/signout" method="post">
-          <button type="submit" className="ws-small-link ws-signout">
-            <LogOut size={14} strokeWidth={2} aria-hidden="true" />
-            Sign out
-          </button>
-        </form>
-        <a href="https://www.russell-innovation-group.com" target="_blank" rel="noopener noreferrer" className="ws-rig-credit">
-          <Image src="/assets/rig-logo-watermark.svg" alt="" width={25} height={18} unoptimized className="ws-rig-mark" />
-          A Russell Innovation Group product
-        </a>
-      </div>
+      <nav aria-label="More" className="ws-footer">
+        {utility.map((item) => (
+          <Link key={item.id} href={item.href} className="ws-small-link" aria-current={item.matches(pathname) ? "page" : undefined}>
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }
