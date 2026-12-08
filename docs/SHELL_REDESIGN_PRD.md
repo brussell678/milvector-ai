@@ -2,6 +2,8 @@
 
 Version 1.0 · 2026-12-08 · Owner: Brandon Russell (Russell Innovation Group LLC)
 
+**Status (2026-12-08):** Phases 0 to 5 are built and merged to main (Phase 4 in PR #3, Phase 5 in PR #4); migrations 0047, 0048 and 0049 are written, and Brandon runs each one in Supabase. Next: the AI Tools rework, as its own project with its own plan, then Phase 6 (hardening) over everything. Still open: the plan dates review ("Phase 4 follow-up" below) and counsel review of the Terms of Use (on hold, section 8 Q2). Branches: start each phase on a fresh branch off main; the repo allows rebase merges only, so a branch must not contain merge commits.
+
 Approved mockup: https://claude.ai/artifact/BcwUPhmwY47UJU2K19sP87
 (Desktop Home, Phone Home, Phone Plan, Public landing, Public footer, Desktop My Plan TEEP, Phone My Plan TEEP. The TEEP and theme toggles are clickable in Play mode.)
 
