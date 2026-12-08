@@ -2,7 +2,7 @@
 
 Owner: Brandon Russell. Drafted 2026-12-08. Branch: `ai-tools-rework` for Phase 0; each later phase starts on a fresh branch off main.
 
-**Status (2026-12-08):** Phase 0 done on `ai-tools-rework` (sidebar fix, audit, phone chat fixes), not yet merged. Design direction decided from the mockup canvas (https://claude.ai/artifact/11fk711PcYWgTkCg32yLwU, row B). Next: Brandon reads this PRD and answers section 8, then Phase 1.
+**Status (2026-12-08):** Phase 0 done on `ai-tools-rework` (sidebar fix, audit, phone chat fixes), not yet merged. Design direction decided from the mockup canvas (https://claude.ai/artifact/11fk711PcYWgTkCg32yLwU, row B). Section 8 answered the same day. Next: Brandon walks the Phase 0 gate (PR #7), then Phase 1.
 
 Read with: `docs/AI_TOOLS_AUDIT.md` (what is wrong today), `docs/SHELL_REDESIGN_PRD.md` sections 2, 4 and 7 (shell rules), `docs/CHAT_TOOLS_PLAN.md` (decisions D1 to D20, which still hold unless section 2 below changes them).
 
@@ -65,7 +65,7 @@ Between 768px and 1023px the document panel opens over the conversation as a she
 
 ### Migration 0050 (Brandon runs it)
 
-- `jobs`: `id`, `user_id`, `title`, `company`, `link`, `posting_text`, `status` (`considering`, `applied`, `interviewing`, `offer`, `closed`; see Q3), `applied_on`, timestamps. RLS: own rows only.
+- `jobs`: `id`, `user_id`, `title`, `company`, `link`, `posting_text`, `status` (`considering`, `applied`, `interviewing`, `offer`, `closed`; set from what the member does, see Q3), `applied_on`, timestamps. RLS: own rows only.
 - `tool_conversations`: `id`, `user_id`, `tool`, `job_id` (nullable), `title`, `messages` (jsonb, the same shape the browser keeps today), `extra` (jsonb), `updated_at`. RLS: own rows only.
 - Built resumes, fit results and transcripts keep living where they do today (`documents`, `resume_artifacts`, `tool_runs`); conversations point at them, nothing moves.
 
@@ -122,7 +122,7 @@ Gate: Brandon walks the preview on his phone (the scroll trap he hit) and merges
 ### Phase 6: The tools without a chat
 
 - Master Resume Builder and LinkedIn Profile Builder move onto the conversation layout; the document panel holds the master resume and the profile sections.
-- Interview Strategist moves onto it, takes the job's posting and resume with no pasting, and gets other voice options for the mock interview (Q2). The browser voice stays as the free fallback.
+- Interview Strategist moves onto it, takes the job's posting and resume with no pasting, and gets other voice options for the mock interview: free first, paid text-to-speech only if no free voice passes on a phone (Q2).
 - Gate: each tool on both, and a spoken mock interview on a real phone.
 
 ### Phase 7: Retire the classic pages
@@ -145,10 +145,13 @@ As in the shell PRD section 7, plus:
 
 ## 8. Open questions for Brandon
 
-1. **VA and SBP history.** D9 and D10 keep those chats in the open tab only, because they hold health and family details. Keep them out of account history (recommended), or include them?
-2. **Interview voices.** Options: OpenAI's text-to-speech voices (the `openai` SDK is already in the app, cost per character spoken); a live spoken conversation (OpenAI's realtime voice, most natural, costs the most); or a dedicated voice company such as ElevenLabs (best voices, a new vendor and bill). Decide before Phase 6; a short cost estimate per mock interview comes with the Phase 6 kickoff.
-3. **Job statuses.** Is Considering, Applied, Interviewing, Offer, Closed the right list?
-4. **Classic pages during the rework.** Recommended: Phases 1 to 6 change the chat views only; members whose chat is not yet open keep today's classic page until Phase 7. The alternative is to open each chat to members as its phase ships.
+1. ~~VA and SBP history~~ Answered 2026-12-08: they stay out of account history (D9, D10 stand). Their chats keep today's privacy rules.
+2. ~~Interview voices~~ Answered 2026-12-08: text-to-speech, free if a free voice is good enough. Phase 6 starts with a short test on Brandon's phone, in this order, and takes the first that passes:
+   - **The device's own voices, chosen well.** Free, no download. Let the member pick a voice and speed from what their phone or computer offers (many now ship natural "enhanced" voices). Today's page takes the default voice.
+   - **A free voice model that runs in the page.** Kokoro (`kokoro-js`, Apache-2.0) or Piper (MIT web builds). Free per use and private (nothing leaves the device), but the member downloads the voice once (tens of MB) and older phones may be slow. Licenses of every bundled piece are checked before shipping.
+   - **OpenAI text-to-speech.** Paid per character spoken, through the `openai` SDK already in the app; the fallback if neither free option sounds right on a phone. Cost per mock interview comes with the test.
+3. ~~Job statuses~~ Answered 2026-12-08: Considering, Applied, Interviewing, Offer, Closed. Brandon's note: once a member gets a job they are unlikely to update anything again. So nothing depends on the member keeping a status current. MilVector sets it from what they do (a built resume is Considering, "I applied" is one tap on the resume card, starting interview prep is Interviewing), old jobs drop out of "Pick up where you left off" on their own, and the reminder email (shell PRD Phase 5) may ask "Did you get it?" once, never more.
+4. ~~Classic pages during the rework~~ Answered 2026-12-08: Phases 1 to 6 change the chat views only; members whose chat is not open keep today's page until Phase 7.
 
 ## 9. Success measures
 
