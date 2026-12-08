@@ -1,0 +1,158 @@
+# MilVector AI: AI Tools Rework (PRD)
+
+Owner: Brandon Russell. Drafted 2026-12-08. Branch: `ai-tools-rework` for Phase 0; each later phase starts on a fresh branch off main.
+
+**Status (2026-12-08):** Phase 0 done on `ai-tools-rework` (sidebar fix, audit, phone chat fixes), not yet merged. Design direction decided from the mockup canvas (https://claude.ai/artifact/11fk711PcYWgTkCg32yLwU, row B). Next: Brandon reads this PRD and answers section 8, then Phase 1.
+
+Read with: `docs/AI_TOOLS_AUDIT.md` (what is wrong today), `docs/SHELL_REDESIGN_PRD.md` sections 2, 4 and 7 (shell rules), `docs/CHAT_TOOLS_PLAN.md` (decisions D1 to D20, which still hold unless section 2 below changes them).
+
+## 1. Why
+
+AI tools are MilVector's draw, and the Targeted Resume Builder is the premier tool. Today they do not fit the new shell (`docs/AI_TOOLS_AUDIT.md`): two layouts per tool chosen by an admin switch, a chat box that scrolls inside a scrolling page and traps the member on a phone, the same posting pasted three times, history kept on one device, no link back to My Plan, and an AI Tools page that is a catalog of eleven green buttons.
+
+Members do most of their work on the phone once they are set up. The tools must feel like a 2027 app there first, and on desktop second.
+
+## 2. Decisions (2026-12-08, do not reopen)
+
+1. **A guided conversation is the one layout for AI tools** (mockup direction B). One input box; results arrive as cards inside the conversation; actions are buttons on the cards.
+2. **The resume opens on the right on desktop.** The conversation starts as a centered column. When the build begins, the conversation narrows smoothly to the left and the document panel opens on the right. The panel has tabs: Resume, Fit, Posting, Files.
+3. **On a phone, the resume opens full screen** from its card or from the status bar, with the same tabs, a pinned Download, and "Conversation" to go back.
+4. **A status bar under the top bar** on phone shows where the work stands ("Resume ready · 13 of 13 checked · Open") so the download is never ten swipes up.
+5. **One scroll region per phone screen.** The conversation is the page; nothing scrolls inside it.
+6. **Inside a tool on a phone the bottom tabs step aside** for the reply box. Back and an all-tools button stay in the top bar, so getting around stays obvious.
+7. **Line checks:** on a phone, full-screen cards you swipe (right correct, left fix) or tap. On desktop, the card sits in the conversation and the line is highlighted in the resume. D14 (one line at a time) and D15 (the real lock) stand.
+8. **A job is the anchor, underneath.** Members see conversations; each conversation about a job is tied to that job, including jobs already applied for. The posting and resume carry from the JD Decoder to the Targeted Resume Builder to the Interview Strategist without pasting again.
+9. **History moves to the member's account** so it shows on any device. Until the migration runs, the browser copy keeps working (section 6).
+10. **The AI Tools page is a starting point:** one input ("Paste a job link, a posting or your MOS"), "Pick up where you left off," a few start cards, and all tools in a short list.
+11. **Finishing a tool offers to check off its My Plan item**, with Undo (first case: the Targeted Resume Builder and "Submit resume to interested companies").
+12. **Interview Strategist gets other voice options** for the spoken mock interview, not only the browser's built-in computer voice (Phase 6).
+13. **The chat never changes resume wording** (D8) and steps that must not be skipped stay buttons, never typed commands.
+
+## 3. Out of scope
+
+- The plan dates review (shell PRD, "Phase 4 follow-up") and the Terms of Use counsel review.
+- Shell Phase 6 (hardening) runs after this project, over the new tool pages too.
+- New AI capabilities beyond what each tool does today, except the voice options (decision 12).
+- Daily run and message limits (D4, D17, D18) are unchanged.
+
+## 4. Design
+
+### Layout
+
+| | Phone (design at 390px first) | Desktop (1024px and up) |
+|---|---|---|
+| Top bar | Back, conversation title and tool name, all-tools button | Sidebar stays; a thin header names the job and tool |
+| Conversation | The page itself; reply box fixed above the safe area, suggestion chips above it | Centered column (about 680px) until a document exists, then a 470px column on the left |
+| Document | Full screen over the conversation, tabs at the top, Download pinned at the bottom | Right panel filling the rest, tabs at the top, Download (or the lock) at the right of the tabs |
+| Status | Bar under the top bar | Not needed; the panel shows it |
+| Bottom tabs | Hidden inside a tool, shown on the AI Tools page | Not used |
+
+Between 768px and 1023px the document panel opens over the conversation as a sheet from the right.
+
+### Motion
+
+- The compress from centered to left column and the panel opening run about 300ms with the shell's easing, and the conversation keeps its scroll position.
+- Cards arriving, line marks and the swipe follow the member's finger. Everything honors `prefers-reduced-motion` (instant changes instead).
+
+### Components
+
+- Base UI (`@base-ui/react`, already installed) for Dialog, Drawer, Tabs, Popover and Menu.
+- **Add Motion (`motion`)** for the compress, the panel and the swipe cards. Reason: layout animation and drag gestures done by hand are where phone bugs come from.
+- **Not AI Elements.** It is built around the Vercel AI SDK's message types, and MilVector streams through its own routes on the `openai` SDK. Adopting it would mean a second chat stack. We take its patterns (conversation, prompt input, document panel) and build them on Base UI.
+- Shell rules from the shell PRD section 4 hold: one solid green action per screen, navigation drawn as navigation, cards either fully clickable or not at all.
+
+## 5. Data
+
+### Migration 0050 (Brandon runs it)
+
+- `jobs`: `id`, `user_id`, `title`, `company`, `link`, `posting_text`, `status` (`considering`, `applied`, `interviewing`, `offer`, `closed`; see Q3), `applied_on`, timestamps. RLS: own rows only.
+- `tool_conversations`: `id`, `user_id`, `tool`, `job_id` (nullable), `title`, `messages` (jsonb, the same shape the browser keeps today), `extra` (jsonb), `updated_at`. RLS: own rows only.
+- Built resumes, fit results and transcripts keep living where they do today (`documents`, `resume_artifacts`, `tool_runs`); conversations point at them, nothing moves.
+
+### Before the migration runs
+
+Every phase works without it. The browser copy (`readChat` and the stored chat) stays the source until the tables answer; then the browser copy is uploaded once and the account copy wins. The What's New draft for history says to publish only after 0050 has run.
+
+## 6. Phases and gates
+
+Each phase: tell Brandon in a few lines what will change and what in this plan turned out wrong, build on a fresh branch, check at a true 390px width (a 390px iframe, since headless Edge stops near 500px), then stop at the gate with the Vercel preview link and a short desktop and phone checklist.
+
+### Phase 0: First fixes (done, on `ai-tools-rework`)
+
+- Sidebar: the AI Tools label opens `/app/tools` and opens the list; the chevron only opens or closes it (e33f128).
+- Audit (99dfcd7).
+- Phone chat: the reply box clears the tab bar; a swipe at the end of the thread moves the page (472e792). What's New draft (3f299a1).
+
+Gate: Brandon walks the preview on his phone (the scroll trap he hit) and merges.
+
+### Phase 1: The conversation layout
+
+- Rebuild `components/chat/chat-shell.tsx` to section 4: the conversation is the page on a phone, a fixed reply box, the tabs stepping aside, the new top bar, a status bar slot, the centered column on desktop.
+- All five chat tools take it at once, since they share the shell. Their contents do not change yet.
+- The inputs panel above the chat shrinks to a card in the conversation where the tool already supports it (the Targeted Resume summary row is the model).
+- Gate: every chat tool at 390px and on desktop; no scroll region inside the page; keyboard reachable; both themes.
+
+### Phase 2: The resume beside the conversation
+
+- The document panel (desktop) and full-screen document view (phone), with Resume, Fit, Posting and Files tabs, for the Targeted Resume Builder.
+- The compress transition when the build starts.
+- Line checks: highlighted in the resume on desktop; swipe cards on the phone; the lock and its count in the panel.
+- Gate: the full Burtch Works flow on both, with a real master and posting.
+
+### Phase 3: History on the account, and jobs
+
+- Migration 0050 and its fallback (section 5).
+- Conversations saved to the account and listed under "Pick up where you left off" and in the sidebar.
+- A conversation about a job ties to it; the JD Decoder's posting and fit and the built resume carry into the Targeted Resume Builder and the Interview Strategist.
+- The My Plan check-off with Undo (decision 11).
+- Gate: start on desktop, continue on the phone; Brandon runs 0050 before the gate walk, and the build is checked both before and after it runs.
+
+### Phase 4: The AI Tools page
+
+- One input that routes with no AI call (a link or posting goes to the JD Decoder or Targeted Resume, a MOS code to the MOS Translator; the existing `spotPosting` logic), "Pick up where you left off," start cards, all tools grouped by career moment.
+- `lib/tools/registry.ts` stays the source; `lib/tools/picks.ts` orders the start cards so Home and the AI Tools page agree.
+- Gate: a new member, a member mid-job and a retiring member each see a page that makes sense.
+
+### Phase 5: The other chat tools
+
+- MOS Translator, JD Decoder, VA Rating Navigator and SBP Advisor use the panel where it helps (JD: Posting and Fit; VA: conditions and the combined rating; SBP: the comparison), and the job anchor where it applies.
+- VA and SBP keep their privacy rules (D9, D10) unless Q1 changes them.
+- Gate: each tool on both.
+
+### Phase 6: The tools without a chat
+
+- Master Resume Builder and LinkedIn Profile Builder move onto the conversation layout; the document panel holds the master resume and the profile sections.
+- Interview Strategist moves onto it, takes the job's posting and resume with no pasting, and gets other voice options for the mock interview (Q2). The browser voice stays as the free fallback.
+- Gate: each tool on both, and a spoken mock interview on a real phone.
+
+### Phase 7: Retire the classic pages
+
+- When a tool's chat is open to members and its classic page has nothing the chat lacks, remove the classic page and its `?view=classic` link, one tool at a time. The admin switches (D20) go when the last one is retired.
+- Gate: Brandon confirms each retirement.
+
+Then shell Phase 6 (hardening) runs over all of it.
+
+## 7. Engineering rules
+
+As in the shell PRD section 7, plus:
+
+- Never push to main. Brandon merges, or asks. Rebase merges only: no merge commits on a branch, no force-push.
+- Stage files by name; never `git add -A`; never stage `next-env.d.ts`.
+- Run vitest, `npm run check` and `npm run build` from PowerShell on `D:\`. Use `127.0.0.1`, not `localhost`.
+- No em or en dashes anywhere. Never loosen a test. Fix bugs as a class.
+- A What's New `{draft}` entry for each user-facing phase.
+- Every feature works until its migration runs.
+
+## 8. Open questions for Brandon
+
+1. **VA and SBP history.** D9 and D10 keep those chats in the open tab only, because they hold health and family details. Keep them out of account history (recommended), or include them?
+2. **Interview voices.** Options: OpenAI's text-to-speech voices (the `openai` SDK is already in the app, cost per character spoken); a live spoken conversation (OpenAI's realtime voice, most natural, costs the most); or a dedicated voice company such as ElevenLabs (best voices, a new vendor and bill). Decide before Phase 6; a short cost estimate per mock interview comes with the Phase 6 kickoff.
+3. **Job statuses.** Is Considering, Applied, Interviewing, Offer, Closed the right list?
+4. **Classic pages during the rework.** Recommended: Phases 1 to 6 change the chat views only; members whose chat is not yet open keep today's classic page until Phase 7. The alternative is to open each chat to members as its phase ships.
+
+## 9. Success measures
+
+- At 390px, every tool screen has one scroll region and every control is reachable without hunting.
+- A member pastes a posting once per job.
+- A member who starts on one device picks up on another with nothing lost.
+- Time from pasting a posting to downloading a checked resume, measured from `tool_runs`, drops against today.
