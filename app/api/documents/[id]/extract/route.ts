@@ -3,6 +3,7 @@ import { authReplies, requireUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { extractTextFromDocumentBuffer } from "@/lib/documents";
 import { redactPII } from "@/lib/redact";
+import { parseReportEnd } from "@/lib/report-period";
 
 async function handlePOST(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { userId } = await requireUser();
@@ -72,7 +73,23 @@ async function handlePOST(_req: Request, ctx: { params: Promise<{ id: string }> 
 
   if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
 
-  return NextResponse.json({ ok: true, redactions: redaction.counts, redactionTotal: redaction.total });
+  // A FITREP or EVAL's period end, suggested for the member to confirm in My
+  // Files (lib/report-period.ts). Never overwrites a date the member set, and
+  // quietly skips if migration 0048 hasn't added the column yet.
+  let periodEnd: string | null = null;
+  if ((doc.doc_type === "FITREP" || doc.doc_type === "EVAL") && !doc.period_end) {
+    periodEnd = parseReportEnd(redaction.text);
+    if (periodEnd) {
+      const { error: periodErr } = await supabase
+        .from("documents")
+        .update({ period_end: periodEnd })
+        .eq("id", documentId)
+        .eq("user_id", userId);
+      if (periodErr) periodEnd = null;
+    }
+  }
+
+  return NextResponse.json({ ok: true, redactions: redaction.counts, redactionTotal: redaction.total, periodEnd });
 }
 
 export const POST = authReplies(handlePOST);

@@ -2,10 +2,18 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authReplies, requireUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
+import { isMissingColumn } from "@/lib/db-errors";
+import { parseReportDate } from "@/lib/report-period";
 
 const UpdateDocumentSchema = z.object({
   filename: z.string().trim().min(1).max(180).optional(),
   doc_type: z.enum(["FITREP", "EVAL", "VMET", "JST", "MASTER_RESUME", "RESUME_TEMPLATE", "TARGETED_RESUME", "LINKEDIN_PROFILE", "OTHER"]).optional(),
+  // The day a FITREP or EVAL's period ends (YYYY-MM-DD), or null to clear it.
+  period_end: z
+    .string()
+    .refine((value) => parseReportDate(value) === value, "Use a real date")
+    .nullable()
+    .optional(),
 });
 
 async function handlePATCH(req: Request, context: { params: Promise<{ id: string }> }) {
@@ -34,6 +42,9 @@ async function handlePATCH(req: Request, context: { params: Promise<{ id: string
     .select("id")
     .maybeSingle();
 
+  if (isMissingColumn(error, "period_end")) {
+    return NextResponse.json({ error: "Report dates can't be saved yet. Try again later." }, { status: 409 });
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!data) return NextResponse.json({ error: "Document not found" }, { status: 404 });
 

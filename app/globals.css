@@ -3332,3 +3332,913 @@ button.home-check::after {
     display: flex;
   }
 }
+
+/* My Files: a report's period end (Phase 4) */
+.report-period {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-period-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.report-period-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.report-period-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ─── My Plan TEEP (docs/SHELL_REDESIGN_PRD.md, Phase 4) ─────────── */
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.plan-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(57, 166, 127, 0.18);
+  background: linear-gradient(-45deg, #061209, #0a1c10, #06120a, #081510);
+  color: #ffffff;
+}
+
+.plan-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.plan-hero::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  right: -6%;
+  width: 55%;
+  height: 180%;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(57, 166, 127, 0.24) 0%, transparent 65%);
+}
+
+.plan-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plan-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.plan-line {
+  display: none;
+  margin: 0;
+  max-width: 520px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.plan-stats {
+  margin: 0;
+  display: flex;
+  gap: 24px;
+}
+
+.plan-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.plan-stats dt {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.plan-stats dd {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-stats .plan-stat-accent {
+  background: linear-gradient(135deg, #5ddea8 0%, #39a67f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.plan-stats .plan-stat-small {
+  font-size: 18px;
+}
+
+.plan-stats .plan-stat-small a {
+  color: #5ddea8;
+  text-decoration: underline;
+}
+
+.plan-stat-wide {
+  display: none !important;
+}
+
+.plan-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.plan-chips {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plan-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plan-chip[aria-pressed="true"] {
+  border-color: var(--lane-soft);
+  background: var(--lane-soft);
+  color: var(--lane);
+}
+
+.plan-lane-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: var(--lane);
+}
+
+.plan-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.plan-segment {
+  display: flex;
+  flex: 1;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--line-soft);
+}
+
+.plan-segment button {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.plan-segment button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.plan-error {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+/* The timeline */
+.plan-teep {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.plan-lane-names {
+  display: none;
+}
+
+.plan-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.plan-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.plan-gridline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-soft);
+}
+
+.plan-gridline[data-year] {
+  background: var(--line);
+}
+
+.plan-axis {
+  position: relative;
+  height: 30px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.plan-tick {
+  position: absolute;
+  top: 8px;
+  padding-left: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.plan-tick[data-year] {
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.plan-lane {
+  position: relative;
+  box-sizing: border-box;
+  height: calc(var(--tracks) * 30px + 30px);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.plan-lane:last-child {
+  border-bottom: 0;
+}
+
+.plan-lane-tag {
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lane);
+  pointer-events: none;
+}
+
+.plan-lane-tag .plan-lane-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.plan-bar,
+.plan-mile {
+  position: absolute;
+  top: calc(24px + var(--track) * 30px);
+  height: 24px;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.plan-bar {
+  min-width: 6px;
+  padding: 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  border-radius: 6px;
+  border: 0;
+  background: var(--lane);
+  color: var(--on-lane);
+}
+
+.plan-bar[data-status="done"] {
+  background: var(--lane-soft);
+  color: var(--lane);
+}
+
+.plan-bar[data-status="expected"] {
+  background: var(--panel);
+  color: var(--lane);
+  border: 1.5px dashed var(--lane);
+}
+
+.plan-mile {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: -9px;
+  padding: 0 5px 0 3px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--lane);
+}
+
+.plan-diamond {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  border: 2px solid var(--lane);
+  background: var(--lane);
+}
+
+.plan-mile[data-status="done"] .plan-diamond {
+  background: var(--lane-soft);
+}
+
+.plan-mile[data-status="done"] .plan-mile-label {
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+.plan-bar:hover,
+.plan-mile:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(26, 31, 27, 0.18);
+}
+
+.plan-bar[data-selected],
+.plan-mile[data-selected] {
+  box-shadow: 0 0 0 3px var(--fg), 0 6px 16px rgba(26, 31, 27, 0.2);
+  z-index: 2;
+}
+
+.plan-bar[data-preview],
+.plan-mile[data-preview] {
+  outline: 2px dotted var(--warn);
+  outline-offset: 2px;
+}
+
+.plan-today,
+.plan-eas {
+  position: absolute;
+  top: 24px;
+  bottom: 0;
+  width: 2px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.plan-today {
+  background: var(--fg);
+}
+
+.plan-eas {
+  background: var(--accent);
+}
+
+.plan-today span,
+.plan-eas span {
+  position: absolute;
+  top: -2px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.plan-today span {
+  left: -18px;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.plan-eas span {
+  right: 0;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+
+.plan-note,
+.plan-hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.plan-hint {
+  text-align: center;
+  color: var(--muted);
+}
+
+.plan-note a {
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* The detail panel (desktop) and sheet (phone) */
+.plan-panel {
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.plan-panel-empty {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.plan-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.plan-detail-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plan-detail-lane {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lane);
+}
+
+.plan-preview-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pill-todo-bg);
+  color: var(--pill-todo-fg);
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.plan-detail-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.plan-detail-when {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.plan-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--pill-todo-bg);
+  color: var(--pill-todo-fg);
+}
+
+.plan-pill[data-status="done"] {
+  background: var(--accent-soft);
+  color: var(--pill-done-fg);
+}
+
+.plan-pill[data-status="expected"] {
+  background: var(--line-soft);
+  color: var(--text-2);
+}
+
+.plan-detail-text,
+.plan-detail-note {
+  margin: 4px 0 0;
+  max-width: 720px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.plan-detail-note {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.plan-detail-block {
+  margin-top: 6px;
+}
+
+.plan-detail-sub {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.plan-steps,
+.plan-sources {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.plan-step-desc {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.plan-sources a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.plan-cluster-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-cluster-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.plan-cluster-list li[data-done] .plan-cluster-open {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.plan-cluster-open {
+  flex: 1;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.plan-cluster-open:hover {
+  text-decoration: underline;
+}
+
+.plan-check {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 2px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--btn-fg);
+  cursor: pointer;
+}
+
+button.plan-check::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+}
+
+.plan-check[aria-checked="true"] {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+}
+
+.plan-check-static {
+  border-style: dashed;
+  cursor: default;
+}
+
+.plan-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.plan-action-primary,
+.plan-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.plan-action-primary {
+  border: 0;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+
+.plan-action-secondary {
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* The list view */
+.plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.plan-list-group {
+  padding: 8px 16px 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.plan-list-month {
+  margin: 6px 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.plan-list-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.plan-list-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.plan-list-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.plan-list-item[data-status="done"] .plan-list-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.plan-list-open:hover .plan-list-title {
+  text-decoration: underline;
+}
+
+.plan-list-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.plan-list-meta .plan-lane-dot {
+  width: 8px;
+  height: 8px;
+}
+
+@media (min-width: 768px) {
+  .plan-hero {
+    padding: 26px 30px;
+    gap: 16px 36px;
+    border-radius: 16px;
+  }
+
+  .plan-title {
+    font-size: 34px;
+  }
+
+  .plan-line {
+    display: block;
+  }
+
+  .plan-stats {
+    gap: 36px;
+  }
+
+  .plan-stats dd {
+    font-size: 30px;
+  }
+
+  .plan-stats dt {
+    font-size: 13px;
+  }
+
+  .plan-stat-wide {
+    display: flex !important;
+  }
+
+  .plan-chips {
+    display: flex;
+  }
+
+  .plan-switches {
+    width: auto;
+  }
+
+  .plan-segment {
+    flex: none;
+  }
+
+  .plan-lane-names {
+    display: block;
+    width: 176px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--line-soft);
+  }
+
+  .plan-axis-spacer {
+    height: 44px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .plan-lane-name {
+    box-sizing: border-box;
+    height: calc(var(--tracks) * 32px + 16px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .plan-lane-name:last-child {
+    border-bottom: 0;
+  }
+
+  .plan-axis {
+    height: 44px;
+  }
+
+  .plan-tick {
+    top: 14px;
+    padding-left: 6px;
+    font-size: 12px;
+  }
+
+  .plan-lane {
+    height: calc(var(--tracks) * 32px + 16px);
+  }
+
+  .plan-lane-tag {
+    display: none;
+  }
+
+  .plan-bar,
+  .plan-mile {
+    top: calc(10px + var(--track) * 32px);
+    height: 26px;
+    font-size: 12px;
+  }
+
+  .plan-bar {
+    padding: 0 9px;
+    border-radius: 7px;
+  }
+
+  .plan-mile {
+    margin-left: -11px;
+    gap: 7px;
+    padding: 0 8px 0 4px;
+    border-radius: 7px;
+  }
+
+  .plan-diamond {
+    width: 12px;
+    height: 12px;
+  }
+
+  .plan-today,
+  .plan-eas {
+    top: 34px;
+  }
+
+  .plan-detail {
+    flex-direction: row;
+    gap: 32px;
+    align-items: flex-start;
+  }
+
+  .plan-detail-title {
+    font-size: 22px;
+  }
+
+  .plan-detail-actions {
+    width: 230px;
+    flex-shrink: 0;
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "contentKey": "while_you_serve",
+  "version": "draft-2026-12-08",
+  "reviewSheet": "docs/content-review/while-you-serve.md",
+  "howDatesWork": "These items are dated from the day the member's plan starts (the later of the day they joined MilVector and the day this content went live), not from the EAS date: a member years out needs them now, not counted back from a date far away. They show to members whose EAS date is more than 24 months away when the plan starts, or who have not set an EAS date. Admins always see them, as a preview.",
+  "tasks": [
+    {
+      "external_id": "mv-wys-01",
+      "title": "Add the reports you already have",
+      "short": "Add your reports",
+      "category": "Service record",
+      "description": "Upload every FITREP or EVAL you have now. From here on, add each one when it closes. Reports close on your grade's annual date and on occasions like a change of reporting senior, so they don't keep a calendar.",
+      "days_after_start": 0,
+      "window_days": 30,
+      "tool_link": null,
+      "action_href": "/app/documents",
+      "action_label": "Upload records",
+      "sources": [
+        { "label": "USMC PES Appendix A, Annual Fitness Report Schedule (Dec 2024)", "file": "docs/sources/USMC_FITREP_Appendix_A_Annual_Schedule_20241204.pdf" },
+        { "label": "BUPERSINST 1610.10H, Navy Performance Evaluation System", "url": "https://www.mynavyhr.navy.mil/Portals/55/Reference/Instructions/BUPERS/BUPERSINST%201610.10.pdf" }
+      ]
+    },
+    {
+      "external_id": "mv-wys-02",
+      "title": "Pick a career field to aim at",
+      "short": "Pick a field",
+      "category": "Employment",
+      "description": "The MOS Translator shows where your experience already fits. Everything else on your plan aims at this choice, and you can change it any time.",
+      "days_after_start": 30,
+      "window_days": null,
+      "tool_link": "/app/tools/mos-translator",
+      "sources": []
+    },
+    {
+      "external_id": "mv-wys-03",
+      "title": "Build your master resume",
+      "short": "Master resume",
+      "category": "Employment",
+      "description": "Turn the reports you've added into one civilian resume. Built early, it grows with each report instead of being written in a rush at the end.",
+      "days_after_start": 60,
+      "window_days": null,
+      "tool_link": "/app/tools/fitrep-bullets",
+      "sources": []
+    },
+    {
+      "external_id": "mv-wys-04",
+      "title": "Earn a credential through COOL",
+      "short": "Credential (COOL)",
+      "category": "Education",
+      "description": "Credentialing Opportunities On-Line (COOL) lists civilian credentials that match your MOS or rating. If you're eligible, it can pay for the exam. Check eligibility on COOL and with your education office before you register.",
+      "days_after_start": 90,
+      "window_days": 180,
+      "tool_link": null,
+      "action_href": "https://www.cool.osd.mil/",
+      "action_label": "Open COOL",
+      "sources": [
+        { "label": "Marine Corps COOL", "url": "https://www.cool.osd.mil/usmc/" },
+        { "label": "MARADMIN: Increasing awareness on Marine Corps COOL", "url": "https://www.marines.mil/News/Messages/Messages-Display/Article/4436959/increasing-awareness-on-marine-corps-credentialing-opportunities-online-cool/" },
+        { "label": "Navy COOL", "url": "https://www.cool.osd.mil/usn/" }
+      ]
+    },
+    {
+      "external_id": "mv-wys-05",
+      "title": "Take a class with Tuition Assistance",
+      "short": "TA class",
+      "category": "Education",
+      "description": "Tuition Assistance can pay for off-duty college courses while you serve, within limits your service sets. Pick a course that counts toward the field you're aiming at, and start with your education office.",
+      "days_after_start": 120,
+      "window_days": 120,
+      "tool_link": null,
+      "sources": [
+        { "label": "NAVMC 1560.25, Marine Corps Lifelong Learning Program (Tuition Assistance)", "url": "https://www.marines.mil/Portals/1/Publications/NAVMC%201560.25%20(SECURED).pdf" },
+        { "label": "MARADMIN 404/25: Interim guidance on changes to the Marine Corps Tuition Assistance Program", "url": "https://www.marines.mil/News/Messages/Messages-Display/Article/4288107/interim-guidance-to-implement-changes-to-the-marine-corps-tuition-assistance-pr/" },
+        { "label": "Navy College Program (Navy Tuition Assistance). NOT YET VERIFIED: Brandon to confirm the link", "url": "https://www.navycollege.navy.mil/" }
+      ]
+    },
+    {
+      "external_id": "mv-wys-06",
+      "title": "Set up your LinkedIn profile",
+      "short": "LinkedIn",
+      "category": "Employment",
+      "description": "Build it from your master resume. Connections take years to grow, so start early.",
+      "days_after_start": 150,
+      "window_days": null,
+      "tool_link": "/app/tools/linkedin-builder",
+      "sources": []
+    },
+    {
+      "external_id": "mv-wys-07",
+      "title": "Make steady progress on a degree",
+      "short": "Degree, part time",
+      "category": "Education",
+      "description": "One or two classes a term adds up. Your Joint Services Transcript (JST) shows the college credit the American Council on Education recommends for your military training, so start there and upload it.",
+      "days_after_start": 180,
+      "window_days": 540,
+      "tool_link": null,
+      "action_href": "/app/documents",
+      "action_label": "Upload your JST",
+      "sources": [
+        { "label": "Joint Services Transcript", "url": "https://jst.doded.mil/" }
+      ]
+    }
+  ]
+}

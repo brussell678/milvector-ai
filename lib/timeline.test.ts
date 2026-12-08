@@ -20,6 +20,9 @@ describe("timeline phase names", () => {
   it("uses the Timeline's names on the workspace home", () => {
     expect(phaseFromDays(null)).toBe("24 Months");
     expect(phaseFromDays(600)).toBe("24 Months");
+    expect(phaseFromDays(730)).toBe("24 Months");
+    expect(phaseFromDays(731)).toBe("While You Serve");
+    expect(phaseFromDays(1300)).toBe("While You Serve");
     expect(phaseFromDays(150)).toBe("6 Months");
     expect(phaseFromDays(10)).toBe("Final Approach");
     expect(phaseFromDays(0)).toBe("Final Approach");
@@ -29,6 +32,7 @@ describe("timeline phase names", () => {
     expect(phaseSentence(150)).toBe("You're in the 6-month phase of your Timeline.");
     expect(phaseSentence(400)).toBe("You're in the 18-month phase of your Timeline.");
     expect(phaseSentence(10)).toBe("You're on final approach.");
+    expect(phaseSentence(1000)).toMatch(/more than 24 months out/);
     expect(phaseSentence(null)).toBe("");
   });
 });
