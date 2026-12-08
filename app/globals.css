@@ -16,6 +16,25 @@
   --muted: #5b6960;
   --surface: #f5f8f6;
 
+  /* Shell redesign tokens (docs/SHELL_REDESIGN_PRD.md, section 4) */
+  --line-soft: #e9eeea;
+  --line-strong: #b5c0b9;
+  --text-2: #3d4a42;
+  --btn-bg: #0f6d53;
+  --btn-fg: #ffffff;
+  --lane-edu: #2563a8;
+  --lane-edu-soft: #dbe8f7;
+  --lane-career: #9a4f00;
+  --lane-career-soft: #fbe9d5;
+  --lane-tap: #6b4fa8;
+  --lane-tap-soft: #ebe4f7;
+  --lane-money: #9b2c55;
+  --lane-money-soft: #f7dfe8;
+  --on-lane: #ffffff;
+  --pill-todo-bg: #fdf0d5;
+  --pill-todo-fg: #7a4a00;
+  --pill-done-fg: #0b5a44;
+
   /* Shadows — lifted from 2px to give real depth */
   --shadow-sm: 0 2px 8px 0 color-mix(in oklab, #1a1f1b 10%, transparent), 0 1px 2px 0 color-mix(in oklab, #1a1f1b 6%, transparent);
   --shadow-md: 0 8px 24px 0 color-mix(in oklab, #1a1f1b 13%, transparent), 0 2px 6px 0 color-mix(in oklab, #1a1f1b 8%, transparent);
@@ -57,6 +76,26 @@
   --warn: #f0c36e;
   --muted: #b8c7be;
   --surface: #101612;
+
+  /* Shell redesign tokens. White on #39a67f fails contrast, so dark
+     buttons carry near-black text. */
+  --line-soft: #1f2a24;
+  --line-strong: #4a5c51;
+  --text-2: #c9d6ce;
+  --btn-bg: #39a67f;
+  --btn-fg: #06140f;
+  --lane-edu: #7fb0ea;
+  --lane-edu-soft: #1a2a3d;
+  --lane-career: #e8a65a;
+  --lane-career-soft: #3a2a14;
+  --lane-tap: #b9a2ea;
+  --lane-tap-soft: #2b2440;
+  --lane-money: #ec8fb2;
+  --lane-money-soft: #3d1f2b;
+  --on-lane: #0b120e;
+  --pill-todo-bg: #3a2a10;
+  --pill-todo-fg: #f0c36e;
+  --pill-done-fg: #7fd1b0;
 
   /* Shadows darker in dark mode */
   --shadow-sm: 0 2px 8px 0 color-mix(in oklab, #000 28%, transparent), 0 1px 2px 0 color-mix(in oklab, #000 18%, transparent);
@@ -1950,5 +1989,117 @@ summary:focus-visible,
   .nav-drawer,
   .nav-drawer-overlay {
     display: none;
+  }
+}
+
+/* ─── Sheet (components/ui/sheet.tsx) ─────────────────────────────── */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgb(0 0 0 / 0.45);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--duration-base) var(--ease-default);
+}
+
+.sheet-backdrop[data-starting-style],
+.sheet-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.sheet-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 81;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet-popup {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: var(--panel);
+  color: var(--foreground);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  transition: transform var(--duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.sheet-popup[data-swiping] {
+  transition: none;
+}
+
+.sheet-popup[data-starting-style],
+.sheet-popup[data-ending-style] {
+  transform: translateY(100%);
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  margin: 10px auto 2px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  flex-shrink: 0;
+}
+
+.sheet-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 16px;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0 8px;
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.sheet-description {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.sheet-close:hover {
+  background: var(--line-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-popup,
+  .sheet-backdrop {
+    transition: none;
   }
 }
