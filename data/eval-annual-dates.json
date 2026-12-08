@@ -1,0 +1,35 @@
+{
+  "source": "USMC Performance Evaluation System, Appendix A: Annual Fitness Report Schedule (AN and AR Reports)",
+  "sourceVersion": "20241204",
+  "sourceFile": "docs/sources/USMC_FITREP_Appendix_A_Annual_Schedule_20241204.pdf",
+  "amendedBy": [
+    { "marker": "*", "reference": "MARADMIN 634/23", "dated": "2023-12-15" },
+    { "marker": "**", "reference": "MARADMIN 575/24", "dated": "2024-11-26" }
+  ],
+  "suppliedBy": "Brandon Russell, 2026-12-08",
+  "branch": "USMC",
+  "notes": [
+    "The reporting period ends on the LAST DAY of the month listed.",
+    "Reports are expected at HQMC no later than 30 days after the reporting period ends.",
+    "Active Component 2ndLt and 1stLt reports are semiannual, so they list two months.",
+    "Only the annual (AN and AR) report can be placed on a calendar. Occasion reports (change of reporting senior, TAD, grade change and others) cannot be predicted.",
+    "Grades below Sgt have no fitness report in this schedule; show them no expected report.",
+    "null means not applicable (N/A in the source)."
+  ],
+  "columns": ["active", "reserve", "activeReserve"],
+  "grades": [
+    { "grade": "Sgt", "aliases": ["SGT", "E5", "E-5"], "active": [12], "reserve": [3], "activeReserve": [10], "amended": { "activeReserve": "**" } },
+    { "grade": "SSgt", "aliases": ["SSGT", "E6", "E-6"], "active": [9], "reserve": [3], "activeReserve": [10], "amended": { "activeReserve": "**" } },
+    { "grade": "GySgt", "aliases": ["GYSGT", "E7", "E-7"], "active": [6], "reserve": [3], "activeReserve": [10], "amended": { "activeReserve": "**" } },
+    { "grade": "1stSgt/MSgt", "aliases": ["1STSGT", "MSGT", "E8", "E-8"], "active": [6], "reserve": [3], "activeReserve": [10], "amended": { "activeReserve": "**" } },
+    { "grade": "SgtMaj/MGySgt", "aliases": ["SGTMAJ", "MGYSGT", "E9", "E-9"], "active": [6], "reserve": [5], "activeReserve": [6], "amended": { "active": "*" } },
+    { "grade": "WO/CWO", "aliases": ["WO", "WO1", "CWO", "CWO2", "CWO3", "CWO4", "CWO5", "W1", "W2", "W3", "W4", "W5"], "active": [4], "reserve": [10], "activeReserve": [10] },
+    { "grade": "2ndLt", "aliases": ["2NDLT", "O1", "O-1"], "active": [1, 7], "reserve": [4], "activeReserve": null },
+    { "grade": "1stLt", "aliases": ["1STLT", "O2", "O-2"], "active": [4, 10], "reserve": [10], "activeReserve": [10] },
+    { "grade": "Capt", "aliases": ["CAPT", "O3", "O-3"], "active": [3], "reserve": [9], "activeReserve": [6], "amended": { "active": "*" } },
+    { "grade": "Maj", "aliases": ["MAJ", "O4", "O-4"], "active": [2], "reserve": [4], "activeReserve": [4], "amended": { "active": "*" } },
+    { "grade": "LtCol", "aliases": ["LTCOL", "O5", "O-5"], "active": [2], "reserve": [4], "activeReserve": [4], "amended": { "active": "*" } },
+    { "grade": "Col", "aliases": ["COL", "O6", "O-6"], "active": [4], "reserve": [4], "activeReserve": [4] },
+    { "grade": "BGen", "aliases": ["BGEN", "O7", "O-7"], "active": [4], "reserve": [4], "activeReserve": null }
+  ]
+}

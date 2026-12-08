@@ -1,0 +1,271 @@
+# MilVector AI: Shell Redesign and Career-Long Repositioning (PRD)
+
+Version 1.0 · 2026-12-08 · Owner: Brandon Russell (Russell Innovation Group LLC)
+
+Approved mockup: https://claude.ai/artifact/BcwUPhmwY47UJU2K19sP87
+(Desktop Home, Phone Home, Phone Plan, Public landing, Public footer, Desktop My Plan TEEP, Phone My Plan TEEP. The TEEP and theme toggles are clickable in Play mode.)
+
+---
+
+## 1. Why
+
+Two members, unprompted, described the same product from two sides:
+
+- **Peter (navigation):** "The UI is not intuitive. There are things that look like navigation buttons and the buttons that actually navigate are placed unexpectedly. Several places where the navigation section names appear that aren't for navigating." He also asked for a more readable timeline, a sign-up questionnaire that establishes what a member has already done, and periodic email reminders.
+- **Drew (positioning):** "I clicked How it works and it looks like it's more for when I get out." "This just made me think it's for later." What he wanted: something on the front page about how MilVector helps plan for the future.
+
+Both are confirmed in code, not just perception:
+
+| Finding | Where |
+|---|---|
+| Desktop nav links use `btn btn-secondary`, the same style as Profile and Sign Out | `components/app-nav.tsx` |
+| Three stacked panels (header, announcement, nav) plus a dark hero on every page push content to about half a laptop screen | `app/app/layout.tsx`, every `page-hero-dark` |
+| "Workspace" and "Support" labels inside the nav; kicker pills ("TOOLS", "TIMELINE", "STEP 1 + 2") that echo nav names | `app-nav.tsx`, page heroes |
+| The four-step pipeline is rendered on both Home and Tools | `app/app/page.tsx`, `app/app/tools/page.tsx` |
+| Desktop and phone navs are separate hand-kept lists and have drifted (Knowledge Base, What's New, Pay Calculator only on phone) | `app-nav.tsx` vs `layout/mobile-app-nav.tsx` |
+| Onboarding's first question is "When do you get out?" | `components/welcome/welcome-flow.tsx` |
+| The Timeline starts at 24 months; anyone further out is filed under "24 Months" | `lib/timeline.ts`, `transition_tasks.phase_month` check constraint |
+
+MilVector is the fastest way to add credibility to the RIG name. It has to be top notch.
+
+## 2. Decisions already made (do not reopen)
+
+1. **Career-long repositioning.** MilVector is for a whole career, from the first evaluation to the last day in uniform and after. Long term it could replace the Facebook and Instagram groups service members use today.
+2. **Shell rebuild, not a full visual shift.** Borrow RIG Suite's skeleton (sidebar on desktop, bottom tabs on phone, quiet nav, one nav list). Keep MilVector's greens and Barlow; RIG Suite's palette reads as bland for this audience.
+3. **Glow and dot grid stay.** The full treatment on the public hero; one glowing moment per workspace screen (the "Do this next" card, the My Plan header). No dark hero on every page.
+4. **AI tools are the draw.** Desktop nav order: Home, AI Tools, My Plan, My Files. Phone tabs: Home · AI Tools · Plan · Files · More.
+5. **My Plan is an interactive TEEP / POA&M**, inspired by monday.com timelines, with a phone version that opens a bottom sheet on tap.
+6. **Evaluations are never scheduled on a calendar.** FITREPs and EVALs close annually (semiannually for some grades) on a date set by grade, or on occasions that cannot be predicted (change of reporting senior, TAD over 30 days, grade change, and others). Only the annual report can be placed, from the member's grade. Everything else is "upload when it closes."
+7. **Light and dark mode switchable from every screen.**
+8. **RIG branding everywhere:** the RIG watermark (as on the live site and RIG Suite), a "Russell Innovation Group product" credit in the sidebar, and a footer whose copyright is held by Russell Innovation Group LLC.
+9. **Tool pages are not redesigned in this effort.** They get the new shell and lose their dark heroes; their contents get critiqued live afterwards.
+
+## 3. Out of scope
+
+- Redesigning the contents of individual tool pages (critique live, next effort).
+- A native app or app-store wrapper (Capacitor vs Expo is decided after this ships; this work makes the PWA shell app-shaped).
+- An LLM that builds or dates the timeline. Dates come from curated data and the member's EAS. An LLM may later explain or prioritize, never invent requirements or dates.
+- Gantt or charting libraries. The TEEP is CSS grid.
+- Reworking the RIG Suite app.
+
+## 4. Design system
+
+Use the tokens already in `app/globals.css` (`--background`, `--panel`, `--line`, `--accent`, `--accent-soft`, `--muted`, `--surface`, light and `[data-theme="dark"]`). Add:
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--line-soft` | `#e9eeea` | `#1f2a24` | row dividers, inactive tracks |
+| `--line-strong` | `#b5c0b9` | `#4a5c51` | unchecked checkbox ring |
+| `--text-2` | `#3d4a42` | `#c9d6ce` | secondary body text |
+| `--btn-bg` / `--btn-fg` | `#0f6d53` / `#fff` | `#39a67f` / `#06140f` | primary buttons (white on `#39a67f` fails contrast) |
+| `--lane-edu` / `-soft` | `#2563a8` / `#dbe8f7` | `#7fb0ea` / `#1a2a3d` | TEEP Education lane |
+| `--lane-career` / `-soft` | `#9a4f00` / `#fbe9d5` | `#e8a65a` / `#3a2a14` | TEEP Career lane |
+| `--lane-tap` / `-soft` | `#6b4fa8` / `#ebe4f7` | `#b9a2ea` / `#2b2440` | TEEP TAP and admin lane |
+| `--lane-money` / `-soft` | `#9b2c55` / `#f7dfe8` | `#ec8fb2` / `#3d1f2b` | TEEP Money and benefits lane |
+| `--on-lane` | `#fff` | `#0b120e` | text on a filled TEEP bar |
+
+The mockup's files hold the exact values; treat it as the reference when a value is not listed here.
+
+**Rules that fix Peter's complaints (enforce them everywhere):**
+
+- Navigation is drawn as navigation: text plus icon, an active state of `--accent-soft` background and `--accent` text. Never `.btn`.
+- Solid green (`--btn-bg`) is reserved for the one action the screen wants you to take. At most one per card.
+- A card is either a link (whole card clickable, with an arrow) or not clickable at all. No mixed cards.
+- No section label appears inside a nav, and no page header repeats a nav name as a kicker.
+- One disclosure control per row: a row that expands does not also navigate.
+
+**Components:** add `@base-ui-components/react` (Base UI, now shadcn/ui's default) for Dialog, Drawer (bottom sheet), Popover and Menu only. Do not add `vaul` (unmaintained since Dec 2024). Keep `lucide-react`. Nothing else new without a reason written in the commit.
+
+## 5. Requirements by phase
+
+Every phase ends at a **gate**: Brandon walks it on a Vercel preview, on desktop and on his phone, before it merges. Each user-facing phase adds a `{draft}` entry to `WHATSNEW.md` per `CLAUDE.md`.
+
+### Phase 0: Foundations
+
+- **0.1 One nav config.** New `lib/nav.ts` exporting the workspace nav (id, label, href, icon, group, `matches(pathname)`, admin-only flag) and the AI Tools sub-list. The desktop sidebar, phone tab bar and phone More sheet all render from it. Unit test: every tool in `lib/tools/registry.ts` that is not gated off is reachable from the nav config, and every nav href resolves to a real route.
+- **0.2 Tokens** from section 4 added to `globals.css`, light and dark.
+- **0.3 Base UI** installed; one shared `Sheet` component (bottom sheet on phone) built on its Drawer.
+
+Acceptance: `npm run check` passes; no visible change yet.
+
+### Phase 1: App shell
+
+- **1.1 Desktop sidebar** (fixed, 248px, scrolls on short screens so Sign out never falls off; RIG Suite hit this exact bug):
+  - Logo and MILVECTOR AI wordmark.
+  - **Home**
+  - **AI Tools** group: sparkle icon in `--accent`, a count pill, a chevron. Expands to MOS Translator, Master Resume Builder, Targeted Resume Builder, Job Description Decoder, LinkedIn Profile Builder, Interview Strategist, then "All N tools" (links to `/app/tools`). The open or closed state persists in `localStorage`. The row only toggles; it never navigates.
+  - **My Plan** (label change only; the route stays `/app/timeline`).
+  - **My Files** (active for `/app/documents` and `/app/library`).
+  - Divider, then **Community** (unread badge) and **Knowledge Base**.
+  - Footer: **theme toggle row** ("Dark mode" / "Light mode"), What's New, Support, Donate, Admin (admins only), the profile row (name, "Profile and settings"), and the RIG credit ("A Russell Innovation Group product", RIG mark, links to https://www.russell-innovation-group.com; the mark inverts in dark mode).
+- **1.2 Phone:**
+  - A slim sticky top bar: logo, theme toggle icon button (44px target), avatar linking to Profile.
+  - A fixed bottom tab bar: **Home · AI Tools · Plan · Files · More**. The AI Tools icon is the sparkle in `--accent`. It respects `env(safe-area-inset-bottom)`.
+  - **More** opens the shared Sheet with Community, Knowledge Base, Pay Calculator, What's New, Support, Donate, Profile, Admin (admins only), the theme toggle and Sign out.
+  - Content gets bottom padding so nothing hides behind the tab bar.
+- **1.3 Remove:** the desktop header panel, the nav panel, the phone four-link segmented row and the drawer (`app-nav.tsx`, `mobile-app-nav.tsx` and the header block in `app/app/layout.tsx`). The announcement bar stays, at the top of the content column.
+- **1.4 Page headers:** replace `page-hero-dark` on every workspace page (Home, Tools, Timeline, Documents, Library, Knowledge Base, Message Board, Feedback, Donate, Profile, What's New, Admin, and each tool page) with a plain header: title plus one line. The glow is allowed once per screen (see section 2, item 3).
+- **1.5 Watermark:** keep `.site-watermark` behind workspace content in both themes.
+
+Acceptance:
+
+- At 390px wide, no page scrolls sideways and every nav destination is reachable within two taps.
+- Desktop and phone list the same destinations (enforced by 0.1).
+- Lighthouse accessibility is 95 or higher on Home, Tools and My Plan. This closes an open item from the July UX overhaul.
+- Keyboard: every control is reachable, and `aria-current="page"` and `aria-expanded` are correct.
+- Both themes pass 4.5:1 for text.
+
+### Phase 2: Positioning (Drew's fix)
+
+- **2.1 Migration `0047_career_stage.sql`:**
+  - `profiles.separation_type text check (separation_type in ('retire','separate','unsure'))`, nullable.
+  - `profiles.component text check (component in ('active','reserve','active_reserve'))`, nullable. The annual FITREP date differs by component (see 4.6).
+  - Alter the `transition_tasks.phase_month` check to allow `36`, the "While you serve" stage.
+- **2.2 Onboarding** (`welcome-flow.tsx`):
+  - Step 1 becomes "Where are you in your career?" with four answers: 3+ years out / 1 to 2 years / under 12 months / already out.
+  - Step 2 asks "Are you retiring or separating?" (retiring / separating at EAS / not sure yet). The EAS date becomes optional on the same step.
+  - The existing service step gains Component (Active / Reserve / Active Reserve). Rank stays free text; `lib/eval-schedule.ts` normalizes it through the aliases in `data/eval-annual-dates.json`.
+  - Existing members are never re-onboarded; Profile gains the same fields.
+- **2.3 Public landing** (`app/page.tsx`), from the mockup:
+  - Keep the glow, dot grid and gradient text.
+  - Headline: "Start now. Your record builds your resume *while you serve.*"
+  - Subhead: "Upload each FITREP or EVAL when it closes, and MilVector keeps a civilian resume and a dated plan ready, from your first FITREP to your last day in uniform."
+  - The "wherever you are, there's a next step" career line (While you serve; 24 to 12 months out; Final year; After you're out).
+  - Three cards: 3+ years out / Within 2 years / Getting out soon.
+  - Update `pageMetadata` to match.
+- **2.4 Public nav** (`components/primary-nav.tsx`): Why MilVector, AI Tools, Pay Calculator, Knowledge Base, Community, then the theme toggle, Sign in and "Create free account". This cuts the nav from 8 links to 5; Library, Support and Donate move to the footer.
+- **2.5 Footer** (`app/layout.tsx`), from the mockup:
+  - **Columns:** Brand ("Built for a whole career"); Explore; Support (Donate, Give feedback, Privacy Policy, Terms of Use); Built by (RIG mark, "Russell Innovation Group" linked, "Built by Marines, for service members.").
+  - **Bottom line 1:** "© {year} Russell Innovation Group LLC. All rights reserved. MilVector AI is a product of Russell Innovation Group LLC."
+  - **Bottom line 2:** "MilVector AI is not affiliated with or endorsed by the Department of Defense, the Department of the Navy, the U.S. Marine Corps, or any other branch. AI-generated content can be wrong; check it before you rely on it."
+  - Footer text must pass contrast (the live bottom bar is 22% white).
+  - The workspace shows the RIG credit in the sidebar, not the full footer.
+- **2.6 Terms of Use page** at `/terms`. Claude drafts it. It goes live, and the footer link appears, only through the sign-off process in section 9. It should cover: no affiliation with DoD, AI output may be wrong, the member owns their uploads and can delete them (account deletion already exists), no CUI or classified material in uploads, acceptable use, and limitation of liability.
+
+### Phase 3: Home
+
+Rebuild `app/app/page.tsx` to the mockup. Top to bottom:
+
+1. **Greeting:** date, "Good morning, {first name}." and one line built from the stage ("You're 3 years and 6 months from your EAS. Right now the job is simple: add each report when it closes...").
+2. **Career line:** six stages (While you serve, 24 months out, 12 months out, 6 months out, Final approach, EAS), with real month/year labels computed from EAS and "You are here". With no EAS date, it shows stages without dates and a link to set the date.
+3. **AI tools for where you are:** three link cards, each with an icon, the tool name and a reason line naming a plan item ("For 'Pick a career field,' due Jan 2027"). Picks come from a deterministic table in `lib/tools/picks.ts` keyed by stage, upcoming incomplete tasks with `tool_link`, and `separation_type`:
+   - **Retirement-only tools** (Pay Calculator, SBP Advisor, Retirement Invitation) appear only when `separation_type = 'retire'`.
+   - **Gated tools** respect `lib/tools/preview.ts`.
+   - Unit tests cover each stage.
+4. **Do this next:** the glow card. Extends `lib/next-step.ts`. The FITREP prompt reads "Add your latest FITREP. The last one on file closed in {month year}. If another has closed since, for any reason, upload it..." with "Upload FITREP" and "Nothing new yet" (snoozes the prompt 30 days). It never claims to know that an occasion report exists. Time-critical deadline steps keep priority, as today.
+5. **Coming up on your plan:** the next three dated incomplete tasks, with checkboxes that use `/api/transition-tasks`, and "See the whole plan".
+6. **Right column:** "Your record so far" (counts that exist today) and "From the community" (latest two board threads).
+
+Remove the "My Progress" stat wall from Home and the duplicate four-step pipeline from Tools. The new-user branch keeps its own simpler layout, in the same shell.
+
+### Phase 4: My Plan as a TEEP
+
+- **4.1 Data:**
+  - Migration `0048_plan_teep.sql`: `transition_tasks.window_days int` (nullable; null renders as a milestone diamond, a value renders as a bar of that length ending at the task date).
+  - Map `category` to five lanes: Service record (new), Education (new category), Career = Employment, TAP and admin = Administrative, Money and benefits = Financial + VABenefits + Post-Retirement.
+  - Dates: task date = EAS minus `days_before_event`.
+  - `lib/timeline.ts`: more than 730 days out is stage 36 "While you serve"; 541 to 730 days is 24 months; the rest is unchanged. Update `PHASE_LABEL`, `TIMELINE_MARKERS` and their tests.
+- **4.2 "While you serve" content:** new tasks in `data/milvector_transition_tasks.json` and the DB. The candidates from the mockup are:
+  - Upload each FITREP/EVAL when it closes
+  - Pick a career field (MOS Translator)
+  - Credentialing through COOL
+  - A Tuition Assistance class
+  - LinkedIn profile
+  - Master resume
+  - Part-time degree progress
+
+  Every task cites its source in `knowledge_article`. No unsourced regulatory claims. **It goes live only through the sign-off process in section 9.**
+- **4.3 Desktop TEEP** (`components/plan/PlanTeep.tsx`, CSS grid, no chart library):
+  - A dark glow header with days to EAS, done count, and due in 90 days.
+  - Lane filter chips.
+  - A "Whole plan / Next 12 months" switch.
+  - A month or quarter axis, a TODAY line and an EAS flag.
+  - Bars (filled = to do, soft = done, dashed = expected) and milestone diamonds.
+  - Clicking an item opens a detail panel with lane, title, date window, status pill, explanation, the primary tool action and "Mark done".
+- **4.4 Phone TEEP:**
+  - Defaults to Next 12 months, with single-letter month ticks.
+  - Labels hide on short bars in Whole plan.
+  - Tapping an item opens the shared Sheet with the same details and actions.
+- **4.5 Accessible list view:** a "List" option renders the same data as an ordered list by date. Screen readers get the list, and the TEEP is `aria-hidden` with an equivalent. Both views share one data function.
+- **4.6 Service record lane:**
+  - Migration adds `documents.period_end date` (nullable). It is filled at upload: parse the report's "to" date from the extracted text, and the member confirms or edits it on the upload screen.
+  - The lane shows each report on file as a done bar.
+  - A **gap bar** runs from the latest `period_end` to today ("Anything since?") and links to upload.
+  - **Annual expected bar: unblocked for the Marine Corps (2026-12-08).** The source is `data/eval-annual-dates.json`, transcribed from Appendix A, Annual Fitness Report Schedule (AN and AR Reports), version 20241204, as amended by MARADMIN 634/23 and 575/24. The PDF is kept at `docs/sources/USMC_FITREP_Appendix_A_Annual_Schedule_20241204.pdf`.
+    - Build `lib/eval-schedule.ts`: given rank text and component, return the month(s) the annual reporting period ends. The period ends on the last day of that month.
+    - Active Component 2ndLt and 1stLt are semiannual, so they get two expected bars a year.
+    - Unknown rank or component: no expected bar, and a prompt to set them in Profile. Never guess.
+    - Unit test every row of the table against the PDF, including the N/A cells.
+    - Copy shows the source in the detail panel ("Annual date for SSgt, Active Component: last day of September. Source: PES Appendix A, Dec 2024").
+  - **Annual dates change by MARADMIN** (two amendments since Dec 2023). The data file carries its source version, and the Knowledge Base page about evaluations says which version MilVector uses.
+  - **Navy EVALs and FITREPs** are not in this table. Sailors get the gap bar only until a sourced Navy table is added the same way.
+  - Grades without FITREPs (Cpl and below in the Marine Corps) see the lane as "records you've added", with no expected bar.
+
+### Phase 5: Questionnaire and reminders (Peter's idea)
+
+- **5.1 "What have you already done?"** A short checklist at the end of onboarding, and anytime from My Plan. It pre-checks tasks through a deterministic mapping, and My Plan says "{n} items were checked off from your sign-up answers. Change".
+- **5.2 Email reminders,** opt-in, off by default:
+  - The existing daily Vercel cron sends a digest when a task enters its window, plus one gentle "anything new on file?" note no more than every 90 days for members with a FITREP gap.
+  - It never sends calendar nags for evaluations.
+  - Uses Resend, with an unsubscribe link and a Profile setting.
+  - Migration adds `profiles.reminders_opt_in boolean default false` and `profiles.reminders_last_sent_at`.
+
+### Phase 6: Hardening
+
+- A real-device walk on iPhone and Android: upload flow, onboarding, TEEP sheet, More sheet.
+- Lighthouse a11y of 95 or higher on every workspace page; dark mode contrast sweep.
+- Optional: a command palette (Ctrl+K "jump to a tool"), using the RIG Suite `CommandPalette.tsx` pattern.
+
+## 6. Data and migrations summary
+
+| Migration | Change |
+|---|---|
+| `0047_career_stage.sql` | `profiles.separation_type`; `transition_tasks.phase_month` allows 36 |
+| `0048_plan_teep.sql` | `transition_tasks.window_days`; new categories Education and Service record; `documents.period_end` |
+| `0049_reminders.sql` | `profiles.reminders_opt_in`, `profiles.reminders_last_sent_at` |
+
+Brandon runs migrations himself. Every feature that needs one degrades harmlessly before it runs (the pattern `touch_last_seen` already uses), and its What's New draft says "publish only after the migration has run".
+
+## 7. Engineering rules for this repo
+
+- Follow `CLAUDE.md` (What's New drafts) and `AGENTS.md`.
+- Work on a branch (`shell-redesign`) with Vercel previews. A push to `main` is a live deploy; merge only after Brandon's gate.
+- Stage files by name. Never `git add -A`. The `docs/` folder has untracked personal files.
+- Run vitest from PowerShell on `D:\`.
+- Use `127.0.0.1`, not `localhost`, for local services (about 2s IPv6 penalty on this machine).
+- No em or en dashes anywhere: copy, docs, commits, comments.
+- Never loosen a test to make it pass. A failing check is a finding.
+- Fix every bug as a class. Before ending a phase, search for siblings of anything you fixed.
+
+## 8. Open questions for Brandon
+
+1. ~~Annual FITREP end dates by grade~~ Answered 2026-12-08: PES Appendix A (20241204), now in `data/eval-annual-dates.json`. Still open: are Navy EVALs in scope now or later?
+2. **Terms of Use text:** Claude drafts it for your review (see section 10). Do you want counsel to review it before it goes live?
+3. **Is "MilVector AI" a registered trade name or DBA** of the LLC? This decides the exact copyright wording.
+4. **Is RIG veteran-owned** (or will it be) for the footer? The mockup avoided the claim.
+5. **"While you serve" task list:** approve, cut or add before Phase 4.2.
+6. **Email reminders:** the digest frequency you're comfortable with.
+
+## 9. How Brandon signs off on content
+
+Some content is a factual or legal claim made under the RIG name: the "While you serve" plan items (4.2) and the Terms of Use (2.6). Code can be checked by tests; this content can only be checked by Brandon. It works the same way as What's New drafts already do:
+
+1. **Draft with sources.** Claude writes the content plus a review sheet in `docs/content-review/` (`while-you-serve.md`, `terms-of-use.md`).
+   - Plan items get one row each: title, the plan text a member will see, when it appears, the tool it links to, and the source behind every factual claim (with a link).
+   - Terms of Use gets the full text, with a note beside each section on what it protects against.
+2. **Ship it hidden.** The content is built and deployed, but only admins can see it. That uses the same pattern as the chat tool switches on the admin portal (`/app/admin`). Brandon sees it in place, on the real site, on his phone, exactly as a member would.
+3. **Review.** Brandon reads the sheet and the live page, and replies in chat or edits the sheet directly. Each item gets keep, cut or a change. Claude makes the changes and redeploys, still hidden.
+4. **Sign off by flipping the switch.** When it's right, Brandon turns the switch on in the admin portal. That is the sign-off. The portal records who turned it on and when, and Claude adds a line to the log below.
+
+| Content | Version | Signed off by | Date | Counsel reviewed |
+|---|---|---|---|---|
+| While you serve plan items | | | | n/a |
+| Terms of Use | | | | |
+
+## 10. Success measures
+
+These are hypotheses to watch, not targets. They are defined with Brandon after launch, per the customer-defined metrics doctrine.
+
+- Members more than 24 months out sign up and return. Drew-type members exist in the data, and `last_seen_at` shows repeat visits.
+- Tool runs per active member hold or rise after AI Tools moves up in the nav.
+- No new "I couldn't find X" feedback tickets about navigation.
