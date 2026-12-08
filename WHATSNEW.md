@@ -30,7 +30,7 @@ link the case. This file is for the general changelog.
 Home now opens with where you are on the road to your EAS, with real dates for each stage. It picks three AI tools that fit what's coming up on your plan, shows the one thing to do next, and lists your next three plan items so you can check them off right there. While you serve, it reminds you to add each FITREP as it closes, and "Nothing new yet" quiets that reminder for 30 days. You'll also see what's on your record so far and the latest from the Community.
 
 ## MilVector is for your whole career {improvement} {requested} {draft}
-You don't have to be getting out to start. Upload each FITREP or EVAL when it closes and MilVector keeps your civilian resume ready, years before your date. Sign-up now asks where you are in your career and whether you plan to retire or separate, and you can set both in Profile. Publish this only after migration 0047 has run.
+You don't have to be getting out to start. Upload each FITREP or EVAL when it closes and MilVector keeps your civilian resume ready, years before your date. Sign-up now asks where you are in your career and whether you plan to retire or separate, and you can set both in Profile.
 
 ## A simpler way to get around MilVector {improvement} {requested} {draft}
 Navigation now lives in one place: a sidebar on a computer, and tabs along the bottom of your phone with everything else under More. AI Tools sit right under Home, the Timeline is now called My Plan, and you can switch between light and dark mode from any screen. Pages also open straight to their content, without the big banner at the top.
