@@ -2240,6 +2240,44 @@ summary:focus-visible,
   color: var(--foreground);
 }
 
+/* A nav row with two controls: a link that fills the row and a toggle beside it. */
+.ws-nav-split {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ws-nav-split > .ws-nav-link {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-nav-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 42px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.ws-nav-toggle:hover {
+  background: var(--line-soft);
+}
+
+.ws-nav-toggle:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 2px;
+}
+
+.ws-nav-toggle:hover .ws-chevron {
+  color: var(--foreground);
+}
+
 .ws-chevron {
   color: var(--muted);
   transition: rotate var(--duration-fast) var(--ease-default);

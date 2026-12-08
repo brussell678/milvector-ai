@@ -95,7 +95,7 @@ Acceptance: `npm run check` passes; no visible change yet.
 - **1.1 Desktop sidebar** (fixed, 248px, scrolls on short screens so Sign out never falls off; RIG Suite hit this exact bug):
   - Logo and MILVECTOR AI wordmark.
   - **Home**
-  - **AI Tools** group: sparkle icon in `--accent`, a count pill, a chevron. Expands to MOS Translator, Master Resume Builder, Targeted Resume Builder, Job Description Decoder, LinkedIn Profile Builder, Interview Strategist, then "All N tools" (links to `/app/tools`). The open or closed state persists in `localStorage`. The row only toggles; it never navigates.
+  - **AI Tools** group: sparkle icon in `--accent`, a count pill, a chevron. Expands to MOS Translator, Master Resume Builder, Targeted Resume Builder, Job Description Decoder, LinkedIn Profile Builder, Interview Strategist, then "All N tools" (links to `/app/tools`). The open or closed state persists in `localStorage`. (Changed 2026-12-08, first fix of the AI Tools rework: the row is two controls. The label opens `/app/tools` and opens the list; the chevron only opens or closes the list.)
   - **My Plan** (label change only; the route stays `/app/timeline`).
   - **My Files** (active for `/app/documents` and `/app/library`).
   - Divider, then **Community** (unread badge) and **Knowledge Base**.
