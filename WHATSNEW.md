@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Sign in from any page on your phone {fix} {requested} {draft}
+On a phone, Sign in now sits at the top of every public page, so you no longer have to open the menu or start a new account to find it. The sign-in page itself is simpler too: one form, with links to reset your password, get an email sign-in link, or create an account.
+
 ## My Plan is now one timeline you can see at a glance {improvement} {requested} {draft}
 My Plan now lays out your whole road to EAS in lanes: service record, education, career, TAP and admin, and money and benefits, with bars for things that take time and a line for today. Tap anything to see what it takes, open the tool that does it, or mark it done. Your FITREPs and EVALs show in the service record lane, with your next annual report pencilled in from the official calendar for your grade. Prefer a list? Switch to the list view any time.
 
