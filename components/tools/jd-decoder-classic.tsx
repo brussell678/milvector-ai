@@ -11,6 +11,7 @@ import { JobLinkField, postingSummary, readPostingFromLink, type LoadedPosting }
 import { FitMapView } from "@/components/tools/fit-map-view";
 import type { FitResult } from "@/lib/resume/fit-check";
 import { jdPayload } from "@/lib/chat/jd";
+import { PageHeader } from "@/components/layout/page-header";
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -180,54 +181,7 @@ export function JdDecoderClassic({ chatAvailable = false }: { chatAvailable?: bo
   return (
     <main className="page-shell">
 
-      {/* ── Hero ──────────────────────────────────────────────────── */}
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">JOB DESCRIPTION DECODER</p>
-            <h1 className="page-title">
-              Know what a job posting{" "}
-              <span className="gradient-text">really wants before you apply.</span>
-            </h1>
-            <p className="page-description">
-              Paste any job posting and see what they actually require, what they quietly expect, which keywords matter, and what to watch out for, all before you spend time applying.
-            </p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">WHAT YOU GET</p>
-            <ul className="page-hero-list">
-              <li>What the job actually is, in plain terms</li>
-              <li>Must-haves vs. nice-to-haves vs. unwritten expectations</li>
-              <li>The keywords that get resumes past screening software</li>
-              <li>Interview prep and questions worth asking them</li>
-            </ul>
-          </aside>
-        </div>
-        <div className="hero-trust-strip -mx-7 -mb-7 mt-6">
-          <div className="grid grid-cols-2 sm:grid-cols-4">
-            {[
-              "The Role",
-              "What They Want",
-              "ATS Keywords",
-              "Your Prep",
-            ].map((label) => (
-              <div key={label} className="hero-trust-item">
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ background: "#39a67f" }}
-                  aria-hidden="true"
-                />
-                <span
-                  className="text-sm font-medium"
-                  style={{ color: "rgba(255,255,255,0.65)" }}
-                >
-                  {label}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PageHeader title="Job Description Decoder" line="Know what a job posting really wants before you apply." />
 
       {/* ── Tool layout ────────────────────────────────────────────── */}
       <div className="tool-shell">

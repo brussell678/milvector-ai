@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { PageHeader } from "@/components/layout/page-header";
 
 const channels = [
   {
@@ -49,26 +50,7 @@ const reasons = [
 function DonateContent() {
   return (
     <main className="page-shell">
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">SUPPORT THE MISSION</p>
-            <h1 className="page-title">Help keep MilVector free, useful, and built around trust.</h1>
-            <p className="page-description">
-              MilVector was built to give service members practical transition tools without turning their process into a lead list,
-              a paywall, or another subscription trap. Donations help keep the platform accessible while covering real operating costs.
-            </p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">WHAT DONATIONS SUPPORT</p>
-            <ul className="page-hero-list">
-              <li>AI API costs and platform operations</li>
-              <li>Free access for service members</li>
-              <li>A trust-first model without selling data</li>
-            </ul>
-          </aside>
-        </div>
-      </section>
+      <PageHeader title="Donate" line="Help keep MilVector free, useful, and built around trust." />
 
       <section className="section-card">
         <p className="section-title">Why This Exists</p>

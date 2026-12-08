@@ -8,6 +8,7 @@ import { ActionBar } from "@/components/tools/action-bar";
 import { Term } from "@/components/ui/term";
 import { MasterResumePicker } from "@/components/tools/master-resume-picker";
 import type { MasterOption } from "@/lib/master-resume";
+import { PageHeader } from "@/components/layout/page-header";
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -444,40 +445,7 @@ export default function LinkedinBuilderPage() {
   return (
     <main className="page-shell">
 
-      {/* ── Hero ──────────────────────────────────────────────────── */}
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">LINKEDIN PROFILE BUILDER</p>
-            <h1 className="page-title">
-              Build your whole LinkedIn profile{" "}
-              <span className="gradient-text">from your master resume.</span>
-            </h1>
-            <p className="page-description">
-              Start with your master resume and get a complete LinkedIn profile: headline, about section, experience, and a banner. Edit anything; your changes save automatically.
-            </p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">HOW TO GET THE MOST OUT OF IT</p>
-            <ul className="page-hero-list">
-              <li>Set your location preference before you start</li>
-              <li>Edit the headline and about section before scoring</li>
-              <li>Save to Documents when you have a version you like</li>
-              <li>Use the score tab to see which sections need work</li>
-            </ul>
-          </aside>
-        </div>
-        <div className="hero-trust-strip -mx-7 -mb-7 mt-6">
-          <div className="grid grid-cols-2 sm:grid-cols-4">
-            {["Resume Analysis", "Career Matching", "Profile + Score", "Banner"].map((label) => (
-              <div key={label} className="hero-trust-item">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: "#39a67f" }} aria-hidden="true" />
-                <span className="text-sm font-medium" style={{ color: "rgba(255,255,255,0.65)" }}>{label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PageHeader title="LinkedIn Profile Builder" line="Build your whole LinkedIn profile from your master resume." />
 
       {/* ── Stage bar ─────────────────────────────────────────────── */}
       <div className="tool-stage-bar" role="list" aria-label="Workflow stages">

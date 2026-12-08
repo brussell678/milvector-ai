@@ -25,3 +25,11 @@ export function HideOnCardPage({ children }: { children: ReactNode }) {
   if (isMemberPage(pathname)) return null;
   return <>{children}</>;
 }
+
+// The full site footer is for public pages. The workspace carries the RIG
+// credit in its sidebar instead.
+export function SiteFooterGate({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  if (isMemberPage(pathname) || pathname.startsWith("/app")) return null;
+  return <>{children}</>;
+}

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { LoadingBlock } from "@/components/tools/loading-block";
 import { ToolAlert } from "@/components/tools/tool-alert";
 import { ActionBar } from "@/components/tools/action-bar";
+import { PageHeader } from "@/components/layout/page-header";
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -198,47 +199,7 @@ function FitrepBulletsContent() {
   return (
     <main className="page-shell">
 
-      {/* ── Hero ──────────────────────────────────────────────────── */}
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">MASTER RESUME BUILDER</p>
-            <h1 className="page-title">
-              Build the master resume{" "}
-              <span className="gradient-text">every other tool builds on.</span>
-            </h1>
-            <p className="page-description">
-              Turns your FITREPs, EVALs, JST, and VMET into a strong first draft. Most people polish it and re-upload their final version. Already have a master resume? Upload it in My Files instead and skip this step.
-            </p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">WORKS BEST WITH</p>
-            <ul className="page-hero-list">
-              <li>Your uploaded FITREPs and EVALs</li>
-              <li>JST, VMET, and LinkedIn profile documents</li>
-              <li>A target role, if you already have one in mind</li>
-            </ul>
-          </aside>
-        </div>
-        <div className="hero-trust-strip -mx-7 -mb-7 mt-6">
-          <div className="grid grid-cols-2 sm:grid-cols-4">
-            {["FITREPs / EVALs", "JST · VMET", "LinkedIn profile docs", "Saved to My Files"].map(
-              (label) => (
-                <div key={label} className="hero-trust-item">
-                  <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full"
-                    style={{ background: "#39a67f" }}
-                    aria-hidden="true"
-                  />
-                  <span className="text-sm font-medium" style={{ color: "rgba(255,255,255,0.65)" }}>
-                    {label}
-                  </span>
-                </div>
-              )
-            )}
-          </div>
-        </div>
-      </section>
+      <PageHeader title="Master Resume Builder" line="Build the master resume every other tool builds on. Already have one? Upload it in My Files and skip this step." />
 
       {/* ── Tool layout ────────────────────────────────────────────── */}
       <div className="tool-shell">

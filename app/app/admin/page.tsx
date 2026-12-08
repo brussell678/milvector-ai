@@ -11,6 +11,7 @@ import { getEnv } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 import { toolLabels } from "@/lib/tools/registry";
+import { PageHeader } from "@/components/layout/page-header";
 
 const PAGE = 1000;
 const MAX_ROWS = 50_000;
@@ -190,37 +191,7 @@ export default async function AdminPage() {
 
   return (
     <main className="page-shell">
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">ADMIN PORTAL</p>
-            <h1 className="page-title">Triage feedback, moderate community, review submissions.</h1>
-            <p className="page-description">
-              Restricted to {user.email}. Respond to user support cases, publish library submissions,
-              action community reports, and manage posting blocks, all in one place.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Link href="/app/admin/updates" className="btn btn-primary text-sm">
-                Post a What&apos;s New update →
-              </Link>
-              <Link href="/app/admin/members" className="btn btn-secondary text-sm">
-                Members →
-              </Link>
-            </div>
-          </div>
-          <aside className="page-hero-aside">
-            <p className="page-hero-aside-title">ADMIN CAPABILITIES</p>
-            <ul className="page-hero-list">
-              <li>Respond to support tickets with email notification</li>
-              <li>Move tickets from new to in-review to resolved</li>
-              <li>Review and publish community library submissions</li>
-              <li>Action board reports and manage posting blocks</li>
-              <li>Open each chat tool to members when it is ready</li>
-              <li>See every member and clear records no one is using</li>
-            </ul>
-          </aside>
-        </div>
-      </section>
+      <PageHeader title="Admin" line="Triage feedback, moderate community, and review submissions." actions={[{ href: "/app/admin/updates", label: "Post a What's New update" }, { href: "/app/admin/members", label: "Members" }]} />
 
       {drafts.length > 0 && (
         <div className="alert-base alert-info mt-6 flex flex-wrap items-center justify-between gap-3" role="status">

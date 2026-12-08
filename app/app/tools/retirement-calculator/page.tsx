@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RetirementCalculator } from "@/components/retirement-calculator";
-import { RetirementCalculatorHero, RetirementPayRules } from "@/components/retirement-calculator-page";
+import { RetirementPayRules } from "@/components/retirement-calculator-page";
+import { PageHeader } from "@/components/layout/page-header";
 
 // The calculator inside the workspace, so a signed-in member keeps the
 // workspace menus and is never offered an account they already have. The
@@ -8,7 +9,7 @@ import { RetirementCalculatorHero, RetirementPayRules } from "@/components/retir
 export default function WorkspaceRetirementCalculatorPage() {
   return (
     <main className="page-shell">
-      <RetirementCalculatorHero />
+      <PageHeader title="Retirement Pay Calculator" line="Know your real monthly income before you retire." />
       <RetirementCalculator />
       <RetirementPayRules
         actions={

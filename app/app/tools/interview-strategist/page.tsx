@@ -5,6 +5,7 @@ import { LoadingBlock } from "@/components/tools/loading-block";
 import { StageBar } from "@/components/tools/stage-bar";
 import { ToolAlert } from "@/components/tools/tool-alert";
 import { MasterResumePicker } from "@/components/tools/master-resume-picker";
+import { PageHeader } from "@/components/layout/page-header";
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -299,29 +300,7 @@ export default function InterviewStrategistPage() {
 
   return (
     <main className="page-shell">
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">INTERVIEW STRATEGIST</p>
-            <h1 className="page-title">
-              Walk into the interview <span className="gradient-text">already rehearsed.</span>
-            </h1>
-            <p className="page-description">
-              Built around one real job and your real resume: what the hiring manager cares about, the questions you will likely
-              face, answers in your own experience, then a mock interview with feedback.
-            </p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">WHAT YOU GET</p>
-            <ul className="page-hero-list">
-              <li>A one-page battle card for this interview</li>
-              <li>Likely questions with strong answers from your record</li>
-              <li>A two-minute pitch and what to wear</li>
-              <li>A spoken mock interview with an honest debrief</li>
-            </ul>
-          </aside>
-        </div>
-      </section>
+      <PageHeader title="Interview Strategist" line="Walk into the interview already rehearsed." />
 
       <StageBar stages={stages} />
 

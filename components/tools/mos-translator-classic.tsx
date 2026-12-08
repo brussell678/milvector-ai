@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { LoadingBlock } from "@/components/tools/loading-block";
 import { ToolAlert } from "@/components/tools/tool-alert";
 import { matchBadge, mosPayload } from "@/lib/chat/mos";
+import { PageHeader } from "@/components/layout/page-header";
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -156,46 +157,7 @@ export function MosTranslatorClassic({ chatAvailable = false }: { chatAvailable?
   return (
     <main className="page-shell">
 
-      {/* ── Hero ──────────────────────────────────────────────────── */}
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">MOS TRANSLATOR</p>
-            <h1 className="page-title">
-              Translate military experience into{" "}
-              <span className="gradient-text">civilian role paths.</span>
-            </h1>
-            <p className="page-description">
-              Map MOS, billets, years of experience, and interests into civilian roles, keywords, industries, and certification next steps.
-            </p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">WHAT YOU GET</p>
-            <ul className="page-hero-list">
-              <li>Civilian jobs that match your experience, ranked by fit</li>
-              <li>The keywords and industries for each job</li>
-              <li>One-click handoff into the resume tools</li>
-              <li>Certifications worth getting, with timelines</li>
-            </ul>
-          </aside>
-        </div>
-        <div className="hero-trust-strip -mx-7 -mb-7 mt-6">
-          <div className="grid grid-cols-2 sm:grid-cols-4">
-            {["Role Matches", "Keyword Mapping", "Industry Fit", "Cert Roadmap"].map((label) => (
-              <div key={label} className="hero-trust-item">
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ background: "#39a67f" }}
-                  aria-hidden="true"
-                />
-                <span className="text-sm font-medium" style={{ color: "rgba(255,255,255,0.65)" }}>
-                  {label}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PageHeader title="MOS Translator" line="Translate military experience into civilian role paths." />
 
       {/* ── Tool layout ────────────────────────────────────────────── */}
       <div className="tool-shell">

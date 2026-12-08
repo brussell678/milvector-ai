@@ -874,32 +874,6 @@ body {
   font-weight: 600;
 }
 
-/* ─── App Nav ────────────────────────────────────────────────────── */
-
-.app-nav-shell {
-  display: grid;
-  gap: 0.9rem;
-}
-
-.app-nav-group {
-  display: grid;
-  gap: 0.45rem;
-}
-
-.app-nav-label {
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.app-nav-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
 /* ─── Dark Hero ──────────────────────────────────────────────────── */
 
 /* Full-bleed dark immersive hero — fixed colors, theme-independent */
@@ -2101,5 +2075,475 @@ summary:focus-visible,
   .sheet-popup,
   .sheet-backdrop {
     transition: none;
+  }
+}
+
+/* ─── Workspace shell (app/app/layout.tsx) ────────────────────────── */
+/* Navigation is drawn as navigation: icon and text, a soft active state.
+   Never .btn. Solid green is kept for the one action a screen wants. */
+
+.ws-root {
+  /* Cancels the root layout's top padding; the shell owns its own spacing. */
+  margin-top: -1rem;
+}
+
+.ws-main {
+  min-width: 0;
+  /* Room for the phone tab bar, so nothing hides behind it. */
+  padding-bottom: calc(72px + env(safe-area-inset-bottom) + 1rem);
+}
+
+@media (min-width: 768px) {
+  .ws-main {
+    padding-left: 248px;
+    padding-bottom: 2rem;
+  }
+}
+
+.ws-sidebar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .ws-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: 248px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 14px 18px;
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    /* Short screens scroll the sidebar, so Sign out never falls off. */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.ws-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 24px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.ws-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ws-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.ws-nav-link:hover {
+  background: var(--line-soft);
+  color: var(--foreground);
+}
+
+.ws-nav-link[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ws-nav-group {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.ws-chevron {
+  color: var(--muted);
+  transition: rotate var(--duration-fast) var(--ease-default);
+}
+
+.ws-count {
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ws-count-solid {
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+}
+
+.ws-tools-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-tools-list[hidden] {
+  display: none;
+}
+
+.ws-tool-link {
+  display: block;
+  padding: 6px 12px 6px 42px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.ws-tool-link:hover {
+  background: var(--line-soft);
+  color: var(--foreground);
+}
+
+.ws-tool-link[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ws-tool-all {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.ws-divider {
+  height: 1px;
+  margin: 12px 10px;
+  background: var(--line-soft);
+}
+
+.ws-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.ws-theme-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  margin-bottom: 4px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--line-soft);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.ws-theme-row:hover {
+  color: var(--foreground);
+}
+
+.ws-theme-row-lg {
+  min-height: 48px;
+  margin-bottom: 0;
+  font-size: 16px;
+}
+
+.ws-small-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.ws-small-link:hover {
+  color: var(--foreground);
+  background: var(--line-soft);
+}
+
+.ws-small-link[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ws-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--foreground);
+}
+
+.ws-profile:hover {
+  background: var(--line-soft);
+}
+
+.ws-profile[aria-current="page"] {
+  background: var(--accent-soft);
+}
+
+.ws-avatar,
+.ws-phone-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--line-soft);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.ws-avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.ws-rig-credit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ws-rig-credit:hover {
+  color: var(--foreground);
+}
+
+.ws-rig-mark {
+  height: 18px;
+  width: auto;
+  opacity: 0.75;
+}
+
+:root[data-theme="dark"] .ws-rig-mark {
+  filter: invert(1);
+}
+
+/* Phone top bar */
+.ws-phone-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 56px;
+  padding: 0 12px 0 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.ws-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.ws-icon-button:hover {
+  background: var(--line-soft);
+}
+
+.ws-phone-avatar {
+  width: 36px;
+  height: 36px;
+  /* The 36px circle sits in a 44px tap target. */
+  box-shadow: 0 0 0 4px var(--panel);
+  margin: 4px;
+}
+
+/* Phone tab bar */
+.ws-tabs {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: calc(64px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+
+.ws-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.ws-tab[aria-current="page"],
+.ws-tab[data-active="true"] {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.ws-tab-dot {
+  position: absolute;
+  top: 10px;
+  left: calc(50% + 8px);
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.ws-sheet-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.ws-sheet-link:hover {
+  background: var(--line-soft);
+}
+
+.ws-sheet-link[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ws-sheet-link svg {
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+
+.ws-sheet-link[aria-current="page"] svg {
+  color: currentColor;
+}
+
+/* Plain page header (components/layout/page-header.tsx) */
+.ws-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 1.5rem;
+}
+
+.ws-page-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.ws-page-line {
+  margin: 6px 0 0;
+  max-width: 720px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.ws-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.ws-page-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.ws-page-action:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+  .ws-page-title {
+    font-size: 2rem;
+  }
+}
+
+/* Phone-only chrome. Kept here, not as md:hidden: these rules are unlayered
+   and would win over Tailwind's layered utilities. */
+@media (min-width: 768px) {
+  .ws-phone-bar,
+  .ws-tabs {
+    display: none;
   }
 }

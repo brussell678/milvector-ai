@@ -9,6 +9,7 @@ import { combineRatings } from "@/lib/va/combined";
 import { withBilateralFlags, type Side } from "@/lib/va/bilateral";
 import { AnalysisView, rangeText, sideOptions } from "@/components/tools/va-analysis";
 import { VA_BATCH as BATCH, VA_MAX as MAX_CONDITIONS, vaAnalyzeBody, vaIdentifyBody, type Analysis, type Identified, type Row, type Source } from "@/lib/chat/va";
+import { PageHeader } from "@/components/layout/page-header";
 
 
 // ─── Page ─────────────────────────────────────────────────────────────
@@ -125,29 +126,7 @@ export function VaNavigatorClassic({ chatAvailable = false }: { chatAvailable?: 
 
   return (
     <main className="page-shell">
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">VA RATING NAVIGATOR</p>
-            <h1 className="page-title">
-              Understand how VA would rate <span className="gradient-text">each condition you claim.</span>
-            </h1>
-            <p className="page-description">
-              See the rating criteria from the actual regulation, what the exam documents, where your evidence is thin, and an
-              honest estimate of where you may land.
-            </p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">HOW THIS STAYS HONEST</p>
-            <ul className="page-hero-list">
-              <li>Criteria come from 38 CFR Part 4, not from memory</li>
-              <li>Every estimate is a range, never a promise</li>
-              <li>Built to help you describe your condition accurately, not to coach an answer</li>
-              <li>MilVector does not save your symptom details</li>
-            </ul>
-          </aside>
-        </div>
-      </section>
+      <PageHeader title="VA Rating Navigator" line="Understand how VA would rate each condition you claim." />
 
       <DecisionNotice tool="va" />
 

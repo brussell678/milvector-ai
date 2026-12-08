@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## A simpler way to get around MilVector {improvement} {requested} {draft}
+Navigation now lives in one place: a sidebar on a computer, and tabs along the bottom of your phone with everything else under More. AI Tools sit right under Home, the Timeline is now called My Plan, and you can switch between light and dark mode from any screen. Pages also open straight to their content, without the big banner at the top.
+
 ## LinkedIn banners are working again {fix} {requested} {draft}
 Making a banner in the LinkedIn Builder was failing with an error. A member reported it, and it is fixed: the image service MilVector used was retired, and banners now come from its newer replacement, faster than before. If your banner failed, try it again.
 
