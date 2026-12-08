@@ -25,7 +25,10 @@ export default async function AuthPage({ searchParams }: { searchParams: Promise
 
   return (
     <PageContainer className="flex min-h-[calc(100vh-7rem)] items-start pb-12 pt-4 sm:pt-6 md:pt-8" size="md">
-      <AuthForm initialError={params.error} initialMode={params.mode} next={next} />
+      {/* Keyed by mode: the header's Sign in and Create account links differ
+          only in ?mode=, and a link to the same page keeps the form's state.
+          A new key starts the form over in the mode the link asked for. */}
+      <AuthForm key={`${params.mode ?? "password"}|${next}`} initialError={params.error} initialMode={params.mode} next={next} />
     </PageContainer>
   );
 }
