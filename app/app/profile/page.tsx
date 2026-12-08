@@ -2,6 +2,7 @@
 
 import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { DeleteAccount } from "@/components/account/delete-account";
+import { ReminderSetting } from "@/components/profile/reminder-setting";
 import { ChipInput } from "@/components/ui/chip-input";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { PageHeader } from "@/components/layout/page-header";
@@ -549,6 +550,8 @@ export default function ProfilePage() {
           />
         </div>
       </SectionCard>
+
+      <ReminderSetting />
 
       {/* ── Account security ────────────────────────────────────── */}
       <section className="section-card">

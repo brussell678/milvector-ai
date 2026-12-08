@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import { OpenLinkedArticle } from "@/components/open-linked-article";
 
 type Article = {
   id: string;
@@ -67,6 +68,7 @@ export function KnowledgeBaseSections({ articles }: { articles: Article[] }) {
 
   return (
     <>
+      <OpenLinkedArticle />
       <section className="section-card">
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
           <div>
@@ -126,7 +128,7 @@ export function KnowledgeBaseSections({ articles }: { articles: Article[] }) {
               )}
 
               {group.map((article) => (
-                <details key={article.id} className="subtle-panel p-4">
+                <details key={article.id} id={`article-${article.id}`} className="subtle-panel scroll-mt-28 p-4">
                   <summary className="flex cursor-pointer list-none items-start justify-between gap-3 [&::-webkit-details-marker]:hidden">
                     <div className="flex-1">
                       <p className="text-base font-semibold leading-snug">{article.title}</p>

@@ -26,6 +26,12 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Check off what you have already done {improvement} {requested} {draft}
+Getting close to your date and already through some of it? My Plan now asks what's behind you, like TRS, your VA claim or your resume, and checks those items off in one go. It's optional: skip it at sign-up, or come back to it on My Plan any time and change your answers.
+
+## Reminder emails, only when something is new {improvement} {requested} {draft}
+Turn on reminder emails in your Profile, monthly or weekly. Each one lists what opened on your plan and a few articles that fit where you are, and nothing is sent when there's nothing new. They're off unless you turn them on, and every email has a one-click way to stop them.
+
 ## Sign in from any page on your phone {fix} {requested} {draft}
 On a phone, Sign in now sits at the top of every public page, so you no longer have to open the menu or start a new account to find it. The sign-in page itself is simpler too: one form, with links to reset your password, get an email sign-in link, or create an account.
 

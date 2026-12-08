@@ -6,7 +6,8 @@ import { readSignoffs } from "@/lib/content-signoff";
 import { isMissingColumn } from "@/lib/db-errors";
 import { planVisibility, visiblePlanTasks } from "@/lib/plan";
 import { buildPlan, type ReportInput } from "@/lib/plan-teep";
-import { PlanTeep } from "@/components/plan/plan-teep";
+import { PlanTeep, type AlreadyDoneProps } from "@/components/plan/plan-teep";
+import { answersFromCompletions, offersAlreadyDone, questionsFor } from "@/lib/already-done";
 import type { DashboardTask } from "@/components/dashboard/types";
 
 export default async function TimelinePage() {
@@ -20,7 +21,7 @@ export default async function TimelinePage() {
   const reportsQuery = (fields: string) =>
     supabase.from("documents").select(fields).eq("user_id", user.id).in("doc_type", ["FITREP", "EVAL"]);
 
-  const [profileRes, tasksRes, completedRes, taskFallbacks, signoffs, reportsFirst] = await Promise.all([
+  const [profileRes, tasksRes, completedRes, taskFallbacks, signoffs, reportsFirst, signupRes] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     supabase
       .from("transition_tasks")
@@ -32,6 +33,8 @@ export default async function TimelinePage() {
     getTransitionTaskFallbacks(),
     readSignoffs(),
     reportsQuery("id,doc_type,period_end,created_at"),
+    // Before migration 0049 there is no source column; this errors and counts nothing.
+    supabase.from("transition_task_completions").select("task_id").eq("user_id", user.id).eq("source", "signup"),
   ]);
 
   // period_end arrives with migration 0048; until then, place reports by upload date.
@@ -66,9 +69,22 @@ export default async function TimelinePage() {
     preview: visibility.preview,
   });
 
+  // "What have you already done?" (lib/already-done.ts)
+  const externalById = new Map(((tasksRes.data ?? []) as { id: string; external_id: string | null }[]).map((t) => [t.id, t.external_id ?? ""]));
+  const signupTasks = new Set(((signupRes.data ?? []) as { task_id: string }[]).map((r) => externalById.get(r.task_id) ?? "").filter(Boolean));
+  const asked = questionsFor(profile?.separation_type);
+  const alreadyDone: AlreadyDoneProps = {
+    offered: offersAlreadyDone(profile?.career_stage),
+    questions: asked.map(({ id, label }) => ({ id, label })),
+    answers: answersFromCompletions(signupTasks, asked),
+    signupCount: signupTasks.size,
+  };
+  const completedIds = (completedRes.data ?? []).map((x) => x.task_id as string);
+
   return (
     <main className="page-shell">
-      <PlanTeep model={model} initialCompleted={(completedRes.data ?? []).map((x) => x.task_id as string)} />
+      {/* Keyed so a saved checklist (router.refresh) starts from the new completions. */}
+      <PlanTeep key={`${completedIds.length}:${signupTasks.size}`} model={model} initialCompleted={completedIds} alreadyDone={alreadyDone} />
     </main>
   );
 }

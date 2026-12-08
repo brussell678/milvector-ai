@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { CAREER_STAGES, SEPARATION_TYPES, SERVICE_COMPONENTS, type CareerStage, type SeparationType, type ServiceComponent } from "@/lib/career-stage";
+import { offersAlreadyDone, questionsFor } from "@/lib/already-done";
+import { AlreadyDoneChecklist, saveAlreadyDone } from "@/components/plan/already-done-form";
 
 const BRANCHES = ["USMC", "Army", "Navy", "Air Force", "Coast Guard", "Space Force"];
 
@@ -43,6 +45,7 @@ export function WelcomeFlow() {
   const [rank, setRank] = useState("");
   const [mos, setMos] = useState("");
   const [goal, setGoal] = useState<GoalValue | null>(null);
+  const [alreadyDone, setAlreadyDone] = useState<Set<string>>(new Set());
 
   // Existing accounts that already have service info skip the welcome flow.
   useEffect(() => {
@@ -65,7 +68,7 @@ export function WelcomeFlow() {
     void grandfatherExistingUsers();
   }, [router]);
 
-  async function finish() {
+  async function finish(answers: string[] = []) {
     setSaving(true);
     setError(null);
     try {
@@ -88,6 +91,10 @@ export function WelcomeFlow() {
         setSaving(false);
         return;
       }
+
+      // Optional answers. If they don't save, sign-up still finishes: the
+      // same checklist is on My Plan.
+      if (answers.length) await saveAlreadyDone(answers);
 
       const supabase = supabaseBrowser();
       await supabase.auth.updateUser({
@@ -113,8 +120,12 @@ export function WelcomeFlow() {
     );
   }
 
-  const steps = ["Your career", "Your plan", "Your service", "Your goal"];
+  // The last step, "What have you already done?", is optional and only for
+  // members within 2 years of getting out (lib/already-done.ts).
+  const askDone = offersAlreadyDone(careerStage);
+  const steps = askDone ? ["Your career", "Your plan", "Your service", "Your goal", "Done so far"] : ["Your career", "Your plan", "Your service", "Your goal"];
   const lastStep = steps.length - 1;
+  const goalStep = 3;
 
   return (
     <main className="flex min-h-screen items-start justify-center bg-[var(--background)] px-4 py-10 sm:items-center">
@@ -261,7 +272,7 @@ export function WelcomeFlow() {
           )}
 
           {/* ── Step 4: Goal ─────────────────────────────────────── */}
-          {step === lastStep && (
+          {step === goalStep && (
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight">What&apos;s next for you?</h1>
               <p className="mt-2 text-sm text-[var(--muted)]">
@@ -279,9 +290,44 @@ export function WelcomeFlow() {
                 <button type="button" className="text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]" onClick={() => setStep(2)}>
                   Back
                 </button>
-                <button type="button" className="btn btn-primary" onClick={() => void finish()} disabled={saving}>
-                  {saving ? "Setting up…" : mos.trim() ? "Finish and see my first result" : "Finish setup"}
+                {askDone ? (
+                  <button type="button" className="btn btn-primary" onClick={() => setStep(goalStep + 1)}>
+                    Next
+                  </button>
+                ) : (
+                  <button type="button" className="btn btn-primary" onClick={() => void finish()} disabled={saving}>
+                    {saving ? "Setting up…" : mos.trim() ? "Finish and see my first result" : "Finish setup"}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ── Step 5 (optional): already done ─────────────────── */}
+          {askDone && step === lastStep && (
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight">What have you already done?</h1>
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                Optional. Check anything that&apos;s behind you and we&apos;ll check it off on your plan. You can change it any time on My Plan.
+              </p>
+              <div className="mt-5">
+                <AlreadyDoneChecklist questions={questionsFor(separationType)} selected={alreadyDone} onChange={setAlreadyDone} />
+              </div>
+
+              {error ? <p className="alert-base alert-error mt-4">{error}</p> : null}
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <button type="button" className="text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]" onClick={() => setStep(goalStep)}>
+                  Back
                 </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button type="button" className="btn btn-secondary" onClick={() => void finish()} disabled={saving}>
+                    Skip for now
+                  </button>
+                  <button type="button" className="btn btn-primary" onClick={() => void finish([...alreadyDone])} disabled={saving || alreadyDone.size === 0}>
+                    {saving ? "Setting up…" : "Finish setup"}
+                  </button>
+                </div>
               </div>
             </div>
           )}

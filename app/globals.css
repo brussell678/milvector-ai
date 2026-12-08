@@ -4307,3 +4307,65 @@ button.plan-check::after {
   font-weight: 700;
   color: var(--foreground);
 }
+
+/* "What have you already done?" (sign-up step and My Plan sheet) */
+.plan-already {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.already-done {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.already-done-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.already-done-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.already-done-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.already-done-item[data-on] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.already-done-item[data-on] .plan-check {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--btn-fg);
+}
+
+.already-done-actions {
+  display: flex;
+  justify-content: flex-end;
+}
