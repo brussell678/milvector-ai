@@ -7,6 +7,7 @@ import { CHAT_TOOLS } from "@/lib/chat/tools";
 import { loadSavedBuild } from "@/lib/resume/saved-build";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { SavedFit } from "@/lib/resume/fit-check";
+import { PageHeader } from "@/components/layout/page-header";
 
 // The Targeted Resume Builder (docs/TARGETED_RESUME_PLAN.md): a resume for one
 // job, written only from the member's own master and checked line by line.
@@ -51,29 +52,7 @@ export default async function ResumeTargeterPage({ searchParams }: { searchParam
 
   return (
     <main className="page-shell">
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">TARGETED RESUME BUILDER</p>
-            <h1 className="page-title">
-              A resume for one job, <span className="gradient-text">written only from your master.</span>
-            </h1>
-            <p className="page-description">
-              See how you fit before anything is written. Then get a resume tailored to the posting, with every line, figure, and credential checked
-              against the master resume you chose.
-            </p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">WHAT IS CHECKED</p>
-            <ul className="page-hero-list">
-              <li>Every bullet comes from a line in your master</li>
-              <li>Every figure matches your master, and you confirm each one</li>
-              <li>No degree, certification, or clearance you do not hold</li>
-              <li>No tool or system your master never mentions</li>
-            </ul>
-          </aside>
-        </div>
-      </section>
+      <PageHeader title="Targeted Resume Builder" line="A resume for one job, written only from your master." />
 
       {chat && (
         <ToolAlert variant="info" title="Try the chat view">

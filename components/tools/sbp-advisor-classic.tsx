@@ -7,6 +7,7 @@ import { LoadingBlock } from "@/components/tools/loading-block";
 import { ToolAlert } from "@/components/tools/tool-alert";
 import { Field, SbpAssessmentView, SbpNumbers, SbpReadThis, SbpSpecialRules } from "@/components/tools/sbp-views";
 import { DEFAULT_SBP_FORM, sbpPayload, type SbpForm, type SbpResult } from "@/lib/sbp/inputs";
+import { PageHeader } from "@/components/layout/page-header";
 
 // ─── Page ─────────────────────────────────────────────────────────────
 
@@ -55,29 +56,7 @@ export function SbpAdvisorClassic({ chatAvailable = false }: { chatAvailable?: b
 
   return (
     <main className="page-shell">
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">SBP DECISION ADVISOR</p>
-            <h1 className="page-title">
-              Decide on the Survivor Benefit Plan <span className="gradient-text">with real numbers.</span>
-            </h1>
-            <p className="page-description">
-              SBP is a one-time election at retirement. Enter your situation and see what each option costs, what your spouse would
-              receive, and which approach fits your family.
-            </p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">WHAT YOU GET</p>
-            <ul className="page-hero-list">
-              <li>Full, reduced, and no-SBP side by side</li>
-              <li>A fair comparison with a term life quote, if you have one</li>
-              <li>A plain-language recommendation with the tradeoffs</li>
-              <li>Next steps before you sign the DD Form 2656</li>
-            </ul>
-          </aside>
-        </div>
-      </section>
+      <PageHeader title="SBP Decision Advisor" line="Decide on the Survivor Benefit Plan with real numbers." />
 
       <DecisionNotice tool="sbp" />
 

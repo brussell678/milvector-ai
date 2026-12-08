@@ -19,32 +19,32 @@ const categories = [
 
 const categoryActions: Record<string, { label: string; href: string; detail: string }> = {
   "Transition Planning": {
-    label: "Open Timeline",
+    label: "Open My Plan",
     href: "/app/timeline",
-    detail: "Use the timeline to connect guidance to milestones and current phase work.",
+    detail: "Use My Plan to connect guidance to milestones and current phase work.",
   },
   "Military to Civilian Translation": {
-    label: "Open Tools",
+    label: "Open AI Tools",
     href: "/app/tools",
     detail: "Use translation and resume tools to turn guidance into concrete outputs.",
   },
   "VA Benefits": {
-    label: "Open Library",
+    label: "Open My Files",
     href: "/app/library",
     detail: "Keep benefit references and supporting documents close to your workflow.",
   },
   Education: {
-    label: "Open Library",
+    label: "Open My Files",
     href: "/app/library",
     detail: "Review documents and vetted links while building your plan.",
   },
   Employment: {
-    label: "Open Tools",
+    label: "Open AI Tools",
     href: "/app/tools",
     detail: "Move from job analysis into targeted resume and interview prep workflows.",
   },
   Entrepreneurship: {
-    label: "Open Library",
+    label: "Open My Files",
     href: "/app/library",
     detail: "Use the library as your staging area for research and reference material.",
   },

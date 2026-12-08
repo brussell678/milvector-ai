@@ -4,6 +4,7 @@ import { FilesSegment } from "@/components/layout/files-segment";
 import { readdir, stat } from "node:fs/promises";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getLibraryLinkFallbacks, mergeLibraryLinks } from "@/lib/transition-data";
+import { PageHeader } from "@/components/layout/page-header";
 
 type PersonalDocument = {
   id: string;
@@ -128,23 +129,7 @@ export default async function LibraryPage() {
 
   return (
     <main className="page-shell">
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">MY FILES</p>
-            <h1 className="page-title">Everything you&apos;ve uploaded and built, in one place.</h1>
-            <p className="page-description">Your saved resumes, uploaded records, guides, and vetted links, so you can pick up right where you left off.</p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">HOW TO USE IT</p>
-            <ul className="page-hero-list">
-              <li>My Uploads holds the files you added and lets you manage them.</li>
-              <li>Saved Work shows everything MilVector built for you.</li>
-              <li>Open a section below to jump to what you need.</li>
-            </ul>
-          </aside>
-        </div>
-      </section>
+      <PageHeader title="My Files" line="Everything you've uploaded and built, in one place." />
 
       <FilesSegment active="saved" />
 

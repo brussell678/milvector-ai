@@ -4,6 +4,7 @@ import { DragEvent, useEffect, useRef, useState } from "react";
 import { FilesSegment } from "@/components/layout/files-segment";
 import { UploadWarning } from "@/components/upload-warning";
 import { optionForDocument, type MasterOption } from "@/lib/master-resume";
+import { PageHeader } from "@/components/layout/page-header";
 
 type DocumentRow = {
   id: string;
@@ -290,30 +291,7 @@ export default function DocumentsPage() {
   return (
     <main className="page-shell">
 
-      {/* ── Hero ──────────────────────────────────────────────────── */}
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">MY FILES</p>
-            <h1 className="page-title">
-              Drop your records in,{" "}
-              <span className="gradient-text">we handle the rest.</span>
-            </h1>
-            <p className="page-description">
-              Upload your FITREPs, EVALs, JST, or VMET and they&apos;re ready for the AI tools automatically. No extra steps.
-            </p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">MOST USEFUL RECORDS</p>
-            <ul className="page-hero-list">
-              <li>FITREPs and EVALs: your strongest raw material</li>
-              <li>JST: your training and education record</li>
-              <li>VMET: your experience summary</li>
-              <li>A PDF of your LinkedIn profile, if you have one</li>
-            </ul>
-          </aside>
-        </div>
-      </section>
+      <PageHeader title="My Files" line="Upload your FITREPs, EVALs, JST, or VMET and they're ready for the AI tools automatically." />
 
       <FilesSegment active="uploads" />
 

@@ -4,6 +4,7 @@ import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { DeleteAccount } from "@/components/account/delete-account";
 import { ChipInput } from "@/components/ui/chip-input";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { PageHeader } from "@/components/layout/page-header";
 
 type ProfileForm = {
   full_name: string;
@@ -257,45 +258,9 @@ export default function ProfilePage() {
     form.additional_training.length > 0;
   const sectionsDone = [serviceDone, contactDone, goalsDone, educationDone].filter(Boolean).length;
 
-  const meterSegments = [
-    { label: "Service", done: serviceDone },
-    { label: "Contact", done: contactDone },
-    { label: "Goals", done: goalsDone },
-    { label: "Education", done: educationDone },
-  ];
-
   return (
     <main className="page-shell">
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">PROFILE</p>
-            <h1 className="page-title">Tell us once. Every tool uses it.</h1>
-            <p className="page-description">
-              Your contact info lands on your resumes, your dates drive your timeline, and your education shows up where it helps. Fill in what you know; skip what you don&apos;t.
-            </p>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">PROFILE STRENGTH</p>
-            <p className="mt-3 text-4xl font-extrabold leading-tight text-[var(--accent)]">
-              {sectionsDone}<span className="text-xl text-[var(--muted)]">/4</span>
-            </p>
-            <div className="mt-3 flex gap-1.5" aria-hidden="true">
-              {meterSegments.map((seg) => (
-                <span
-                  key={seg.label}
-                  className={`h-1.5 flex-1 rounded-full ${seg.done ? "bg-[var(--accent)]" : "bg-[var(--line)]"}`}
-                />
-              ))}
-            </div>
-            <p className="mt-2 text-xs text-[var(--muted)]">
-              {sectionsDone === 4
-                ? "Full strength. Every tool has what it needs."
-                : "Each section you fill in makes your results stronger."}
-            </p>
-          </aside>
-        </div>
-      </section>
+      <PageHeader title="Profile" line="Tell us once. Every tool uses it." aside={<span className="text-sm font-semibold text-[var(--muted)]">{sectionsDone} of 4 sections filled</span>} />
 
       <section className="rounded-md border border-[var(--line)] bg-[var(--accent-soft)] p-4">
         <p className="text-sm font-semibold text-[var(--accent)]">Private to you</p>
@@ -394,7 +359,7 @@ export default function ProfilePage() {
         </label>
         <details className="md:col-span-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
           <summary className="cursor-pointer text-sm font-semibold">More dates: terminal leave, PTAD, ceremony (optional)</summary>
-          <p className="mt-2 text-sm text-[var(--muted)]">These sharpen your timeline as your plan firms up. Add them whenever you know them.</p>
+          <p className="mt-2 text-sm text-[var(--muted)]">These sharpen your plan as your dates firm up. Add them whenever you know them.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             <label className="space-y-1">
               <span className="text-sm font-medium">Terminal leave starts</span>

@@ -156,7 +156,7 @@ export function LoginForm({ error }: { error?: string }) {
             <ol className="mt-3 space-y-2 text-sm text-[var(--muted)]">
               <li>1. Check your inbox for the magic link.</li>
               <li>2. Open it on this device to enter your workspace.</li>
-              <li>3. Start with Tools, Documents, or your transition timeline.</li>
+              <li>3. Start with AI Tools, My Files, or your plan.</li>
             </ol>
           </div>
           <p className="mt-6 text-sm text-[var(--muted)]">

@@ -1,13 +1,14 @@
 import { redirect } from "next/navigation";
 import { ReactNode } from "react";
-import Image from "next/image";
-import { AppNav } from "@/components/app-nav";
 import { AppShell } from "@/components/layout/app-shell";
-import { MobileAppNav } from "@/components/layout/mobile-app-nav";
+import { WorkspacePhoneTabs, WorkspacePhoneTopBar } from "@/components/layout/workspace-phone-nav";
+import { WorkspaceSidebar } from "@/components/layout/workspace-sidebar";
 import { AnnouncementBar, type AnnouncementUpdate } from "@/components/announcement-bar";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { isAdminEmail } from "@/lib/auth";
+import { aiToolsNav } from "@/lib/nav";
+import { memberDisplay } from "@/lib/member-display";
 import { supabaseServer } from "@/lib/supabase/server";
+import { toolVisible } from "@/lib/tools/preview";
 import { ANNOUNCEMENT_WINDOW_DAYS } from "@/lib/updates/announcement";
 
 // Only surface the bar for genuinely recent updates. When it's been dry, the
@@ -27,8 +28,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   if (!user) redirect("/auth");
   const isAdmin = isAdminEmail(user.email);
-  const sevenDaysAgo = isoDaysAgo(7);
-  const [, notificationsCountRes, toolRunsRes] = await Promise.all([
+  const [, notificationsCountRes, profileRes] = await Promise.all([
     // Records that the member used MilVector today (at most twice a day), for
     // the retention timeline (migration 0046). Before 0046 it fails harmlessly.
     supabase.rpc("touch_last_seen").then(
@@ -40,14 +40,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       .select("*", { count: "exact", head: true })
       .eq("user_id", user.id)
       .is("read_at", null),
-    supabase
-      .from("tool_runs")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("created_at", sevenDaysAgo),
+    supabase.from("profiles").select("full_name,rank").eq("id", user.id).maybeSingle(),
   ]);
   const unreadBoardNotifications = notificationsCountRes.error ? 0 : notificationsCountRes.count ?? 0;
-  const hasRecentToolActivity = !toolRunsRes.error && (toolRunsRes.count ?? 0) > 0;
+  const { displayName, initials } = memberDisplay(profileRes.data, user.email);
+  const tools = aiToolsNav((tool) => toolVisible(tool, user.email));
 
   const announcementCutoff = isoDaysAgo(ANNOUNCEMENT_WINDOW_DAYS);
   const { data: latestUpdate } = await supabase
@@ -59,49 +56,19 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     .limit(1)
     .maybeSingle();
 
+  const nav = { isAdmin, unreadBoardNotifications, tools, displayName, initials };
+
   return (
-    <AppShell>
-      <MobileAppNav
-        email={user.email}
-        isAdmin={isAdmin}
-        unreadBoardNotifications={unreadBoardNotifications}
-        hasRecentToolActivity={hasRecentToolActivity}
-      />
-
-      <header className="panel mb-4 hidden items-center justify-between gap-4 p-4 md:flex">
-        <div className="flex items-center gap-3">
-          <Image
-            src="/assets/milvector-ai-logo-transparent.png"
-            alt="MILVECTOR AI logo"
-            width={48}
-            height={48}
-            className="object-contain"
-          />
-          <div>
-            <p className="text-xs font-semibold tracking-wider text-[var(--accent)]">MILVECTOR AI</p>
-            <p className="text-sm text-[var(--muted)]">{user.email}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <a href="/app/profile" className="btn btn-secondary text-sm">
-            Profile
-          </a>
-          <form action="/api/auth/signout" method="post">
-            <button className="btn btn-secondary text-sm" type="submit">
-              Sign Out
-            </button>
-          </form>
-        </div>
-      </header>
-
-      <AnnouncementBar update={(latestUpdate as AnnouncementUpdate | null) ?? null} />
-
-      <section className="panel mb-6 hidden p-3 md:block">
-        <AppNav isAdmin={isAdmin} unreadBoardNotifications={unreadBoardNotifications} hasRecentToolActivity={hasRecentToolActivity} />
-      </section>
-
-      {children}
-    </AppShell>
+    <div className="ws-root">
+      <WorkspaceSidebar {...nav} />
+      <WorkspacePhoneTopBar initials={initials} />
+      <div className="ws-main">
+        <AppShell>
+          <AnnouncementBar update={(latestUpdate as AnnouncementUpdate | null) ?? null} />
+          {children}
+        </AppShell>
+      </div>
+      <WorkspacePhoneTabs isAdmin={isAdmin} unreadBoardNotifications={unreadBoardNotifications} />
+    </div>
   );
 }

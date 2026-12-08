@@ -147,7 +147,7 @@ export default async function DashboardPage() {
                   Translate my experience
                 </Link>
                 <Link href="/app/timeline" className="btn btn-hero-ghost">
-                  See my timeline
+                  See my plan
                 </Link>
               </div>
             </div>
@@ -156,7 +156,7 @@ export default async function DashboardPage() {
               {daysUntilEas !== null ? (
                 <>
                   <p className="mt-3 text-4xl font-extrabold leading-tight text-[var(--accent)]">{daysUntilEas}</p>
-                  <p className="mt-1 text-sm text-[var(--muted)]">days until EAS. Your timeline is already tracking it.</p>
+                  <p className="mt-1 text-sm text-[var(--muted)]">days until EAS. Your plan is already tracking it.</p>
                 </>
               ) : (
                 <p className="mt-3 text-sm text-[var(--muted)]">
@@ -266,7 +266,6 @@ export default async function DashboardPage() {
       <section className="page-hero-dark">
         <div className="page-hero-grid">
           <div className="relative z-10">
-            <p className="page-kicker-pill">MISSION CONTROL</p>
             <h1 className="page-title">
               Do this next: <span className="gradient-text">{step.label}</span>
             </h1>
@@ -296,7 +295,7 @@ export default async function DashboardPage() {
               <>
                 <p className="mt-3 text-4xl font-extrabold leading-tight text-[var(--accent)]">{daysUntilEas}</p>
                 <p className="mt-1 text-sm text-[var(--muted)]">
-                  {currentPhase} phase · <Link href="/app/timeline" className="font-semibold text-[var(--accent)] underline">see your timeline</Link>
+                  {currentPhase} phase · <Link href="/app/timeline" className="font-semibold text-[var(--accent)] underline">see your plan</Link>
                 </p>
               </>
             ) : (

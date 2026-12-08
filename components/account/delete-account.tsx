@@ -45,7 +45,7 @@ export function DeleteAccount() {
       <p className="section-description">This permanently deletes your MilVector account and everything in it. It can&apos;t be undone.</p>
       <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-[var(--muted)]">
         <li>Your profile, uploaded records, and every resume and file MilVector made for you</li>
-        <li>Your tool history, Timeline progress, and LinkedIn drafts</li>
+        <li>Your tool history, My Plan progress, and LinkedIn drafts</li>
         <li>Your business card and retirement invitation, which go offline, along with the answers your guests sent</li>
         <li>Your support tickets</li>
         <li>Your Community replies and any thread nobody answered. A thread others replied to stays, shown as from a former member.</li>

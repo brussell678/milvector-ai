@@ -2,6 +2,7 @@ import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import { toolVisible } from "@/lib/tools/preview";
 import { toolGroups, toolLabels, type ChecksState, type ToolCard } from "@/lib/tools/registry";
+import { PageHeader } from "@/components/layout/page-header";
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -197,62 +198,10 @@ export default async function ToolsPage() {
     },
   ];
 
-  const heroStrip = [
-    { value: String(extractedDocCount), label: "Records ready to use" },
-    { value: String(masterResumeCount), label: "Master resumes built" },
-    { value: String(targetedResumeCount), label: "Targeted resumes saved" },
-    { value: recentRuns.length > 0 ? "Active" : "Ready", label: "Workspace status" },
-  ];
-
   return (
     <main className="page-shell">
 
-      {/* ── Hero ──────────────────────────────────────────────────── */}
-      <section className="page-hero-dark">
-        <div className="page-hero-grid">
-          <div className="relative z-10">
-            <p className="page-kicker-pill">TOOLS</p>
-            <h1 className="page-title">
-              Four steps from military record{" "}
-              <span className="gradient-text">to civilian career.</span>
-            </h1>
-            <p className="page-description">
-              Upload your records, build your master resume, then aim it at real jobs and LinkedIn. Each step makes the next one better.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/app/tools/fitrep-bullets" className="btn btn-primary text-sm">
-                Build Master Resume
-              </Link>
-              <Link href="/app/documents" className="btn btn-hero-ghost text-sm">
-                Upload Records
-              </Link>
-            </div>
-          </div>
-          <aside className="page-hero-aside relative z-10">
-            <p className="page-hero-aside-title">THE ORDER THAT WORKS</p>
-            <ul className="page-hero-list">
-              <li>Upload your records first, so the AI works from your real experience</li>
-              <li>Build your master resume before targeting jobs</li>
-              <li>Then build targeted resumes and prep for interviews</li>
-              <li>Use the decision tools for big benefits choices like SBP and VA ratings</li>
-            </ul>
-          </aside>
-        </div>
-
-        {/* Workspace stats strip */}
-        <div className="hero-trust-strip -mx-7 -mb-7 mt-6">
-          <div className="grid grid-cols-2 sm:grid-cols-4">
-            {heroStrip.map((item) => (
-              <div key={item.label} className="hero-trust-item flex-col items-start gap-0.5">
-                <span className="text-base font-bold text-white">{item.value}</span>
-                <span className="text-xs" style={{ color: "rgba(255,255,255,0.50)" }}>
-                  {item.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PageHeader title="AI Tools" line="Four steps from military record to civilian career." actions={[{ href: "/app/tools/fitrep-bullets", label: "Build Master Resume" }, { href: "/app/documents", label: "Upload Records" }]} />
 
       {/* ── Your progress ──────────────────────────────────────────── */}
       <section className="tool-section">
