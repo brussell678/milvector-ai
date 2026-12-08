@@ -90,22 +90,34 @@ export function WorkspaceSidebar({ isAdmin, unreadBoardNotifications, tools, dis
       <nav aria-label="Workspace" className="ws-nav">
         {link(main[0])}
 
-        {/* AI Tools: the row only opens and closes the list; it never navigates. */}
-        <button
-          type="button"
-          className="ws-nav-link ws-nav-group"
-          aria-expanded={toolsOpen}
-          aria-controls="ws-tools-list"
-          onClick={() => setStoredValue(TOOLS_OPEN_KEY, toolsOpen ? "0" : "1")}
-        >
-          <ToolsIcon size={18} strokeWidth={2} aria-hidden="true" className="text-[var(--accent)]" />
-          <span className="flex-1">{toolsItem.label}</span>
-          <span className="ws-count">
-            {tools.count}
-            <span className="sr-only"> tools</span>
-          </span>
-          <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" className={`ws-chevron ${toolsOpen ? "rotate-90" : ""}`} />
-        </button>
+        {/* AI Tools: two controls. The label opens the AI Tools page and opens
+            the list; the chevron only opens or closes the list. */}
+        <div className="ws-nav-split">
+          <Link
+            href={ALL_TOOLS_HREF}
+            className="ws-nav-link ws-nav-group"
+            aria-current={pathname === ALL_TOOLS_HREF ? "page" : undefined}
+            onClick={() => setStoredValue(TOOLS_OPEN_KEY, "1")}
+          >
+            <ToolsIcon size={18} strokeWidth={2} aria-hidden="true" className="text-[var(--accent)]" />
+            <span className="flex-1">{toolsItem.label}</span>
+            <span className="ws-count">
+              {tools.count}
+              <span className="sr-only"> tools</span>
+            </span>
+          </Link>
+          <button
+            type="button"
+            className="ws-nav-toggle"
+            aria-expanded={toolsOpen}
+            aria-controls="ws-tools-list"
+            aria-label={toolsOpen ? "Hide the AI Tools list" : "Show the AI Tools list"}
+            title={toolsOpen ? "Hide the list" : "Show the list"}
+            onClick={() => setStoredValue(TOOLS_OPEN_KEY, toolsOpen ? "0" : "1")}
+          >
+            <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" className={`ws-chevron ${toolsOpen ? "rotate-90" : ""}`} />
+          </button>
+        </div>
         <ul id="ws-tools-list" className="ws-tools-list" hidden={!toolsOpen}>
           {tools.featured.map((tool) => (
             <li key={tool.href}>
