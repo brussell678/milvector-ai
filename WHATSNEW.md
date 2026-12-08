@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Chat tools scroll properly on your phone {fix} {draft}
+In the chat tools, the reply box no longer hides behind the menu at the bottom of your phone, and swiping up from the top of a conversation scrolls the page like you'd expect. On a computer, clicking AI Tools in the side menu now opens the AI Tools page.
+
 ## Check off what you have already done {improvement} {requested} {draft}
 Getting close to your date and already through some of it? My Plan now asks what's behind you, like TRS, your VA claim or your resume, and checks those items off in one go. It's optional: skip it at sign-up, or come back to it on My Plan any time and change your answers.
 
