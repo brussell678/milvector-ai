@@ -161,6 +161,15 @@ Rebuild `app/app/page.tsx` to the mockup. Top to bottom:
 
 Remove the "My Progress" stat wall from Home and the duplicate four-step pipeline from Tools. The new-user branch keeps its own simpler layout, in the same shell.
 
+**As built (2026-12-08):**
+- Until Phase 4 stores each report's period end, the FITREP prompt says "The last one you added was uploaded in {month year}" and asks; it shows once the newest upload is 90 days old. It says "upload it so your next master resume includes it", because the resume does not rebuild on its own.
+- "Nothing new yet" sets a 30-day cookie (`mv-fitrep-snooze`), so the snooze is per device.
+- The greeting and date render in the member's browser, for the right time zone.
+- Community lines show the reply count and last activity, not rank and MOS (the board does not store them).
+- A member who said "separate" never gets the SBP deadline step, matching the retirement-only rule for tools.
+- On the phone the order is greeting, career line, Do this next, Coming up, then the tool picks and the right column, so the one action stays above the fold.
+- `components/dashboard/PhaseObjectives.tsx`, `MissionStatus.tsx` and `ReadinessScore.tsx` were removed with the old Home.
+
 ### Phase 4: My Plan as a TEEP
 
 - **4.1 Data:**

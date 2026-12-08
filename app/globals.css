@@ -2600,3 +2600,735 @@ summary:focus-visible,
     display: none;
   }
 }
+
+/* ─── Home (docs/SHELL_REDESIGN_PRD.md, Phase 3) ─────────────────── */
+/* Unlayered like the rest of the shell, so phone/desktop switches live in
+   media queries here rather than Tailwind utilities. */
+
+.home {
+  gap: 1.5rem;
+}
+
+.home-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.home-greeting {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-date {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.home-hello {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.home-line {
+  margin: 0;
+  max-width: 720px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.home-h2 {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.home-h2-note {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.home-h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.home-sparkle {
+  color: var(--accent);
+}
+
+.home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.home-more-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent);
+}
+
+.home-more-link:hover {
+  text-decoration: underline;
+}
+
+/* Career line */
+.home-line-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.home-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-stage-bar {
+  display: block;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--line-soft);
+}
+
+.home-stage-bar[data-on] {
+  background: var(--accent);
+}
+
+.home-stage-label,
+.home-stage-date {
+  display: none;
+}
+
+.home-stage-phone {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-stage-phone-here {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.home-stage-phone-next {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.home-line-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.home-line-note a {
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* Layout: phone puts the next step first; wider screens lead with the picks. */
+.home-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "main" "picks" "side";
+  align-items: start;
+}
+
+.home-picks-slot {
+  grid-area: picks;
+  min-width: 0;
+}
+
+.home-main-col {
+  grid-area: main;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.home-side-col {
+  grid-area: side;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* AI tool picks */
+.home-picks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-pick-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  color: var(--fg);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.home-pick:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.home-pick-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.home-pick-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.home-pick-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.home-pick-reason {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.home-pick-arrow {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+/* Do this next: the screen's one glow. Same dark in both themes. */
+.home-next {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(57, 166, 127, 0.18);
+  background: linear-gradient(-45deg, #061209, #0a1c10, #06120a, #081510);
+  color: #ffffff;
+}
+
+.home-next::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.home-next::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  right: -10%;
+  width: 60%;
+  height: 220%;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(57, 166, 127, 0.26) 0%, transparent 65%);
+}
+
+.home-next-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #5ddea8;
+}
+
+.home-next-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.home-next-detail {
+  margin: 0;
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.home-next-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.home-next-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  background: #39a67f;
+  color: #06140f;
+}
+
+.home-next-primary:hover {
+  background: #4cbb92;
+}
+
+.home-next-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+}
+
+.home-next-secondary:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.home-next-secondary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Coming up on your plan */
+.home-coming {
+  padding: 6px 16px 8px;
+}
+
+.home-coming-head {
+  padding: 6px 0 0;
+}
+
+.home-coming-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-coming-item {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-areas: "check month" "check text";
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.home-check {
+  grid-area: check;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 2px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--btn-fg);
+  cursor: pointer;
+}
+
+/* A 44px tap target around the 22px circle. */
+button.home-check::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+}
+
+.home-coming-item[data-done] .home-check {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+}
+
+.home-coming-item[data-done] .home-coming-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.home-coming-month {
+  grid-area: month;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.home-coming-text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.home-coming-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.home-coming-desc {
+  display: none;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.home-coming-empty {
+  margin: 0;
+  padding: 12px 0 8px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.home-coming-empty a {
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.home-coming-error {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.home-phone-only {
+  display: inline;
+}
+
+.home-wide-only {
+  display: none;
+}
+
+/* Right column */
+.home-side {
+  padding: 20px 22px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-record {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-record div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.home-record dt {
+  color: var(--text-2);
+}
+
+.home-record dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.home-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.home-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--fg);
+}
+
+.home-thread:hover .home-thread-title {
+  text-decoration: underline;
+}
+
+.home-thread-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.home-thread-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* New member: the path */
+.home-path {
+  padding: 18px 16px 8px;
+}
+
+.home-path-line {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.home-path-steps {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-path-step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.home-path-num {
+  grid-row: span 3;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.home-path-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.home-path-detail {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+@media (min-width: 768px) {
+  .home-hello {
+    font-size: 36px;
+  }
+
+  .home-line {
+    font-size: 17px;
+  }
+
+  .home-h2 {
+    font-size: 18px;
+  }
+
+  .home-line-card {
+    padding: 20px 24px;
+  }
+
+  .home-stages {
+    gap: 0;
+  }
+
+  .home-stage-bar {
+    border-radius: 0;
+  }
+
+  .home-stage:first-child .home-stage-bar {
+    border-radius: 6px 0 0 6px;
+  }
+
+  .home-stage:last-child .home-stage-bar {
+    border-radius: 0 6px 6px 0;
+  }
+
+  .home-stage-label {
+    display: block;
+    padding-right: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .home-stage-date {
+    display: block;
+    min-height: 1.2em;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .home-stage[data-here] .home-stage-label {
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .home-stage[data-here] .home-stage-date {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .home-stage-phone {
+    display: none;
+  }
+
+  .home-grid {
+    grid-template-areas: "picks" "main" "side";
+  }
+
+  .home-pick-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-next {
+    padding: 24px;
+    gap: 10px;
+  }
+
+  .home-next-title {
+    font-size: 24px;
+  }
+
+  .home-next-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    margin-top: 8px;
+  }
+
+  .home-next-primary {
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  .home-coming {
+    padding: 8px 24px 16px;
+  }
+
+  .home-coming-item {
+    grid-template-columns: 22px 72px minmax(0, 1fr);
+    grid-template-areas: "check month text";
+    column-gap: 16px;
+    padding: 14px 0;
+  }
+
+  .home-coming-month {
+    padding-top: 3px;
+  }
+
+  .home-coming-title {
+    font-size: 16px;
+  }
+
+  .home-coming-desc {
+    display: block;
+  }
+
+  .home-phone-only {
+    display: none;
+  }
+
+  .home-wide-only {
+    display: inline;
+  }
+
+  .home-side-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-path {
+    padding: 20px 24px 12px;
+  }
+
+  .home-path-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1180px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas: "picks picks" "main side";
+  }
+
+  .home-side-col {
+    display: flex;
+  }
+}
