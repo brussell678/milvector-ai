@@ -2,10 +2,10 @@
 
 import { FormEvent, Fragment, useCallback, useMemo, useState } from "react";
 import { DecisionNotice } from "@/components/tools/decision-notice";
-import Link from "next/link";
 import { Calculator, ListChecks, Scale } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatShell } from "@/components/chat/chat-shell";
+import { ChatPage } from "@/components/chat/chat-page";
 import { ChatText } from "@/components/chat/chat-text";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage } from "@/components/chat/use-chat-session";
 import { LoadingBlock } from "@/components/tools/loading-block";
@@ -44,23 +44,6 @@ function readKeep(userId: string): boolean {
   }
 }
 
-function PageHead() {
-  return (
-    <>
-    <header className="chat-page-head">
-      <div className="min-w-0">
-        <p className="tool-kicker">SBP DECISION ADVISOR</p>
-        <h1 className="chat-page-title">The Survivor Benefit Plan, with your real numbers</h1>
-      </div>
-      <Link href="/app/tools/sbp-advisor?view=classic" className="text-xs font-semibold text-[var(--muted)] underline">
-        Classic view
-      </Link>
-    </header>
-    <DecisionNotice tool="sbp" />
-    </>
-  );
-}
-
 function Fold({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <details className="rounded-lg border border-[var(--line)] bg-[var(--panel)]">
@@ -76,11 +59,9 @@ export function SbpChat(props: Props) {
   const ready = useBrowserReady();
   if (!ready) {
     return (
-      <main className="page-shell chat-page">
-        <PageHead />
+      <ChatPage title="SBP Decision Advisor" line="The Survivor Benefit Plan, with your real numbers." classicHref="/app/tools/sbp-advisor?view=classic" notice={<DecisionNotice tool="sbp" />}>
         <section className="chat-inputs min-h-24" aria-hidden="true" />
-        <section className="chat-box" aria-hidden="true" />
-      </main>
+      </ChatPage>
     );
   }
   return <SbpChatSession {...props} />;
@@ -415,8 +396,7 @@ function SbpChatSession({ userId }: Props) {
   }
 
   return (
-    <main className="page-shell chat-page">
-      <PageHead />
+    <ChatPage title="SBP Decision Advisor" line="The Survivor Benefit Plan, with your real numbers." classicHref="/app/tools/sbp-advisor?view=classic" notice={<DecisionNotice tool="sbp" />} actions={{ canExport, canSave: false, exporting, onDownload: () => void exportChat(), onSave: () => undefined, onNew: newChat }}>
 
       {/* ── The essentials, and everything else in More details ── */}
       <section className="chat-inputs grid gap-3" aria-label="Your answers">
@@ -584,20 +564,15 @@ function SbpChatSession({ userId }: Props) {
 
       {/* ── Chat ───────────────────────────────────────────────── */}
       <ChatShell
-        title="Chat"
+        title="Conversation"
         working={working}
         onStop={chat.stop}
         onSend={onSend}
         suggestions={suggestions}
         onSuggestion={(q) => void chat.ask(q)}
         placeholder={currentQuestion?.placeholder ? `Type an amount (${currentQuestion.placeholder})...` : compareMsg ? "Ask about your options, or a what-if..." : "Ask how SBP works..."}
-        canExport={canExport}
-        canSave={false}
-        exporting={exporting}
-        onDownload={() => void exportChat()}
-        onSave={() => undefined}
-        onNew={newChat}
         focusKey={focusKey}
+        startAtEnd={messages.length > 0}
       >
         <BotMessage>
           <p>
@@ -670,6 +645,6 @@ function SbpChatSession({ userId }: Props) {
 
         {busy?.kind === "run" && <LoadingBlock task={busy.label} detail={busy.detail} />}
       </ChatShell>
-    </main>
+    </ChatPage>
   );
 }
