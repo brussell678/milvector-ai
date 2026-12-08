@@ -1,6 +1,7 @@
 export type MissionPhase = "Planning" | "Positioning" | "Preparation" | "Application";
 
-export const TIMELINE_MARKERS = [24, 18, 12, 9, 6, 3, 0] as const;
+// 36 is "While you serve": anything more than 24 months out (docs/SHELL_REDESIGN_PRD.md 4.1).
+export const TIMELINE_MARKERS = [36, 24, 18, 12, 9, 6, 3, 0] as const;
 
 export function monthsUntilDate(dateValue: string | null | undefined, now = new Date()): number | null {
   if (!dateValue) return null;
@@ -32,6 +33,7 @@ export function signedDaysUntil(dateValue: string | null | undefined, now = new 
 // Phase names, shared by the workspace home and the Timeline so both say the
 // same thing. Keyed by TIMELINE_MARKERS.
 export const PHASE_LABEL: Record<number, string> = {
+  36: "While You Serve",
   24: "24 Months",
   18: "18 Months",
   12: "12 Months",
@@ -49,11 +51,13 @@ export function phaseFromDays(daysUntilEas: number | null): string {
 export function phaseSentence(daysUntilEas: number | null): string {
   if (daysUntilEas === null) return "";
   const month = phaseMonthFromDays(daysUntilEas);
+  if (month === 36) return "You're more than 24 months out: the while-you-serve part of your plan.";
   return month === 0 ? "You're on final approach." : `You're in the ${month}-month phase of your Timeline.`;
 }
 
 export function phaseMonthFromDays(daysUntilEas: number | null): number {
   if (daysUntilEas === null) return 24;
+  if (daysUntilEas > 730) return 36;
   if (daysUntilEas > 540) return 24;
   if (daysUntilEas > 365) return 18;
   if (daysUntilEas > 270) return 12;

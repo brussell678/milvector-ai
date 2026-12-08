@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## My Plan is now one timeline you can see at a glance {improvement} {requested} {draft}
+My Plan now lays out your whole road to EAS in lanes: service record, education, career, TAP and admin, and money and benefits, with bars for things that take time and a line for today. Tap anything to see what it takes, open the tool that does it, or mark it done. Your FITREPs and EVALs show in the service record lane, with your next annual report pencilled in from the official calendar for your grade. Prefer a list? Switch to the list view any time.
+
 ## A Home that knows where you are {improvement} {requested} {draft}
 Home now opens with where you are on the road to your EAS, with real dates for each stage. It picks three AI tools that fit what's coming up on your plan, shows the one thing to do next, and lists your next three plan items so you can check them off right there. While you serve, it reminds you to add each FITREP as it closes, and "Nothing new yet" quiets that reminder for 30 days. You'll also see what's on your record so far and the latest from the Community.
 

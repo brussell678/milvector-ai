@@ -1,0 +1,45 @@
+{
+  "source": "BUPERSINST 1610.10H, Navy Performance Evaluation System, Enclosure (1): Total Force FITREP/EVAL Periodic Report Calendar",
+  "sourceVersion": "BUPERSINST 1610.10H CH-4, 22 Oct 2026 (Table 1 from CH-1, 16 Dec 2025; Table 1A from CH-3, 1 Oct 2026)",
+  "sourceFile": "docs/sources/BUPERSINST 1610.10.pdf",
+  "related": [
+    { "reference": "NAVADMIN 258/25 fact sheet, 16 Dec 2025 (marked DRAFT; agrees with Table 1A)", "file": "docs/sources/Fact_Sheet_NAV_258_25.pdf" }
+  ],
+  "suppliedBy": "Brandon Russell, 2026-12-08",
+  "branch": "Navy",
+  "appliesTo": "All ACDU, TAR, and INACT Reserve personnel (the calendar's own heading), so there is one column for every component.",
+  "notes": [
+    "FITREP ending dates are the last day of the month for all officers. CHIEFEVAL and enlisted EVAL ending date is the 15th day of the month.",
+    "Table 1 is effective through 31 December 2026. Table 1A is effective 1 January 2027: O-6 moves from July to March and O-5 from April to June; all other dates remain the same.",
+    "The longest possible O-6 report in the change is 1 August 2026 to 31 March 2027, and O-5 is 1 May 2026 to 30 June 2027 (Table 1A notes 1 and 2).",
+    "CH-3 (1 Oct 2026): the annual regular report for E-9, CWO5 and LDO O-6 is cancelled. Reports remain mandatory on detachment of the reporting senior and detachment of the individual.",
+    "E-8 serving as Command Senior Chief (CMDCS) ends in November instead of September. Profile does not record this, so the September date is shown with a note.",
+    "Profile does not record LDO status, so O-6 shows the annual date with a note that LDO captains no longer get one."
+  ],
+  "tables": [
+    { "id": "table1", "label": "Table 1", "effectiveThrough": "2026-12-31" },
+    { "id": "table1A", "label": "Table 1A", "effectiveFrom": "2027-01-01" }
+  ],
+  "grades": [
+    { "grade": "E-1", "kind": "enlisted", "aliases": ["E1", "E-1", "SR", "AR", "FR", "CR", "HR"], "table1": [7], "table1A": [7] },
+    { "grade": "E-2", "kind": "enlisted", "aliases": ["E2", "E-2", "SA", "AA", "FA", "CA", "HA"], "table1": [7], "table1A": [7] },
+    { "grade": "E-3", "kind": "enlisted", "aliases": ["E3", "E-3", "SN", "AN", "FN", "CN", "HN"], "table1": [7], "table1A": [7] },
+    { "grade": "E-4", "kind": "enlisted", "aliases": ["E4", "E-4", "PO3", "3RD CLASS PETTY OFFICER"], "table1": [6], "table1A": [6] },
+    { "grade": "E-5", "kind": "enlisted", "aliases": ["E5", "E-5", "PO2", "2ND CLASS PETTY OFFICER"], "table1": [3], "table1A": [3] },
+    { "grade": "E-6", "kind": "enlisted", "aliases": ["E6", "E-6", "PO1", "1ST CLASS PETTY OFFICER"], "table1": [11], "table1A": [11] },
+    { "grade": "E-7", "kind": "chief", "aliases": ["E7", "E-7", "CPO", "CHIEF", "CHIEF PETTY OFFICER"], "table1": [9], "table1A": [9] },
+    { "grade": "E-8", "kind": "chief", "aliases": ["E8", "E-8", "SCPO", "SENIOR CHIEF"], "table1": [9], "table1A": [9], "note": "cmdcs" },
+    { "grade": "E-9", "kind": "chief", "aliases": ["E9", "E-9", "MCPO", "MASTER CHIEF", "MCPON"], "table1": [4], "table1A": [4], "annualCancelledFrom": "2026-10-01" },
+    { "grade": "W-1", "kind": "officer", "aliases": ["W1", "W-1", "WO1", "WO"], "table1": [9], "table1A": [9] },
+    { "grade": "W-2", "kind": "officer", "aliases": ["W2", "W-2", "CWO2"], "table1": [9], "table1A": [9] },
+    { "grade": "W-3", "kind": "officer", "aliases": ["W3", "W-3", "CWO3"], "table1": [3], "table1A": [3] },
+    { "grade": "W-4", "kind": "officer", "aliases": ["W4", "W-4", "CWO4"], "table1": [3], "table1A": [3] },
+    { "grade": "W-5", "kind": "officer", "aliases": ["W5", "W-5", "CWO5"], "table1": [3], "table1A": [3], "annualCancelledFrom": "2026-10-01" },
+    { "grade": "O-1", "kind": "officer", "aliases": ["O1", "O-1", "ENS", "ENSIGN"], "table1": [5], "table1A": [5] },
+    { "grade": "O-2", "kind": "officer", "aliases": ["O2", "O-2", "LTJG"], "table1": [2], "table1A": [2] },
+    { "grade": "O-3", "kind": "officer", "aliases": ["O3", "O-3", "LT", "LIEUTENANT"], "table1": [1], "table1A": [1] },
+    { "grade": "O-4", "kind": "officer", "aliases": ["O4", "O-4", "LCDR"], "table1": [10], "table1A": [10] },
+    { "grade": "O-5", "kind": "officer", "aliases": ["O5", "O-5", "CDR", "COMMANDER"], "table1": [4], "table1A": [6] },
+    { "grade": "O-6", "kind": "officer", "aliases": ["O6", "O-6", "CAPT", "CAPTAIN"], "table1": [7], "table1A": [3], "note": "ldo" }
+  ]
+}
