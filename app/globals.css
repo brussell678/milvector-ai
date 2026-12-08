@@ -1642,10 +1642,19 @@ summary:focus-visible,
 }
 
 @media (max-width: 767px) {
+  /* The box fits between the 56px top bar and the 64px tab bar, so the reply
+     box never sits under the tabs. */
   .chat-box {
-    height: calc(var(--chat-vh, 100dvh) - 4.5rem);
+    height: calc(var(--chat-vh, 100dvh) - 56px - 64px - env(safe-area-inset-bottom) - 0.5rem);
     min-height: 22rem;
     border-radius: var(--radius-xl);
+    scroll-margin-top: 64px;
+  }
+
+  /* A swipe that reaches the top or bottom of the thread moves the page on,
+     so the member is never stuck inside the box. */
+  .chat-box .chat-thread {
+    overscroll-behavior: auto;
   }
 }
 
