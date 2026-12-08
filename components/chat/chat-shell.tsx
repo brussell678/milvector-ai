@@ -2,6 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Square } from "lucide-react";
+import { keyboardInset } from "@/lib/chat/keyboard";
 
 // The conversation every chat tool uses (docs/AI_TOOLS_PRD.md, Phase 1). The
 // thread is part of the page, so the page is the only thing that scrolls; the
@@ -89,6 +90,39 @@ export function ChatShell(props: Props) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // A phone keyboard covers the page without resizing it (Android Chrome, and
+  // iOS Safari), so a reply box stuck to the bottom of the page would sit
+  // under it. While someone is typing, lift the box by however much of the
+  // page the keyboard covers (--chat-kb, read by .chat-dock). Pinch zoom also
+  // shrinks the visible area, so nothing moves unless a field has focus.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement;
+    let last = 0;
+    const update = () => {
+      const typing = document.activeElement instanceof HTMLElement && document.activeElement.matches("input, textarea, select, [contenteditable]");
+      const kb = keyboardInset({ innerHeight: window.innerHeight, visualHeight: vv.height, visualOffsetTop: vv.offsetTop, typing });
+      if (kb === last) return;
+      root.style.setProperty("--chat-kb", `${kb}px`);
+      // The keyboard just opened: keep the latest message in view above it.
+      if (kb > 0 && last === 0 && atBottom.current) requestAnimationFrame(() => toBottom());
+      last = kb;
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    window.addEventListener("focusin", update);
+    window.addEventListener("focusout", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      window.removeEventListener("focusin", update);
+      window.removeEventListener("focusout", update);
+      root.style.removeProperty("--chat-kb");
+    };
+  }, [toBottom]);
 
   useEffect(() => {
     if (!props.focusKey) return;

@@ -1973,7 +1973,8 @@ summary:focus-visible,
    a fade under them lets the conversation scroll behind. */
 .chat-dock {
   position: sticky;
-  bottom: 0;
+  /* Lifted above a phone keyboard (components/chat/chat-shell.tsx). */
+  bottom: var(--chat-kb, 0px);
   z-index: 20;
   display: flex;
   flex-direction: column;
