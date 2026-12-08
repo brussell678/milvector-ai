@@ -116,7 +116,7 @@ export function TransitionTaskList({
                       <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-[var(--muted)]">
                         {supporting.map((item) => (
                           <li key={item.id ?? `${task.id}-${item.order_index}`}>
-                            <span className="font-medium text-[var(--fg)]">{item.title}</span>
+                            <span className="font-medium text-[var(--foreground)]">{item.title}</span>
                             {item.description ? ` - ${item.description}` : ""}
                           </li>
                         ))}

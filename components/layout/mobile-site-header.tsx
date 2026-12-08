@@ -56,6 +56,12 @@ export function MobileSiteHeader() {
             </span>
           </Link>
 
+          <div className="flex items-center gap-1">
+          {pathname === SIGN_IN_HREF ? null : (
+            <Link href={SIGN_IN_HREF} className="mobile-signin">
+              Sign in
+            </Link>
+          )}
           <button
             type="button"
             className="btn btn-ghost !min-h-10 !min-w-10 !p-2"
@@ -70,6 +76,7 @@ export function MobileSiteHeader() {
               <Menu size={20} strokeWidth={2} />
             )}
           </button>
+          </div>
         </div>
       </header>
 
