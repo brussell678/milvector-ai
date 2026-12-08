@@ -290,3 +290,24 @@ export async function sendRetentionEmail(e: RetentionEmail): Promise<boolean> {
 
 /** Whether emails can go out (Resend key and sender set). */
 export const emailReady = () => !!process.env.RESEND_API_KEY && !!FROM;
+
+/**
+ * Sends a reminder email (lib/reminders.ts). False when email is not set up;
+ * throws when Resend refuses it. Carries one-click unsubscribe headers.
+ */
+export async function sendReminderEmail(to: string, mail: { subject: string; title: string; body: string; text: string }, unsubscribeUrl: string): Promise<boolean> {
+  if (!process.env.RESEND_API_KEY || !FROM) return false;
+  const { error } = await resend().emails.send({
+    from: FROM,
+    to,
+    subject: mail.subject,
+    html: baseHtml(mail.title, mail.body),
+    text: mail.text,
+    headers: { "List-Unsubscribe": `<${unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  });
+  if (error) throw new Error(error.message);
+  return true;
+}
+
+/** Where links in emails point. */
+export const emailAppUrl = () => APP_URL;

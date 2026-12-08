@@ -243,6 +243,16 @@ Plan: walk all tasks with Brandon, add a "comes after" list to each task, and te
   - Uses Resend, with an unsubscribe link and a Profile setting.
   - Migration adds `profiles.reminders_opt_in boolean default false` and `profiles.reminders_last_sent_at`.
 
+**As built (2026-12-08):**
+- **The checklist** has 11 answers, each mapped to fixed plan items in `lib/already-done.ts` (tested against the task data). Members 3 or more years out don't get it, and members separating don't see the two retirement-only answers (Appendix J, Survivor Benefit Plan). In sign-up it is the last step, with "Skip for now". On My Plan it opens from a line under the header, which reads "{n} items were checked off from your sign-up answers. Change" once any are.
+- **A yes never overrides a hand check, and a no only undoes what the checklist checked.** Migration `0049` adds `transition_task_completions.source` to tell them apart. Before 0049 runs, a yes still checks items off, but a no changes nothing.
+- **The setting is a frequency, not on/off:** `profiles.reminder_frequency` (`off` default, `monthly`, `weekly`), plus `reminders_last_sent_at`, `reminders_fitrep_note_at`, a `reminders_token` for the unsubscribe link, and a `reminder_sent_items` table so no article or link repeats. It lives in Profile under "Reminder emails".
+- **Its own daily job** (`/api/cron/reminders`, 13:00 UTC) rather than the retention cron. Each email: plan items that opened since the last email and aren't done; up to three Knowledge Base articles and Library links that fit the lanes active in the next 90 days, articles first; and, at most every 90 days for members still serving, one line asking if a report closed. A period with no new item and no unsent article sends nothing (Brandon, 2026-12-08), and the member stays due.
+- **Unsubscribe** works without signing in (`/api/reminders/unsubscribe?token=`), with one-click unsubscribe headers for mail apps, and lands on `/reminders/off`.
+- **Knowledge Base articles got their own links** (`#article-<id>`), which open the article, so an email can point at one.
+- **Library content is `library_links`** (title, category, url); uploaded Library documents are not sent.
+- **Emails only ever carry live content.** Admins get the same email as members, without the "While you serve" preview.
+
 ### Phase 6: Hardening
 
 - A real-device walk on iPhone and Android: upload flow, onboarding, TEEP sheet, More sheet.

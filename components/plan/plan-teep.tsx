@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Sheet } from "@/components/ui/sheet";
 import { PlanDetail, StatusPill } from "@/components/plan/plan-detail";
+import { AlreadyDoneEditor, type AlreadyDoneOption } from "@/components/plan/already-done-form";
 import { axisFor, axisTicks, earlierMarker, placeLane, type PlanItem, type PlanModel, type PlanStatus, type PlanView } from "@/lib/plan-teep";
 import type { LaneId } from "@/lib/plan";
 
@@ -49,8 +51,12 @@ function itemLabel(item: PlanItem, status: PlanStatus) {
   return `${item.title}, ${item.when}, ${statusWord}`;
 }
 
-export function PlanTeep({ model, initialCompleted }: { model: PlanModel; initialCompleted: string[] }) {
+export type AlreadyDoneProps = { offered: boolean; questions: AlreadyDoneOption[]; answers: string[]; signupCount: number };
+
+export function PlanTeep({ model, initialCompleted, alreadyDone }: { model: PlanModel; initialCompleted: string[]; alreadyDone?: AlreadyDoneProps }) {
   const isPhone = useIsPhone();
+  const router = useRouter();
+  const [doneOpen, setDoneOpen] = useState(false);
   const [viewChoice, setViewChoice] = useState<PlanView | null>(null);
   const view: PlanView = viewChoice ?? (isPhone ? "quarter" : "all");
   const [mode, setMode] = useState<"timeline" | "list">("timeline");
@@ -218,6 +224,29 @@ export function PlanTeep({ model, initialCompleted }: { model: PlanModel; initia
           </div>
         </dl>
       </header>
+
+      {alreadyDone && (alreadyDone.signupCount > 0 || alreadyDone.offered) ? (
+        <p className="plan-already">
+          {alreadyDone.signupCount > 0
+            ? `${alreadyDone.signupCount} ${alreadyDone.signupCount === 1 ? "item was" : "items were"} checked off from your sign-up answers.`
+            : "Already done some of this?"}{" "}
+          <button type="button" className="auth-link" onClick={() => setDoneOpen(true)}>
+            {alreadyDone.signupCount > 0 ? "Change" : "Check it off in one go"}
+          </button>
+        </p>
+      ) : null}
+      {alreadyDone ? (
+        <Sheet open={doneOpen} onOpenChange={setDoneOpen} title="What have you already done?">
+          <AlreadyDoneEditor
+            questions={alreadyDone.questions}
+            initial={alreadyDone.answers}
+            onDone={() => {
+              setDoneOpen(false);
+              router.refresh();
+            }}
+          />
+        </Sheet>
+      ) : null}
 
       <div className="plan-controls">
         <div role="group" aria-label="Show lanes" className="plan-chips">
