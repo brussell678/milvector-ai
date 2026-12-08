@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { AdminPortal } from "@/components/admin/admin-portal";
 import { ChatAccessPanel } from "@/components/admin/chat-access-panel";
+import { ContentSignoffPanel } from "@/components/admin/content-signoff-panel";
+import { readSignoffs } from "@/lib/content-signoff";
 import { chatSwitches } from "@/lib/chat/access";
 import { UsagePanel } from "@/components/admin/usage-panel";
 import { loadRoster } from "@/lib/admin/members";
@@ -136,7 +138,7 @@ export default async function AdminPage() {
   if (!user) redirect("/auth");
   if (!isAdminEmail(user.email)) redirect("/app");
   const serviceClient = supabaseAdmin();
-  const [usage, switches, roster] = await Promise.all([loadUsage(user.id), chatSwitches(), serviceClient ? loadRoster(serviceClient, new Date()) : Promise.resolve(null)]);
+  const [usage, switches, roster, signoffs] = await Promise.all([loadUsage(user.id), chatSwitches(), serviceClient ? loadRoster(serviceClient, new Date()) : Promise.resolve(null), readSignoffs()]);
   // Members waiting on the admin: ready to clear (both notices sent).
   const readyToClear = roster?.ok ? roster.members.filter((m) => m.state.status === "ready").length : 0;
 
@@ -220,6 +222,8 @@ export default async function AdminPage() {
       )}
 
       <ChatAccessPanel switches={switches} />
+
+      <ContentSignoffPanel rows={signoffs} />
 
       <UsagePanel summary={usage.summary} note={usage.note} />
 

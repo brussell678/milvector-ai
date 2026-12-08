@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Barlow, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
-import Link from "next/link";
-import Image from "next/image";
 import { DesktopNav } from "@/components/layout/desktop-nav";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { MobileSiteHeader } from "@/components/layout/mobile-site-header";
 import { HideOnCardPage, PublicSiteChrome, SiteFooterGate } from "@/components/layout/public-site-chrome";
 import { TopBanner } from "@/components/layout/top-banner";
@@ -46,22 +45,6 @@ export const metadata: Metadata = {
   },
 };
 
-const footerNav = [
-  { href: "/", label: "Home" },
-  { href: "/platform", label: "Why MilVector" },
-  { href: "/tools", label: "Tools" },
-  { href: "/knowledge-base", label: "Knowledge Base" },
-  { href: "/library", label: "Resource Library" },
-  { href: "/message-board", label: "Community" },
-  { href: "/whats-new", label: "What's New" },
-];
-
-const footerSupport = [
-  { href: "/donate", label: "Donate" },
-  { href: "/feedback", label: "Give Feedback" },
-  { href: "/privacy", label: "Privacy Policy" },
-];
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -93,99 +76,7 @@ export default function RootLayout({
         <div className="relative z-10 pb-0 pt-4">{children}</div>
 
         <SiteFooterGate>
-        <footer className="site-footer">
-          <div className="mx-auto max-w-6xl">
-
-            {/* 3-column grid */}
-            <div className="grid gap-10 sm:grid-cols-3">
-
-              {/* Brand */}
-              <div>
-                <Link href="/" className="inline-flex items-center gap-2.5">
-                  <Image
-                    src="/assets/milvector-ai-logo-transparent.png"
-                    alt=""
-                    width={24}
-                    height={24}
-                    className="object-contain opacity-80"
-                    aria-hidden="true"
-                  />
-                  <span className="font-extrabold tracking-wide text-white">
-                    MILVECTOR AI
-                  </span>
-                </Link>
-                <p
-                  className="mt-1 text-xs font-bold uppercase tracking-[0.16em]"
-                  style={{ color: "#39a67f" }}
-                >
-                  Built for service members
-                </p>
-                <p className="mt-3 text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.35)" }}>
-                  AI tools for career translation, job targeting, and transition planning, built for service members.
-                </p>
-              </div>
-
-              {/* Navigate */}
-              <nav aria-label="Footer navigation">
-                <p
-                  className="text-xs font-bold uppercase tracking-[0.16em]"
-                  style={{ color: "rgba(255,255,255,0.32)" }}
-                >
-                  Navigate
-                </p>
-                <ul className="mt-4 space-y-2.5">
-                  {footerNav.map((link) => (
-                    <li key={link.href}>
-                      <Link href={link.href} className="text-sm">
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-
-              {/* Support */}
-              <div>
-                <p
-                  className="text-xs font-bold uppercase tracking-[0.16em]"
-                  style={{ color: "rgba(255,255,255,0.32)" }}
-                >
-                  Support
-                </p>
-                <ul className="mt-4 space-y-2.5">
-                  {footerSupport.map((link) => (
-                    <li key={link.href}>
-                      <Link href={link.href} className="text-sm">
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                  <li>
-                    <a
-                      href="https://www.russell-innovation-group.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm"
-                    >
-                      Russell Innovation Group
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Bottom bar */}
-            <div
-              className="mt-10 pt-5 text-xs"
-              style={{
-                borderTop: "1px solid rgba(255,255,255,0.07)",
-                color: "rgba(255,255,255,0.22)",
-              }}
-            >
-              <p>Copyright {new Date().getFullYear()} MilVector AI · Built by Russell Innovation Group LLC</p>
-            </div>
-          </div>
-        </footer>
+          <SiteFooter />
         </SiteFooterGate>
       </body>
     </html>

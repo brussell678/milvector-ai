@@ -4,33 +4,20 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { PUBLIC_NAV, SIGN_IN_HREF, SIGN_UP_HREF, publicLinkActive } from "@/lib/public-nav";
 
 // Width budget. The row must fit without scrolling at every desktop width,
 // with room to spare for a Windows scrollbar and font rendering differences.
-// Measured links total about 690px, so:
-//   768 to 1023:  logo icon, the first four links (the rest are in the footer)
-//   1024 to 1279: logo icon, all eight links
-//   1280 and up:  logo with the MILVECTOR AI wordmark, all eight links
-// Adding a link means re-measuring: there is about 50px of slack at the
-// tightest width in each band.
-const navLinks = [
-  { href: "/platform", label: "Why MilVector" },
-  { href: "/tools", label: "Tools" },
-  { href: "/retirement-calculator", label: "Pay Calculator" },
-  { href: "/knowledge-base", label: "Knowledge Base" },
-  { href: "/library", label: "Library", wideOnly: true },
-  { href: "/message-board", label: "Community", wideOnly: true },
-  { href: "/feedback", label: "Support", wideOnly: true },
-  { href: "/donate", label: "Donate", wideOnly: true },
-];
-
+// The five links measure about 520px, Sign in about 60px and the
+// "Create free account" button about 170px, so:
+//   768 to 1023:  logo icon, the first three links (the rest are in the footer)
+//   1024 to 1279: logo icon, all five links
+//   1280 and up:  logo with the MILVECTOR AI wordmark, all five links
+// Adding a link means re-measuring.
 export function PrimaryNav() {
   const pathname = usePathname();
 
-  function isActive(href: string) {
-    if (href === "/") return pathname === "/";
-    return pathname === href || pathname.startsWith(`${href}/`);
-  }
+  const isActive = (href: string) => publicLinkActive(href, pathname);
 
   return (
     <nav
@@ -54,7 +41,7 @@ export function PrimaryNav() {
       {/* Center nav links. Sized to fit (see the width budget above); the
           scroll setting is only a last resort and should never show. */}
       <div className="flex min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto">
-        {navLinks.map((link) => (
+        {PUBLIC_NAV.map((link) => (
           <Link
             key={link.href}
             href={link.href}
@@ -74,9 +61,12 @@ export function PrimaryNav() {
       {/* Theme toggle, outside the link row, between links and CTA */}
       <ThemeToggle />
 
-      {/* Primary CTA, always visible */}
-      <Link href="/auth" className="btn btn-primary ml-2 shrink-0 !min-h-9 !py-1.5 text-sm">
-        Open Workspace
+      {/* Sign in, then the one action this header wants */}
+      <Link href={SIGN_IN_HREF} className="nav-link nav-signin shrink-0">
+        Sign in
+      </Link>
+      <Link href={SIGN_UP_HREF} className="btn btn-primary shrink-0 !min-h-9 !py-1.5 text-sm">
+        Create free account
       </Link>
     </nav>
   );

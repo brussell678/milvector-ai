@@ -5,11 +5,15 @@ import { DeleteAccount } from "@/components/account/delete-account";
 import { ChipInput } from "@/components/ui/chip-input";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { PageHeader } from "@/components/layout/page-header";
+import { CAREER_STAGES, SEPARATION_TYPES, SERVICE_COMPONENTS, type CareerStage, type SeparationType, type ServiceComponent } from "@/lib/career-stage";
 
 type ProfileForm = {
   full_name: string;
   branch: string;
-  service_component: "ACTIVE" | "RESERVE" | "NATIONAL_GUARD" | "OTHER";
+  // "" means the member has not said; never assume Active.
+  service_component: ServiceComponent | "";
+  career_stage: CareerStage | "";
+  separation_type: SeparationType | "";
   mos: string;
   rank: string;
   years_service_at_eas: string;
@@ -32,7 +36,9 @@ type ProfileForm = {
 const initialState: ProfileForm = {
   full_name: "",
   branch: "USMC",
-  service_component: "ACTIVE",
+  service_component: "",
+  career_stage: "",
+  separation_type: "",
   mos: "",
   rank: "",
   years_service_at_eas: "",
@@ -132,7 +138,9 @@ export default function ProfilePage() {
         setForm({
           full_name: p.full_name ?? "",
           branch: p.branch ?? "USMC",
-          service_component: p.service_component ?? "ACTIVE",
+          service_component: p.service_component ?? "",
+          career_stage: p.career_stage ?? "",
+          separation_type: p.separation_type ?? "",
           mos: p.mos ?? "",
           rank: p.rank ?? "",
           years_service_at_eas:
@@ -170,6 +178,8 @@ export default function ProfilePage() {
       full_name: form.full_name || null,
       branch: form.branch || "USMC",
       service_component: form.service_component || null,
+      career_stage: form.career_stage || null,
+      separation_type: form.separation_type || null,
       mos: form.mos || null,
       rank: form.rank || null,
       years_service_at_eas: form.years_service_at_eas ? Number(form.years_service_at_eas) : null,
@@ -303,10 +313,36 @@ export default function ProfilePage() {
               setForm((f) => ({ ...f, service_component: e.target.value as ProfileForm["service_component"] }))
             }
           >
-            <option value="ACTIVE">Active</option>
-            <option value="RESERVE">Reserve</option>
-            <option value="NATIONAL_GUARD">National Guard</option>
-            <option value="OTHER">Other</option>
+            <option value="">Not set</option>
+            {SERVICE_COMPONENTS.map((c) => (
+              <option key={c.value} value={c.value}>{c.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1">
+          <span className="text-sm font-medium">Where you are in your career</span>
+          <select
+            className="input"
+            value={form.career_stage}
+            onChange={(e) => setForm((f) => ({ ...f, career_stage: e.target.value as ProfileForm["career_stage"] }))}
+          >
+            <option value="">Not set</option>
+            {CAREER_STAGES.map((stage) => (
+              <option key={stage.value} value={stage.value}>{stage.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1">
+          <span className="text-sm font-medium">Retiring or separating</span>
+          <select
+            className="input"
+            value={form.separation_type}
+            onChange={(e) => setForm((f) => ({ ...f, separation_type: e.target.value as ProfileForm["separation_type"] }))}
+          >
+            <option value="">Not set</option>
+            {SEPARATION_TYPES.map((type) => (
+              <option key={type.value} value={type.value}>{type.label}</option>
+            ))}
           </select>
         </label>
         <label className="space-y-1">

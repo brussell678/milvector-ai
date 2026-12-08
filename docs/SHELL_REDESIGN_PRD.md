@@ -120,8 +120,10 @@ Acceptance:
 
 - **2.1 Migration `0047_career_stage.sql`:**
   - `profiles.separation_type text check (separation_type in ('retire','separate','unsure'))`, nullable.
-  - `profiles.component text check (component in ('active','reserve','active_reserve'))`, nullable. The annual FITREP date differs by component (see 4.6).
+  - `profiles.career_stage text check (career_stage in ('serving','within_2_years','within_1_year','out'))`, nullable (decided 2026-12-08; the onboarding answer had nowhere to go). The EAS date wins when both exist.
+  - Component: **no new column.** `profiles.service_component` (migration 0010) already holds it; the app adds the value `ACTIVE_RESERVE`. Profile no longer saves `ACTIVE` by default, so an unset component stays unset (4.6 depends on it). Rows saved before this may hold a default `ACTIVE` the member never chose.
   - Alter the `transition_tasks.phase_month` check to allow `36`, the "While you serve" stage.
+  - `content_signoff` table for the section 9 switches (`terms`, `while_you_serve`), with who, when, version and `counsel_reviewed`.
 - **2.2 Onboarding** (`welcome-flow.tsx`):
   - Step 1 becomes "Where are you in your career?" with four answers: 3+ years out / 1 to 2 years / under 12 months / already out.
   - Step 2 asks "Are you retiring or separating?" (retiring / separating at EAS / not sure yet). The EAS date becomes optional on the same step.
@@ -221,7 +223,7 @@ Remove the "My Progress" stat wall from Home and the duplicate four-step pipelin
 
 | Migration | Change |
 |---|---|
-| `0047_career_stage.sql` | `profiles.separation_type`; `transition_tasks.phase_month` allows 36 |
+| `0047_career_stage.sql` | `profiles.career_stage`, `profiles.separation_type`; `transition_tasks.phase_month` allows 36; `content_signoff` |
 | `0048_plan_teep.sql` | `transition_tasks.window_days`; new categories Education and Service record; `documents.period_end` |
 | `0049_reminders.sql` | `profiles.reminders_opt_in`, `profiles.reminders_last_sent_at` |
 
@@ -241,9 +243,9 @@ Brandon runs migrations himself. Every feature that needs one degrades harmlessl
 ## 8. Open questions for Brandon
 
 1. ~~Annual FITREP end dates by grade~~ Answered 2026-12-08: PES Appendix A (20241204), now in `data/eval-annual-dates.json`. Still open: are Navy EVALs in scope now or later?
-2. **Terms of Use text:** Claude drafts it for your review (see section 10). Do you want counsel to review it before it goes live?
-3. **Is "MilVector AI" a registered trade name or DBA** of the LLC? This decides the exact copyright wording.
-4. **Is RIG veteran-owned** (or will it be) for the footer? The mockup avoided the claim.
+2. ~~Terms of Use counsel review~~ Answered 2026-12-08: yes, counsel reviews before it goes live. The admin switch requires confirming counsel review.
+3. ~~Trade name~~ Answered 2026-12-08: not registered. Footer says "MilVector AI is a product of Russell Innovation Group LLC."
+4. ~~Veteran-owned~~ Answered 2026-12-08: yes. Brandon is on terminal leave until 2027-01-31, so the footer line "A veteran-owned business." appears automatically from 2027-02-01. SDVOSB certification to follow; update the line when certified.
 5. **"While you serve" task list:** approve, cut or add before Phase 4.2.
 6. **Email reminders:** the digest frequency you're comfortable with.
 

@@ -398,20 +398,71 @@ body {
 .site-footer {
   position: relative;
   z-index: 10;
-  background: #06100a;
-  padding: 3rem 1.5rem 1.5rem;
+  overflow: hidden;
+  background: linear-gradient(-45deg, #061209, #0a1c10, #06120a, #081510);
+  padding: 3.5rem 1.5rem 1.75rem;
   font-size: 0.875rem;
-  color: rgba(255, 255, 255, 0.5);
+  /* Every footer text color below passes 4.5:1 on this background. */
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Dot grid, as on the hero */
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 .site-footer a {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.78);
   text-decoration: none;
   transition: color var(--duration-fast) var(--ease-default);
 }
 
 .site-footer a:hover {
   color: #ffffff;
+}
+
+.site-footer-kicker {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.site-footer-body {
+  margin: 0;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.site-footer-rig {
+  width: 120px;
+  height: auto;
+  filter: invert(1);
+  opacity: 0.85;
+}
+
+.site-footer-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.site-footer-fine {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.64);
 }
 
 /* ─── Alerts ─────────────────────────────────────────────────────── */
@@ -749,6 +800,13 @@ body {
   border-radius: var(--radius-md);
   background: var(--accent-soft);
   white-space: nowrap;
+}
+
+/* "Sign in" in the public header: a link, styled as one, beside the button */
+.nav-signin {
+  margin-left: 0.25rem;
+  font-weight: 600;
+  color: var(--accent);
 }
 
 /* Mobile drawer links (larger touch targets) */
