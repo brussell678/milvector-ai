@@ -224,6 +224,16 @@ Remove the "My Progress" stat wall from Home and the duplicate four-step pipelin
 - **Period end:** parsed from the extracted text when a FITREP or EVAL is read (USMC YYYYMMDD, Navy YYMMMDD and common formats). The member confirms or edits it on My Documents. A report with no period end shows as a diamond at its upload date marked "(date?)".
 - **Detail panel** also shows the task's existing guidance note and knowledge article, carried over from the old task drawer. `TimelinePhaseBoard`, `TaskCard`, `TaskDrawer` and `task-linking.ts` were removed.
 
+### Phase 4 follow-up: plan dates review (tabled 2026-12-08, after the UI/UX work)
+
+Brandon found plan items in the wrong place in time. Known causes:
+
+- **"While you serve" items ignore EAS.** They are dated from the plan start, so for anyone near EAS (including the admin preview) COOL, Tuition Assistance and the degree land after EAS, when they can no longer be used. Rule to add: an in-service item must end before EAS; one that cannot fit is not shown.
+- **The degree is not tied to Tuition Assistance.** It is part time because the member is on active duty and using TA, so its bar should run alongside the TA item, not start on its own clock.
+- **No order between tasks.** Dates come from two anchors (plan start for "While you serve", days before EAS for the rest), and nothing says one task must come before another. LinkedIn, the master resume and a targeted resume must all land before "Get hired for civilian position", and today they can fall after it.
+
+Plan: walk all tasks with Brandon, add a "comes after" list to each task, and test that no task is dated before one it depends on, and that no in-service task ends after EAS.
+
 ### Phase 5: Questionnaire and reminders (Peter's idea)
 
 - **5.1 "What have you already done?"** A short checklist at the end of onboarding, and anytime from My Plan. It pre-checks tasks through a deterministic mapping, and My Plan says "{n} items were checked off from your sign-up answers. Change".
