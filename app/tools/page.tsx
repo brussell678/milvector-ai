@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { PageContainer } from "@/components/layout/page-container";
 import { pageMetadata } from "@/lib/seo";
 import { supabaseServer } from "@/lib/supabase/server";
-import { previewEnabled, toolLinkVisible } from "@/lib/tools/preview";
+import { toolVisible } from "@/lib/tools/preview";
 import { toolGroups, type ToolCard } from "@/lib/tools/registry";
 
 export const metadata: Metadata = pageMetadata({
@@ -51,7 +51,7 @@ export default async function PublicToolsPage() {
   const signedIn = !!user;
 
   const groups = toolGroups
-    .map((group) => ({ ...group, tools: group.tools.filter((tool) => (tool.isPreview ? previewEnabled(tool.href, null) : toolLinkVisible(tool.href, null))) }))
+    .map((group) => ({ ...group, tools: group.tools.filter((tool) => toolVisible(tool, null)) }))
     .filter((group) => group.tools.length > 0);
   const count = groups.reduce((n, group) => n + group.tools.length, 0);
 

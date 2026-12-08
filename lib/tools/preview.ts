@@ -25,3 +25,12 @@ export function toolLinkVisible(href: string, email?: string | null): boolean {
   const path = href.split(/[?#]/)[0];
   return Object.hasOwn(PREVIEW_GATES, path) ? previewEnabled(path, email) : true;
 }
+
+/**
+ * Whether a member sees a tool at all: on the Tools page, in the workspace
+ * nav, and in its tool count. A preview tool follows previewEnabled; any other
+ * tool follows its own switch, if it has one.
+ */
+export function toolVisible(tool: { href: string; isPreview?: boolean }, email?: string | null): boolean {
+  return tool.isPreview ? previewEnabled(tool.href, email) : toolLinkVisible(tool.href, email);
+}
