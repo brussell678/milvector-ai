@@ -9,15 +9,6 @@ import { PageHeader } from "@/components/layout/page-header";
 type ArtifactRow = { artifact_type: string };
 type RunRow = { tool_name: string; status: string; created_at: string };
 
-type PipelineStep = {
-  phase: string;
-  title: string;
-  description: string;
-  href: string;
-  status: "complete" | "active" | "pending";
-  ctaLabel: string;
-};
-
 // ─── Helpers ──────────────────────────────────────────────────────────
 
 function relativeTime(iso: string): string {
@@ -151,133 +142,19 @@ export default async function ToolsPage() {
   const masterResumeCount =
     artifacts.filter((a) => a.artifact_type === "master_resume" || a.artifact_type === "master_bullets").length +
     uploadedMasterCount;
-  const targetedResumeCount = artifacts.filter((a) => a.artifact_type === "targeted_resume").length;
 
   const hasSources = extractedDocCount > 0;
   const hasMasterResume = masterResumeCount > 0;
-  const hasTargetedResume = targetedResumeCount > 0;
   const checks: ChecksState = {
     sources: hasSources,
     master: hasMasterResume,
     profile: !!profileRes.data,
   };
 
-  const pipelineSteps: PipelineStep[] = [
-    {
-      phase: "Step 1",
-      title: "Upload Your Records",
-      description: "Add FITREPs, EVALs, JST, VMET, and any award Summaries of Action so the AI has your real experience to work from.",
-      href: "/app/documents",
-      status: hasSources ? "complete" : "active",
-      ctaLabel: hasSources ? `Manage your ${extractedDocCount} records` : "Upload Records",
-    },
-    {
-      phase: "Step 2",
-      title: "Build Your Master Resume",
-      description:
-        "Turn your records into one master resume that every other tool builds on. Already have one? Upload it in My Files as a Master Resume and it counts too.",
-      href: "/app/tools/fitrep-bullets",
-      status: hasMasterResume ? "complete" : hasSources ? "active" : "pending",
-      ctaLabel: hasMasterResume ? "Open Tool" : "Build Master Resume",
-    },
-    {
-      phase: "Step 3",
-      title: "Target a Real Job",
-      description: "See how you fit the posting first, then get a resume tailored to it from your master resume.",
-      href: "/app/tools/resume-targeter",
-      status: hasTargetedResume ? "complete" : hasMasterResume ? "active" : "pending",
-      ctaLabel: hasTargetedResume ? "Run Again" : "Target a Job",
-    },
-    {
-      phase: "Step 4",
-      title: "Build Your LinkedIn",
-      description: "Turn your master resume into a complete LinkedIn profile, section by section.",
-      href: "/app/tools/linkedin-builder",
-      status: hasMasterResume ? "active" : "pending",
-      ctaLabel: "Open Builder",
-    },
-  ];
-
   return (
     <main className="page-shell">
 
-      <PageHeader title="AI Tools" line="Four steps from military record to civilian career." actions={[{ href: "/app/tools/fitrep-bullets", label: "Build Master Resume" }, { href: "/app/documents", label: "Upload Records" }]} />
-
-      {/* ── Your progress ──────────────────────────────────────────── */}
-      <section className="tool-section">
-        <div>
-          <p className="tool-kicker">YOUR PROGRESS</p>
-          <h2 className="section-title mt-1">Where you are in the four steps</h2>
-          <p className="section-description">
-            Do the steps in order, because each one makes the next one better.
-          </p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {pipelineSteps.map((step, idx) => (
-            <Link
-              key={step.href}
-              href={step.href}
-              className={[
-                "group flex flex-col gap-3 rounded-xl border p-4 transition-all duration-150",
-                "hover:shadow-[var(--shadow-md)] hover:-translate-y-0.5",
-                step.status === "complete"
-                  ? "border-[color-mix(in_oklab,var(--accent)_40%,var(--line)_60%)] bg-[color-mix(in_oklab,var(--accent-soft)_35%,var(--surface)_65%)]"
-                  : step.status === "active"
-                  ? "border-[var(--accent)] bg-[var(--panel)] shadow-[var(--shadow-sm)]"
-                  : "border-[var(--line)] bg-[var(--surface)] opacity-60 pointer-events-none",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              aria-disabled={step.status === "pending"}
-              tabIndex={step.status === "pending" ? -1 : undefined}
-            >
-              {/* Step header */}
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className={[
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                    step.status === "complete" || step.status === "active"
-                      ? "bg-[var(--accent)] text-white"
-                      : "bg-[var(--line)] text-[var(--muted)]",
-                  ].join(" ")}
-                  aria-hidden
-                >
-                  {step.status === "complete" ? "✓" : idx + 1}
-                </span>
-                {step.status === "active" && (
-                  <span className="tool-badge tool-badge-success" style={{ fontSize: "0.65rem" }}>
-                    Next Up
-                  </span>
-                )}
-                {step.status === "complete" && (
-                  <span className="tool-badge tool-badge-success" style={{ fontSize: "0.65rem" }}>
-                    Done
-                  </span>
-                )}
-              </div>
-
-              {/* Step content */}
-              <div>
-                <p className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-[var(--muted)]">
-                  {step.phase}
-                </p>
-                <p className="mt-0.5 text-sm font-bold leading-tight">{step.title}</p>
-              </div>
-              <p className="text-sm leading-relaxed text-[var(--muted)]">{step.description}</p>
-
-              {/* CTA label */}
-              <span
-                className={[
-                  "mt-auto text-xs font-semibold",
-                  step.status === "pending" ? "text-[var(--muted)]" : "text-[var(--accent)]",
-                ].join(" ")}
-              >
-                {step.ctaLabel} →
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <PageHeader title="AI Tools" line="Every tool works from your own record. Build your master resume first; the rest build on it." actions={[{ href: "/app/tools/fitrep-bullets", label: "Build Master Resume" }, { href: "/app/documents", label: "Upload Records" }]} />
 
       {/* ── Recent Activity ────────────────────────────────────────── */}
       {recentRuns.length > 0 && (
