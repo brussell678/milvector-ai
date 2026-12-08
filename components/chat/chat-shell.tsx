@@ -1,15 +1,17 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Download, FilePlus2, RotateCcw, Square } from "lucide-react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Square } from "lucide-react";
 
-// The chat box every chat tool uses (docs/CHAT_TOOLS_PLAN.md, Layout): a bar
-// with Download, Save to My Files, and New chat; a thread that scrolls on its
-// own; and a reply box that hovers over the bottom of the thread, with the
-// suggestion chips just above it. The thread follows new text while the
-// member is at the bottom, and offers "Jump to latest" when they scroll up.
+// The conversation every chat tool uses (docs/AI_TOOLS_PRD.md, Phase 1). The
+// thread is part of the page, so the page is the only thing that scrolls; the
+// reply box sticks to the bottom of the screen with the suggestion chips just
+// above it. The page follows new text while the member is at the bottom, and
+// offers "Jump to latest" when they scroll up. The chat's Download, Save and
+// New chat live on the page (components/chat/chat-page.tsx).
 
 type Props = {
+  /** Names the conversation for screen readers. */
   title: string;
   children: ReactNode;
   suggestions?: string[];
@@ -19,93 +21,80 @@ type Props = {
   working: boolean;
   onStop: () => void;
   placeholder: string;
-  canExport: boolean;
-  // false: no Save to My Files (the VA chat, D9).
-  canSave?: boolean;
-  exporting: "download" | "save" | null;
-  onDownload: () => void;
-  onSave: () => void;
-  onNew: () => void;
-  // Changes when a run starts, to bring the box into view on a phone.
+  // Changes when a run starts, to bring the latest into view.
   focusKey?: number;
+  // A conversation already under way opens at its latest message; a new one opens at the top.
+  startAtEnd?: boolean;
 };
 
-const NEAR_BOTTOM_PX = 96;
+const NEAR_BOTTOM_PX = 120;
+
+function pageBottom() {
+  const el = document.scrollingElement ?? document.documentElement;
+  return el.scrollHeight - window.scrollY - window.innerHeight;
+}
 
 export function ChatShell(props: Props) {
-  const box = useRef<HTMLDivElement>(null);
-  const thread = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const dock = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const atBottom = useRef(true);
+  const atBottom = useRef(false);
   const [showJump, setShowJump] = useState(false);
   const [draft, setDraft] = useState("");
 
   const toBottom = useCallback((smooth = false) => {
-    const el = thread.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+    const el = document.scrollingElement ?? document.documentElement;
+    window.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
   }, []);
+
+  // A conversation under way opens at its latest message.
+  const startAtEnd = !!props.startAtEnd;
+  useEffect(() => {
+    if (!startAtEnd) return;
+    atBottom.current = true;
+    toBottom();
+  }, [startAtEnd, toBottom]);
 
   // Follow the conversation as it grows, unless the member scrolled up to read.
   useEffect(() => {
     const el = inner.current;
     if (!el || typeof ResizeObserver === "undefined") return;
+    // The first measurement is the page arriving, not the conversation growing.
+    let first = true;
     const observer = new ResizeObserver(() => {
+      if (first) {
+        first = false;
+        return;
+      }
       if (atBottom.current) toBottom();
-      else setShowJump(true);
+      else if (pageBottom() > NEAR_BOTTOM_PX) setShowJump(true);
     });
     observer.observe(el);
     return () => observer.disconnect();
   }, [toBottom]);
 
-  // The thread leaves room under its last message for the hovering dock. When
-  // the dock grows (the suggestion chips arrive as an answer finishes), the
-  // thread follows, so the chips never sit on the end of the answer.
-  useLayoutEffect(() => {
-    const el = dock.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      box.current?.style.setProperty("--dock-h", `${el.offsetHeight}px`);
-      if (atBottom.current) toBottom();
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [toBottom]);
-
-  // On a phone the box is as tall as what is visible, so the keyboard never hides the reply box.
+  // Only the member scrolling up stops the page following new text. A smooth
+  // scroll to the bottom passes through the middle of the page on its way
+  // down, and must not be read as the member leaving the bottom.
   useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const set = () => box.current?.style.setProperty("--chat-vh", `${Math.round(vv.height)}px`);
-    set();
-    vv.addEventListener("resize", set);
-    return () => vv.removeEventListener("resize", set);
+    let lastY = window.scrollY;
+    function onScroll() {
+      if (pageBottom() < NEAR_BOTTOM_PX) {
+        atBottom.current = true;
+        setShowJump(false);
+      } else if (window.scrollY < lastY - 2) {
+        atBottom.current = false;
+      }
+      lastY = window.scrollY;
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
     if (!props.focusKey) return;
-    if (window.matchMedia("(max-width: 767px)").matches) box.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     atBottom.current = true;
     toBottom(true);
   }, [props.focusKey, toBottom]);
-
-  // Only the member scrolling up stops the thread following new text. A smooth
-  // scroll to the bottom passes through the middle of the thread on its way
-  // down, and must not be read as the member leaving the bottom.
-  const lastTop = useRef(0);
-  function onScroll() {
-    const el = thread.current;
-    if (!el) return;
-    const near = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
-    if (near) {
-      atBottom.current = true;
-      setShowJump(false);
-    } else if (el.scrollTop < lastTop.current - 2) {
-      atBottom.current = false;
-    }
-    lastTop.current = el.scrollTop;
-  }
 
   function grow() {
     const el = input.current;
@@ -127,51 +116,28 @@ export function ChatShell(props: Props) {
   }
 
   return (
-    <section ref={box} className="chat-box" aria-label={props.title}>
-      <div className="chat-bar">
-        <p className="text-sm font-bold">{props.title}</p>
-        <div className="chat-bar-actions">
-          <button type="button" className="chat-bar-button" onClick={props.onDownload} disabled={!props.canExport || !!props.exporting} title="Download this chat as a Word file">
-            <Download size={15} aria-hidden="true" />
-            {props.exporting === "download" ? "Preparing" : "Download"}
-          </button>
-          {props.canSave !== false && (
-            <button type="button" className="chat-bar-button" onClick={props.onSave} disabled={!props.canExport || !!props.exporting} title="Save this chat to My Files as a Word file">
-              <FilePlus2 size={15} aria-hidden="true" />
-              {props.exporting === "save" ? "Saving" : "Save"}
-              <span className="sr-only"> to My Files</span>
-            </button>
-          )}
-          <button type="button" className="chat-bar-button" onClick={props.onNew} title="Start a new chat">
-            <RotateCcw size={15} aria-hidden="true" />
-            New
-            <span className="sr-only"> chat</span>
-          </button>
-        </div>
-      </div>
-
-      <div ref={thread} className="chat-thread" onScroll={onScroll} role="log" aria-live="polite" aria-busy={props.working}>
+    <section className="chat-box" aria-label={props.title}>
+      <div className="chat-thread" role="log" aria-live="polite" aria-busy={props.working}>
         <div ref={inner} className="chat-thread-inner">
           {props.children}
         </div>
       </div>
 
-      {showJump && (
-        <button
-          type="button"
-          className="chat-jump"
-          onClick={() => {
-            atBottom.current = true;
-            setShowJump(false);
-            toBottom(true);
-          }}
-        >
-          <ArrowDown size={14} className="mr-1 inline" aria-hidden="true" />
-          Jump to latest
-        </button>
-      )}
-
-      <div ref={dock} className="chat-dock">
+      <div className="chat-dock">
+        {showJump && (
+          <button
+            type="button"
+            className="chat-jump"
+            onClick={() => {
+              atBottom.current = true;
+              setShowJump(false);
+              toBottom(true);
+            }}
+          >
+            <ArrowDown size={14} className="mr-1 inline" aria-hidden="true" />
+            Jump to latest
+          </button>
+        )}
         {props.suggestions && props.suggestions.length > 0 && !props.working && (
           <div className="chat-chips" role="group" aria-label="Suggested questions">
             {props.suggestions.map((s) => (

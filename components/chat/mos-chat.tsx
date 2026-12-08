@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MessageCircleQuestion, Play } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatShell } from "@/components/chat/chat-shell";
+import { ChatPage } from "@/components/chat/chat-page";
 import { ChatText } from "@/components/chat/chat-text";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage } from "@/components/chat/use-chat-session";
 import { LoadingBlock } from "@/components/tools/loading-block";
@@ -104,31 +105,15 @@ function ResultView({ result, onAsk, disabled }: { result: MosResult; onAsk: (q:
 
 type Props = { userId: string; initialMos: string; welcome: boolean };
 
-function PageHead() {
-  return (
-    <header className="chat-page-head">
-      <div className="min-w-0">
-        <p className="tool-kicker">MOS TRANSLATOR</p>
-        <h1 className="chat-page-title">Your military experience, in civilian jobs</h1>
-      </div>
-      <Link href="/app/tools/mos-translator?view=classic" className="text-xs font-semibold text-[var(--muted)] underline">
-        Classic view
-      </Link>
-    </header>
-  );
-}
-
 // The chat is kept in the browser, so it renders once the browser is ready;
 // until then, the page frame holds its place.
 export function MosChat(props: Props) {
   const ready = useBrowserReady();
   if (!ready) {
     return (
-      <main className="page-shell chat-page">
-        <PageHead />
+      <ChatPage title="MOS Translator" line="Your military experience, in civilian jobs." classicHref="/app/tools/mos-translator?view=classic">
         <section className="chat-inputs min-h-24" aria-hidden="true" />
-        <section className="chat-box" aria-hidden="true" />
-      </main>
+      </ChatPage>
     );
   }
   return <MosChatSession {...props} />;
@@ -246,8 +231,7 @@ function MosChatSession({ userId, initialMos, welcome }: Props) {
   const ask = (q: string) => void chat.ask(q);
 
   return (
-    <main className="page-shell chat-page">
-      <PageHead />
+    <ChatPage title="MOS Translator" line="Your military experience, in civilian jobs." classicHref="/app/tools/mos-translator?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }}>
 
       {/* ── Inputs ─────────────────────────────────────────────── */}
       <section className="chat-inputs" aria-label="Your inputs">
@@ -302,19 +286,15 @@ function MosChatSession({ userId, initialMos, welcome }: Props) {
 
       {/* ── Chat ───────────────────────────────────────────────── */}
       <ChatShell
-        title="Chat"
+        title="Conversation"
         working={working}
         onStop={chat.stop}
         onSend={ask}
         suggestions={suggestions}
         onSuggestion={ask}
         placeholder={result ? "Ask about these jobs..." : "Ask about civilian jobs for your MOS..."}
-        canExport={canExport}
-        exporting={exporting}
-        onDownload={() => void exportChat("download")}
-        onSave={() => void exportChat("save")}
-        onNew={newChat}
         focusKey={focusKey}
+        startAtEnd={messages.length > 0}
       >
         <BotMessage>
           {welcome && form.mos.trim() && messages.length === 0 ? (
@@ -394,6 +374,6 @@ function MosChatSession({ userId, initialMos, welcome }: Props) {
 
         {busy?.kind === "run" && <LoadingBlock task={busy.label} detail={busy.detail} />}
       </ChatShell>
-    </main>
+    </ChatPage>
   );
 }

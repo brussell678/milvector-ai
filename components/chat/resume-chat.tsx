@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, ClipboardPaste, Download, FileText, Hammer, Search } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatShell } from "@/components/chat/chat-shell";
+import { ChatPage, type ChatStatus } from "@/components/chat/chat-page";
 import { ChatText } from "@/components/chat/chat-text";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage, type StoredChat } from "@/components/chat/use-chat-session";
 import { FitMapView } from "@/components/tools/fit-map-view";
@@ -40,20 +41,6 @@ const EMPTY_FORM: Form = { pasting: false, pastedText: "", link: "", jobTitle: "
 const GAP_HINT = "Have you done this? Add it to your master in Word, upload it to My Files, choose it as your master, and check your fit again. If not, be ready to speak to it.";
 const RUN_STOPPED = "Stopped. If it had already started on our end, it may still count as one of today's runs.";
 
-function PageHead() {
-  return (
-    <header className="chat-page-head">
-      <div className="min-w-0">
-        <p className="tool-kicker">TARGETED RESUME BUILDER</p>
-        <h1 className="chat-page-title">A resume for one job, written only from your master</h1>
-      </div>
-      <Link href="/app/tools/resume-targeter?view=classic" className="text-xs font-semibold text-[var(--muted)] underline">
-        Classic view
-      </Link>
-    </header>
-  );
-}
-
 function masterDownload(master: MasterOption | null): string | null {
   if (!master) return null;
   return master.kind === "document" ? `/api/documents/${master.id}/download` : `/api/resume-artifacts/${master.id}/download?format=docx`;
@@ -80,11 +67,9 @@ export function ResumeChat(props: Props) {
   const ready = useBrowserReady();
   if (!ready) {
     return (
-      <main className="page-shell chat-page">
-        <PageHead />
+      <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master." classicHref="/app/tools/resume-targeter?view=classic">
         <section className="chat-inputs min-h-24" aria-hidden="true" />
-        <section className="chat-box" aria-hidden="true" />
-      </main>
+      </ChatPage>
     );
   }
   return <ResumeChatSession {...props} />;
@@ -331,6 +316,27 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   const canExport = messages.some((m) => m.role === "user" || (m.role === "assistant" && m.kind !== "notice"));
   const download = masterDownload(master);
 
+  // Where the work stands, pinned under the bar once a resume exists, so the
+  // download is never a long scroll back up. Tapping it goes to the resume.
+  const buildCount = buildMsg ? reviewCount(buildMsg.result.built.figures, buildMsg.result.review) : null;
+  const status: ChatStatus | null =
+    buildMsg && buildCount
+      ? {
+          label:
+            buildCount.done === buildCount.total ? (
+              <>
+                <strong>Resume ready</strong> · {buildCount.total === 0 ? "no lines to check" : `${buildCount.total} of ${buildCount.total} checked`}
+              </>
+            ) : (
+              <>
+                <strong>Checking lines</strong> · {buildCount.done} of {buildCount.total}
+              </>
+            ),
+          action: buildCount.done === buildCount.total ? "Open" : "Continue",
+          onClick: () => document.getElementById(`resume-${buildMsg.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+        }
+      : null;
+
   function fitView(msg: FitMsg) {
     const counts = msg.result.fit.fitMap.counts;
     const gaps = counts.mandatory.gap + counts.mandatory.partial + counts.preferred.gap + counts.preferred.partial;
@@ -374,6 +380,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
     const headline = msg.inputs.job ? jobHeadline(msg.inputs.job) : "this job";
     return (
       <>
+        <span id={`resume-${msg.id}`} className="chat-anchor" aria-hidden="true" />
         <BotMessage>
           <p className="text-base font-bold leading-snug">Your resume for {headline}</p>
           <p className="text-[var(--muted)]">
@@ -480,8 +487,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   }
 
   return (
-    <main className="page-shell chat-page">
-      <PageHead />
+    <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master." classicHref="/app/tools/resume-targeter?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} status={status}>
 
       {/* ── Inputs ─────────────────────────────────────────────── */}
       <section className="chat-inputs" aria-label="Your inputs">
@@ -586,19 +592,15 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
 
       {/* ── Chat ───────────────────────────────────────────────── */}
       <ChatShell
-        title="Chat"
+        title="Conversation"
         working={working}
         onStop={chat.stop}
         onSend={onSend}
         suggestions={suggestions}
         onSuggestion={(q) => void chat.ask(q)}
         placeholder={buildMsg ? "Ask about your resume..." : fitMsg ? "Ask about your fit..." : "Paste a job link here, or ask a question..."}
-        canExport={canExport}
-        exporting={exporting}
-        onDownload={() => void exportChat("download")}
-        onSave={() => void exportChat("save")}
-        onNew={newChat}
         focusKey={focusKey}
+        startAtEnd={messages.length > 0}
       >
         <BotMessage>
           <p>
@@ -668,6 +670,6 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
 
         {busy?.kind === "run" && <LoadingBlock task={busy.label} detail={busy.detail} />}
       </ChatShell>
-    </main>
+    </ChatPage>
   );
 }

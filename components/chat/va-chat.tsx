@@ -2,10 +2,10 @@
 
 import { FormEvent, Fragment, useCallback, useMemo, useState } from "react";
 import { DecisionNotice } from "@/components/tools/decision-notice";
-import Link from "next/link";
 import { MessageSquareText, Play, Search } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatShell } from "@/components/chat/chat-shell";
+import { ChatPage } from "@/components/chat/chat-page";
 import { ChatText } from "@/components/chat/chat-text";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage } from "@/components/chat/use-chat-session";
 import { LoadingBlock } from "@/components/tools/loading-block";
@@ -50,23 +50,6 @@ type Extra = { conditionsText: string; collapsed: boolean; describing: Describin
 const RUN_STOPPED = "Stopped. If it had already started on our end, it may still count as one of today's runs.";
 const isList = (m: Msg): m is ListMsg => m.role === "assistant" && m.kind === "result" && m.result.type === "conditions";
 
-function PageHead() {
-  return (
-    <>
-    <header className="chat-page-head">
-      <div className="min-w-0">
-        <p className="tool-kicker">VA RATING NAVIGATOR</p>
-        <h1 className="chat-page-title">How VA would rate each condition you claim</h1>
-      </div>
-      <Link href="/app/tools/va-rating-navigator?view=classic" className="text-xs font-semibold text-[var(--muted)] underline">
-        Classic view
-      </Link>
-    </header>
-    <DecisionNotice tool="va" />
-    </>
-  );
-}
-
 function CrisisCard() {
   return (
     <ToolAlert variant="stop" title={CRISIS_LINE.title}>
@@ -92,11 +75,9 @@ export function VaChat(props: Props) {
   const ready = useBrowserReady();
   if (!ready) {
     return (
-      <main className="page-shell chat-page">
-        <PageHead />
+      <ChatPage title="VA Rating Navigator" line="How VA would rate each condition you claim." classicHref="/app/tools/va-rating-navigator?view=classic" notice={<DecisionNotice tool="va" />}>
         <section className="chat-inputs min-h-24" aria-hidden="true" />
-        <section className="chat-box" aria-hidden="true" />
-      </main>
+      </ChatPage>
     );
   }
   return <VaChatSession {...props} />;
@@ -459,8 +440,7 @@ function VaChatSession({ userId }: Props) {
   }
 
   return (
-    <main className="page-shell chat-page">
-      <PageHead />
+    <ChatPage title="VA Rating Navigator" line="How VA would rate each condition you claim." classicHref="/app/tools/va-rating-navigator?view=classic" notice={<DecisionNotice tool="va" />} actions={{ canExport, canSave: false, exporting, onDownload: () => void exportChat(), onSave: () => undefined, onNew: newChat }}>
 
       {/* ── Inputs, with the combined estimate pinned ──────────── */}
       <section className="chat-inputs grid gap-3" aria-label="Your conditions">
@@ -533,20 +513,15 @@ function VaChatSession({ userId }: Props) {
 
       {/* ── Chat ───────────────────────────────────────────────── */}
       <ChatShell
-        title="Chat"
+        title="Conversation"
         working={working}
         onStop={chat.stop}
         onSend={onSend}
         suggestions={suggestions}
         onSuggestion={(q) => void chat.ask(q, undefined, crisisSignal(q) ? crisisCard() : undefined)}
         placeholder={describedRow ? `Describe your ${describedRow.input.toLowerCase()}...` : list ? "Ask about your ratings..." : "Ask how VA rates a condition..."}
-        canExport={canExport}
-        canSave={false}
-        exporting={exporting}
-        onDownload={() => void exportChat()}
-        onSave={() => undefined}
-        onNew={newChat}
         focusKey={focusKey}
+        startAtEnd={messages.length > 0}
       >
         <BotMessage>
           <p>
@@ -641,6 +616,6 @@ function VaChatSession({ userId }: Props) {
 
         {busy?.kind === "run" && <LoadingBlock task={busy.label} detail={busy.detail} />}
       </ChatShell>
-    </main>
+    </ChatPage>
   );
 }

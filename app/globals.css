@@ -1586,31 +1586,183 @@ summary:focus-visible,
 }
 
 /* ─── Chat Tools ─────────────────────────────────────────────────── */
-/* docs/CHAT_TOOLS_PLAN.md: the member's inputs on top, a chat box under them
-   that scrolls on its own, and a reply box that hovers over the conversation.
-   On a phone the box fills the screen under the menu bar and follows the
-   keyboard (--chat-vh is the visible height, set by the page). */
+/* docs/AI_TOOLS_PRD.md, Phase 1: the conversation is the page. Nothing
+   scrolls inside it; the reply box sticks to the bottom of the screen. On a
+   phone the workspace top bar and tabs step aside for the chat's own bar
+   (components/chat/chat-page.tsx). On a computer the chat is one centered
+   column under a plain header. */
 
 .chat-page {
-  display: flex;
-  flex-direction: column;
   gap: 0.875rem;
   min-width: 0;
+  /* Tall enough that a short conversation still keeps the reply box low. */
+  min-height: calc(100dvh - 7rem);
 }
 
-.chat-page-head {
+@media (min-width: 768px) {
+  .chat-page {
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+}
+
+/* Inside a chat on a phone, the chat's bar replaces the workspace bar and tabs. */
+@media (max-width: 767px) {
+  .ws-root:has(.chat-page) .ws-phone-bar,
+  .ws-root:has(.chat-page) .ws-tabs {
+    display: none;
+  }
+
+  .ws-root:has(.chat-page) .ws-main {
+    padding-bottom: 0;
+  }
+}
+
+.chat-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  /* Full bleed: out past the page's side padding. */
+  margin: -1rem calc(50% - 50vw) 0;
+  padding: 0 8px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 767px) {
+  .chat-topbar {
+    display: flex;
+  }
+
+  /* Outranks .ws-page-header, which sets display later in this file. */
+  .chat-page .chat-head {
+    display: none;
+  }
+}
+
+.chat-topbar-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--foreground);
+}
+
+.chat-topbar-button:hover {
+  background: var(--line-soft);
+}
+
+.chat-topbar-button:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 2px;
+}
+
+.chat-topbar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.chat-head {
+  margin-bottom: 0;
+}
+
+.chat-head-action {
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.chat-head-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.chat-head-action:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 2px;
+}
+
+/* Where the work stands, pinned under the bar. */
+.chat-status {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line) 70%);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 14px;
+  box-shadow: var(--shadow-sm);
 }
 
-.chat-page-title {
-  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+@media (max-width: 767px) {
+  .chat-status {
+    top: 56px;
+    margin: 0 calc(50% - 50vw);
+    border-width: 0 0 1px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.chat-status-action {
+  flex: none;
+  font-weight: 700;
+}
+
+.chat-status:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 2px;
+}
+
+/* The menu's way out to the rest of the workspace. */
+.chat-menu-places {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.chat-menu-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.chat-menu-place:hover {
+  background: var(--line-soft);
 }
 
 .chat-inputs {
@@ -1629,77 +1781,21 @@ summary:focus-visible,
 }
 
 .chat-box {
-  position: relative;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  height: clamp(30rem, 74vh, 54rem);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-2xl);
-  background: var(--panel);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-  scroll-margin-top: 4.25rem;
-}
-
-@media (max-width: 767px) {
-  /* The box fits between the 56px top bar and the 64px tab bar, so the reply
-     box never sits under the tabs. */
-  .chat-box {
-    height: calc(var(--chat-vh, 100dvh) - 56px - 64px - env(safe-area-inset-bottom) - 0.5rem);
-    min-height: 22rem;
-    border-radius: var(--radius-xl);
-    scroll-margin-top: 64px;
-  }
-
-  /* A swipe that reaches the top or bottom of the thread moves the page on,
-     so the member is never stuck inside the box. */
-  .chat-box .chat-thread {
-    overscroll-behavior: auto;
-  }
-}
-
-.chat-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem 0.625rem 0.5rem 1rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.chat-bar-actions {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.chat-bar-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 2.25rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: var(--radius-md);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.chat-bar-button:hover:not(:disabled) {
-  background: var(--panel);
-  color: var(--foreground);
-}
-
-.chat-bar-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  min-width: 0;
 }
 
 .chat-thread {
   flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 1rem 1rem calc(var(--dock-h, 5rem) + 1.25rem);
+  padding: 0.5rem 0 1rem;
+}
+
+/* Where the status bar jumps to: clear of the bars pinned above it. */
+.chat-anchor {
+  display: block;
+  scroll-margin-top: 7.5rem;
 }
 
 .chat-thread-inner {
@@ -1876,16 +1972,24 @@ summary:focus-visible,
 /* The reply box and the chips above it float over the bottom of the thread;
    a fade under them lets the conversation scroll behind. */
 .chat-dock {
-  position: absolute;
-  left: 0;
-  right: 0;
+  position: sticky;
   bottom: 0;
+  z-index: 20;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 1.5rem 0.75rem 0.75rem;
-  background: linear-gradient(to bottom, transparent, var(--panel) 1.5rem);
+  /* The page fades out under the reply box instead of cutting off. */
+  margin-bottom: -1rem;
+  padding: 1.5rem 0 calc(0.75rem + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--background) 1.5rem);
   pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .chat-dock {
+    margin-bottom: -1.5rem;
+    padding-bottom: 1.25rem;
+  }
 }
 
 .chat-dock > * {
@@ -1979,10 +2083,8 @@ summary:focus-visible,
 }
 
 .chat-jump {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--dock-h, 5rem) + 0.5rem);
-  transform: translateX(-50%);
+  align-self: center;
+  min-height: 36px;
   border: 1px solid var(--line);
   border-radius: var(--radius-full);
   background: var(--panel);

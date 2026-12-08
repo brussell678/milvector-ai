@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Chat tools feel like an app on your phone {improvement} {draft}
+The chat tools now use your whole screen: the conversation scrolls like any page, the reply box stays at the bottom, and a menu at the top has Download, Save, New chat and a way back to the rest of MilVector. In the Targeted Resume Builder, a bar at the top shows how many lines you've checked and takes you straight to your resume.
+
 ## Chat tools scroll properly on your phone {fix} {draft}
 In the chat tools, the reply box no longer hides behind the menu at the bottom of your phone, and swiping up from the top of a conversation scrolls the page like you'd expect. On a computer, clicking AI Tools in the side menu now opens the AI Tools page.
 

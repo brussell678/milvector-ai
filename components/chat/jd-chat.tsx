@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ClipboardPaste, Copy, FileSearch } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatShell } from "@/components/chat/chat-shell";
+import { ChatPage } from "@/components/chat/chat-page";
 import { ChatText } from "@/components/chat/chat-text";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage } from "@/components/chat/use-chat-session";
 import { FitMapView } from "@/components/tools/fit-map-view";
@@ -30,20 +31,6 @@ type Extra = { form: Form; collapsed: boolean };
 const EMPTY_FORM: Form = { link: "", posting: "", pasting: false };
 const RUN_STOPPED = "Stopped. If the decode had already started on our end, it may still count as one of today's runs.";
 const GAP_HINT = "Have you done this? Add it to your master in Word, upload it to My Files, choose it as your master, and decode again. If not, be ready to speak to it.";
-
-function PageHead() {
-  return (
-    <header className="chat-page-head">
-      <div className="min-w-0">
-        <p className="tool-kicker">JOB DESCRIPTION DECODER</p>
-        <h1 className="chat-page-title">What a job posting really wants, and how you fit</h1>
-      </div>
-      <Link href="/app/tools/jd-decoder?view=classic" className="text-xs font-semibold text-[var(--muted)] underline">
-        Classic view
-      </Link>
-    </header>
-  );
-}
 
 function List({ items }: { items: string[] }) {
   return (
@@ -228,11 +215,9 @@ export function JdChat(props: Props) {
   const ready = useBrowserReady();
   if (!ready) {
     return (
-      <main className="page-shell chat-page">
-        <PageHead />
+      <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." classicHref="/app/tools/jd-decoder?view=classic">
         <section className="chat-inputs min-h-24" aria-hidden="true" />
-        <section className="chat-box" aria-hidden="true" />
-      </main>
+      </ChatPage>
     );
   }
   return <JdChatSession {...props} />;
@@ -407,8 +392,7 @@ function JdChatSession({ userId }: Props) {
   const lastHeadline = result ? jdHeadline(result.result, result.inputs) : "";
 
   return (
-    <main className="page-shell chat-page">
-      <PageHead />
+    <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." classicHref="/app/tools/jd-decoder?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }}>
 
       {/* ── Inputs ─────────────────────────────────────────────── */}
       <section className="chat-inputs" aria-label="Your inputs">
@@ -475,19 +459,15 @@ function JdChatSession({ userId }: Props) {
 
       {/* ── Chat ───────────────────────────────────────────────── */}
       <ChatShell
-        title="Chat"
+        title="Conversation"
         working={working}
         onStop={chat.stop}
         onSend={onSend}
         suggestions={suggestions}
         onSuggestion={(q) => void chat.ask(q)}
         placeholder={result ? "Ask about this job..." : "Paste a job link here, or ask a question..."}
-        canExport={canExport}
-        exporting={exporting}
-        onDownload={() => void exportChat("download")}
-        onSave={() => void exportChat("save")}
-        onNew={newChat}
         focusKey={focusKey}
+        startAtEnd={messages.length > 0}
       >
         <BotMessage>
           <p>
@@ -561,6 +541,6 @@ function JdChatSession({ userId }: Props) {
 
         {busy?.kind === "run" && <LoadingBlock task={busy.label} detail={busy.detail} />}
       </ChatShell>
-    </main>
+    </ChatPage>
   );
 }
