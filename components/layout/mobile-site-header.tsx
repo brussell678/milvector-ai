@@ -6,18 +6,10 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { PUBLIC_NAV, SIGN_IN_HREF, SIGN_UP_HREF, publicLinkActive } from "@/lib/public-nav";
 
-const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/platform", label: "Why MilVector" },
-  { href: "/tools", label: "Tools" },
-  { href: "/retirement-calculator", label: "Retirement Pay Calculator" },
-  { href: "/knowledge-base", label: "Knowledge Base" },
-  { href: "/library", label: "Resource Library" },
-  { href: "/message-board", label: "Community" },
-  { href: "/feedback", label: "Support" },
-  { href: "/donate", label: "Donate" },
-];
+// Home first on a phone, then the same links as the desktop header.
+const navLinks = [{ href: "/", label: "Home" }, ...PUBLIC_NAV];
 
 export function MobileSiteHeader() {
   const pathname = usePathname();
@@ -44,10 +36,7 @@ export function MobileSiteHeader() {
 
   if (isAppRoute) return null;
 
-  function isActive(href: string) {
-    if (href === "/") return pathname === "/";
-    return pathname === href || pathname.startsWith(`${href}/`);
-  }
+  const isActive = (href: string) => publicLinkActive(href, pathname);
 
   return (
     <>
@@ -145,8 +134,11 @@ export function MobileSiteHeader() {
 
         {/* Drawer footer */}
         <div className="nav-drawer-footer grid gap-3 border-t border-[var(--line)] px-3 py-4">
-          <Link href="/auth" className="btn btn-primary w-full" onClick={() => setOpen(false)}>
-            Open Workspace
+          <Link href={SIGN_UP_HREF} className="btn btn-primary w-full" onClick={() => setOpen(false)}>
+            Create free account
+          </Link>
+          <Link href={SIGN_IN_HREF} className="btn btn-secondary w-full" onClick={() => setOpen(false)}>
+            Sign in
           </Link>
           <ThemeToggle />
         </div>

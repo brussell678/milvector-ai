@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { authReplies, requireUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { ProfileUpsertSchema } from "@/lib/validators/profile";
+import { isMissingCareerColumn, withoutCareerColumns } from "@/lib/career-stage";
 
 async function handleGET() {
   const { userId } = await requireUser();
@@ -45,11 +46,19 @@ async function handlePOST(req: Request) {
     Object.assign(profilePayload, { retirement_ceremony_date: payload.retirement_ceremony_date ?? null });
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("profiles")
     .upsert(profilePayload)
     .select("*")
     .single();
+  // Before migration 0047 runs, save everything else rather than nothing.
+  if (isMissingCareerColumn(error)) {
+    ({ data, error } = await supabase
+      .from("profiles")
+      .upsert(withoutCareerColumns(profilePayload))
+      .select("*")
+      .single());
+  }
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ profile: data });

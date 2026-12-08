@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { CAREER_STAGES, SEPARATION_TYPES, SERVICE_COMPONENTS, type CareerStage, type SeparationType, type ServiceComponent } from "@/lib/career-stage";
 
 const BRANCHES = ["USMC", "Army", "Navy", "Air Force", "Coast Guard", "Space Force"];
 
@@ -34,6 +35,9 @@ export function WelcomeFlow() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [careerStage, setCareerStage] = useState<CareerStage | null>(null);
+  const [separationType, setSeparationType] = useState<SeparationType | null>(null);
+  const [component, setComponent] = useState<ServiceComponent | "">("");
   const [easDate, setEasDate] = useState("");
   const [branch, setBranch] = useState("USMC");
   const [rank, setRank] = useState("");
@@ -73,6 +77,9 @@ export function WelcomeFlow() {
           eas_date: easDate || null,
           rank: rank.trim() || null,
           mos: mos.trim() || null,
+          career_stage: careerStage,
+          separation_type: separationType,
+          service_component: component || null,
         }),
       });
       if (!res.ok) {
@@ -106,7 +113,8 @@ export function WelcomeFlow() {
     );
   }
 
-  const steps = ["Your date", "Your service", "Your goal"];
+  const steps = ["Your career", "Your plan", "Your service", "Your goal"];
+  const lastStep = steps.length - 1;
 
   return (
     <main className="flex min-h-screen items-start justify-center bg-[var(--background)] px-4 py-10 sm:items-center">
@@ -130,7 +138,7 @@ export function WelcomeFlow() {
         <section className="panel p-6 sm:p-8">
 
           {/* Progress */}
-          <div className="mb-6 flex items-center gap-2" aria-label={`Step ${step + 1} of 3`}>
+          <div className="mb-6 flex items-center gap-2" aria-label={`Step ${step + 1} of ${steps.length}`}>
             {steps.map((label, i) => (
               <div key={label} className="flex flex-1 flex-col gap-1.5">
                 <span
@@ -146,22 +154,18 @@ export function WelcomeFlow() {
             ))}
           </div>
 
-          {/* ── Step 1: EAS date ─────────────────────────────────── */}
+          {/* ── Step 1: Where in your career ────────────────────── */}
           {step === 0 && (
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight">When do you get out?</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight">Where are you in your career?</h1>
               <p className="mt-2 text-sm text-[var(--muted)]">
-                Your EAS or retirement date sets your countdown and unlocks your transition timeline. If you don&apos;t know it yet, skip this and add it any time.
+                MilVector works for a whole career. Starting early just means your resume is already written when you need it.
               </p>
-              <label className="mt-5 block space-y-1">
-                <span className="text-sm font-medium">EAS / retirement date</span>
-                <input
-                  className="input"
-                  type="date"
-                  value={easDate}
-                  onChange={(e) => setEasDate(e.target.value)}
-                />
-              </label>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {CAREER_STAGES.map((stage) => (
+                  <ChoiceCard key={stage.value} title={stage.label} detail={stage.detail} selected={careerStage === stage.value} onSelect={() => setCareerStage(stage.value)} />
+                ))}
+              </div>
               <div className="mt-6 flex items-center justify-between gap-3">
                 <button type="button" className="text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]" onClick={() => setStep(1)}>
                   Skip for now
@@ -173,31 +177,23 @@ export function WelcomeFlow() {
             </div>
           )}
 
-          {/* ── Step 2: Service ──────────────────────────────────── */}
+          {/* ── Step 2: Retiring or separating, and the date ────────── */}
           {step === 1 && (
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight">What&apos;s your MOS and rank?</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight">{careerStage === "out" ? "Did you retire or separate?" : "Are you retiring or separating?"}</h1>
               <p className="mt-2 text-sm text-[var(--muted)]">
-                Your MOS lets the tools translate your actual experience. That is what makes your first result feel like it was written about you.
+                Retirement brings its own tools, like retired pay and the Survivor Benefit Plan. Not sure yet is a fine answer.
               </p>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <label className="block space-y-1">
-                  <span className="text-sm font-medium">Branch</span>
-                  <select className="input" value={branch} onChange={(e) => setBranch(e.target.value)}>
-                    {BRANCHES.map((b) => (
-                      <option key={b} value={b}>{b}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block space-y-1">
-                  <span className="text-sm font-medium">Rank</span>
-                  <input className="input" value={rank} onChange={(e) => setRank(e.target.value)} placeholder="e.g. Sgt, SSgt, Capt" />
-                </label>
-                <label className="block space-y-1 sm:col-span-2">
-                  <span className="text-sm font-medium">MOS / rate / AFSC</span>
-                  <input className="input" value={mos} onChange={(e) => setMos(e.target.value)} placeholder="e.g. 0311, 3531, 25B" />
-                </label>
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                {SEPARATION_TYPES.map((type) => (
+                  <ChoiceCard key={type.value} title={type.label} selected={separationType === type.value} onSelect={() => setSeparationType(type.value)} />
+                ))}
               </div>
+              <label className="mt-5 block space-y-1">
+                <span className="text-sm font-medium">{careerStage === "out" ? "Your EAS or retirement date (optional)" : "EAS or retirement date, if you know it (optional)"}</span>
+                <input className="input" type="date" value={easDate} onChange={(e) => setEasDate(e.target.value)} />
+                <span className="block text-xs text-[var(--muted)]">It dates your plan. Add or change it any time in Profile.</span>
+              </label>
               <div className="mt-6 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-4">
                   <button type="button" className="text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]" onClick={() => setStep(0)}>
@@ -214,8 +210,58 @@ export function WelcomeFlow() {
             </div>
           )}
 
-          {/* ── Step 3: Goal ─────────────────────────────────────── */}
+          {/* ── Step 3: Service ──────────────────────────────────── */}
           {step === 2 && (
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight">What&apos;s your MOS and rank?</h1>
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                Your MOS lets the tools translate your actual experience. That is what makes your first result feel like it was written about you.
+              </p>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium">Branch</span>
+                  <select className="input" value={branch} onChange={(e) => setBranch(e.target.value)}>
+                    {BRANCHES.map((b) => (
+                      <option key={b} value={b}>{b}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium">Component</span>
+                  <select className="input" value={component} onChange={(e) => setComponent(e.target.value as ServiceComponent | "")}>
+                    <option value="">Choose one</option>
+                    {SERVICE_COMPONENTS.map((c) => (
+                      <option key={c.value} value={c.value}>{c.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium">Rank</span>
+                  <input className="input" value={rank} onChange={(e) => setRank(e.target.value)} placeholder="e.g. Sgt, SSgt, Capt" />
+                </label>
+                <label className="block space-y-1 sm:col-span-2">
+                  <span className="text-sm font-medium">MOS / rate / AFSC</span>
+                  <input className="input" value={mos} onChange={(e) => setMos(e.target.value)} placeholder="e.g. 0311, 3531, 25B" />
+                </label>
+              </div>
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-4">
+                  <button type="button" className="text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]" onClick={() => setStep(1)}>
+                    Back
+                  </button>
+                  <button type="button" className="text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]" onClick={() => setStep(3)}>
+                    Skip for now
+                  </button>
+                </div>
+                <button type="button" className="btn btn-primary" onClick={() => setStep(3)}>
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ── Step 4: Goal ─────────────────────────────────────── */}
+          {step === lastStep && (
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight">What&apos;s next for you?</h1>
               <p className="mt-2 text-sm text-[var(--muted)]">
@@ -223,27 +269,14 @@ export function WelcomeFlow() {
               </p>
               <div className="mt-5 grid gap-3">
                 {GOALS.map((g) => (
-                  <button
-                    key={g.value}
-                    type="button"
-                    onClick={() => setGoal(g.value)}
-                    className="rounded-xl border p-4 text-left transition-colors"
-                    style={{
-                      borderColor: goal === g.value ? "var(--accent)" : "var(--line)",
-                      background: goal === g.value ? "var(--accent-soft)" : "var(--surface)",
-                    }}
-                    aria-pressed={goal === g.value}
-                  >
-                    <p className="font-bold">{g.title}</p>
-                    <p className="mt-0.5 text-sm text-[var(--muted)]">{g.detail}</p>
-                  </button>
+                  <ChoiceCard key={g.value} title={g.title} detail={g.detail} selected={goal === g.value} onSelect={() => setGoal(g.value)} />
                 ))}
               </div>
 
               {error ? <p className="alert-base alert-error mt-4">{error}</p> : null}
 
               <div className="mt-6 flex items-center justify-between gap-3">
-                <button type="button" className="text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]" onClick={() => setStep(1)}>
+                <button type="button" className="text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)]" onClick={() => setStep(2)}>
                   Back
                 </button>
                 <button type="button" className="btn btn-primary" onClick={() => void finish()} disabled={saving}>
@@ -259,5 +292,23 @@ export function WelcomeFlow() {
         </p>
       </div>
     </main>
+  );
+}
+
+function ChoiceCard({ title, detail, selected, onSelect }: { title: string; detail?: string; selected: boolean; onSelect: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className="rounded-xl border p-4 text-left transition-colors"
+      style={{
+        borderColor: selected ? "var(--accent)" : "var(--line)",
+        background: selected ? "var(--accent-soft)" : "var(--surface)",
+      }}
+      aria-pressed={selected}
+    >
+      <p className="font-bold">{title}</p>
+      {detail ? <p className="mt-0.5 text-sm text-[var(--muted)]">{detail}</p> : null}
+    </button>
   );
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CAREER_STAGE_VALUES, SEPARATION_TYPE_VALUES, SERVICE_COMPONENT_VALUES } from "@/lib/career-stage";
 
 export const ProfileUpsertSchema = z.object({
   full_name: z.string().max(160).optional().nullable(),
@@ -16,7 +17,9 @@ export const ProfileUpsertSchema = z.object({
   linkedin_url: z.string().optional().nullable(),
   location: z.string().optional().nullable(),
   security_clearance: z.string().optional().nullable(),
-  service_component: z.enum(["ACTIVE", "RESERVE", "NATIONAL_GUARD", "OTHER"]).optional().nullable(),
+  service_component: z.enum(SERVICE_COMPONENT_VALUES).optional().nullable(),
+  career_stage: z.enum(CAREER_STAGE_VALUES).optional().nullable(),
+  separation_type: z.enum(SEPARATION_TYPE_VALUES).optional().nullable(),
   years_service_at_eas: z.number().min(0).max(50).optional().nullable(),
   off_duty_education: z.array(z.string()).optional().nullable(),
   civilian_certifications: z.array(z.string()).optional().nullable(),
@@ -31,4 +34,7 @@ export const AuthProfileSyncSchema = z.object({
   terminal_leave_start: z.string().optional().nullable(),
   ptad_start: z.string().optional().nullable(),
   retirement_ceremony_date: z.string().optional().nullable(),
+  career_stage: z.enum(CAREER_STAGE_VALUES).optional().nullable(),
+  separation_type: z.enum(SEPARATION_TYPE_VALUES).optional().nullable(),
+  service_component: z.enum(SERVICE_COMPONENT_VALUES).optional().nullable(),
 });

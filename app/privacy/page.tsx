@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageContainer } from "@/components/layout/page-container";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
+import { SIGN_UP_HREF } from "@/lib/public-nav";
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -130,8 +131,8 @@ export default function PrivacyPage() {
           <Link href="/platform" className="btn btn-secondary">
             How MilVector Works
           </Link>
-          <Link href="/auth" className="btn btn-primary">
-            Open Workspace
+          <Link href={SIGN_UP_HREF} className="btn btn-primary">
+            Create your free account
           </Link>
         </div>
       </section>

@@ -1,32 +1,25 @@
 import Link from "next/link";
-import Image from "next/image";
 import { redirect } from "next/navigation";
 import {
   type LucideIcon,
-  Zap, ArrowRightLeft, Target, FolderOpen,
   Layers, Compass, Search, FileText,
   Upload, Hammer, Crosshair, ListChecks,
 } from "lucide-react";
 import { PageContainer } from "@/components/layout/page-container";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
+import { SIGN_UP_HREF } from "@/lib/public-nav";
 
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: "Free AI Career Tools for the Military Transition",
-    description: "Free AI tools that translate military experience for civilian employers: resumes, job targeting, LinkedIn, and transition planning built for service members.",
+    title: "Free AI Career Tools for Service Members, From Your First FITREP",
+    description: "Start now. Upload each FITREP or EVAL when it closes, and MilVector keeps a civilian resume and a dated plan ready, from your first evaluation to your last day in uniform.",
     path: "/",
   }),
-  title: { absolute: "MilVector AI | Free AI Career Tools for the Military Transition" },
+  title: { absolute: "MilVector AI | Your Record Builds Your Resume While You Serve" },
 };
 
 // ── Types ─────────────────────────────────────────────────────────
-
-type OutcomeItem = {
-  Icon: LucideIcon;
-  label: string;
-  detail: string;
-};
 
 type WorkflowStep = {
   step: string;
@@ -37,60 +30,57 @@ type WorkflowStep = {
 
 // ── Data ──────────────────────────────────────────────────────────
 
-const outcomeItems: OutcomeItem[] = [
-  {
-    Icon: Zap,
-    label: "Quick Start",
-    detail: "Transition support ready in under 10 minutes",
-  },
-  {
-    Icon: ArrowRightLeft,
-    label: "Career Translation",
-    detail: "Civilian language built from your service records",
-  },
-  {
-    Icon: Target,
-    label: "Job Targeting",
-    detail: "Resumes and applications sharpened per role",
-  },
-  {
-    Icon: FolderOpen,
-    label: "Saved Library",
-    detail: "Outputs, documents, and tools all in one place",
-  },
-];
-
-const trustPoints = [
-  { label: "Free for service members" },
-  { label: "No data sold" },
-  { label: "AI-powered workflows" },
-  { label: "Built by Marines" },
-];
-
 const workflowSteps: WorkflowStep[] = [
   {
     step: "1",
     Icon: Upload,
-    title: "Upload your military records",
-    detail: "Bring FITREPs, EVALs, JST, VMET, and other source documents into one workspace.",
+    title: "Add each report when it closes",
+    detail: "Upload every FITREP or EVAL as it closes, plus your JST and VMET. A couple of minutes each time.",
   },
   {
     step: "2",
     Icon: Hammer,
-    title: "Build your master resume",
-    detail: "Turn your military experience into one civilian-ready master resume you can reuse everywhere.",
+    title: "Your resume keeps itself current",
+    detail: "MilVector turns your records into one civilian master resume that grows with every report you add.",
   },
   {
     step: "3",
-    Icon: Crosshair,
-    title: "Target real opportunities",
-    detail: "Use job descriptions, interview prep, and decision-support tools to sharpen each next move.",
+    Icon: ListChecks,
+    title: "Get ready while you serve",
+    detail: "A dated plan for credentials, education, and LinkedIn, years before your date, not weeks.",
   },
   {
     step: "4",
-    Icon: ListChecks,
-    title: "Track the transition timeline",
-    detail: "Stay oriented by phase, milestone, and readiness instead of rebuilding the plan from scratch.",
+    Icon: Crosshair,
+    title: "Aim at real jobs when it's time",
+    detail: "Targeted resumes, job postings decoded, interview prep, and the big calls on retired pay, VA, and SBP.",
+  },
+];
+
+// The career line in the hero: MilVector has a next step at every stage.
+const careerLine = [
+  { title: "While you serve", detail: "Every eval adds to your record. Certs, education, LinkedIn." },
+  { title: "24 to 12 months out", detail: "TAP, SkillBridge, aim your resume at real jobs." },
+  { title: "Final year", detail: "Interviews, VA claim, retirement pay and SBP decisions." },
+  { title: "After you're out", detail: "A community of people who made the same move." },
+];
+
+// Three ways in, by how far out a member is.
+const stageCards = [
+  {
+    kicker: "3+ years out",
+    title: "Build it as you go",
+    detail: "A couple of minutes each time a report closes. When your date comes, the hard part is already written.",
+  },
+  {
+    kicker: "Within 2 years",
+    title: "A dated plan, not a checklist",
+    detail: "Every requirement dated on your plan, so nothing sneaks up on you.",
+  },
+  {
+    kicker: "Getting out soon",
+    title: "Catch up fast",
+    detail: "Upload what you have today and get a targeted resume for a real job posting.",
   },
 ];
 
@@ -146,104 +136,72 @@ export default async function Home({
         <div className="hero-glow" aria-hidden="true" />
         <div className="hero-glow-2" aria-hidden="true" />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-6 pb-0 pt-12 sm:pt-16 lg:px-12 lg:pt-20">
-          <div className="grid gap-10 md:grid-cols-[1.2fr_0.8fr] md:items-center">
-
-            {/* Left: headline + subhead + CTAs */}
-            <div className="flex flex-col gap-6">
-
-              {/* Eyebrow pill */}
-              <div className="hero-eyebrow-pill fade-up">
-                <Image
-                  src="/assets/milvector-ai-logo-transparent.png"
-                  alt=""
-                  width={18}
-                  height={18}
-                  className="object-contain opacity-90"
-                  aria-hidden="true"
-                />
-                MILVECTOR AI
-              </div>
-
-              <h1
-                className="fade-up text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl"
-                style={{ animationDelay: "60ms", letterSpacing: "-0.03em", lineHeight: "1.04" }}
-              >
-                Find the vector to your{" "}
-                <span className="gradient-text">next career.</span>
-              </h1>
-
-              <p
-                className="fade-up max-w-xl text-lg leading-relaxed"
-                style={{ animationDelay: "120ms", color: "rgba(255,255,255,0.62)" }}
-              >
-                AI tools for career translation, job targeting, and transition planning, built for service members.
-              </p>
-
-              <div
-                className="fade-up flex flex-wrap gap-3"
-                style={{ animationDelay: "180ms" }}
-              >
-                <Link href="/auth" className="btn btn-primary w-full sm:w-auto">
-                  Open Workspace
-                </Link>
-                <Link href="#how-it-works" className="btn btn-hero-ghost w-full sm:w-auto">
-                  How It Works
-                </Link>
-              </div>
-            </div>
-
-            {/* Right: outcome bento, dark-adapted */}
-            <aside
-              aria-label="What you get"
-              className="relative z-10 rounded-2xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.03)] p-4 fade-up"
-              style={{ animationDelay: "90ms" }}
+        <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-6 pb-14 pt-12 sm:pt-16 md:grid-cols-[1.15fr_0.85fr] md:items-center lg:px-12 lg:pb-16 lg:pt-20">
+          <div className="flex flex-col gap-5">
+            <p className="fade-up text-sm font-bold uppercase tracking-[0.1em]" style={{ color: "#7fd1b0" }}>
+              Free for every service member
+            </p>
+            <h1
+              className="fade-up text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl"
+              style={{ animationDelay: "60ms", letterSpacing: "-0.03em", lineHeight: "1.04" }}
             >
-              <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: "rgba(255,255,255,0.38)" }}>
-                WHAT YOU GET
-              </p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {outcomeItems.map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex flex-col gap-1.5 rounded-xl border border-[rgba(255,255,255,0.07)] bg-[rgba(255,255,255,0.03)] p-3"
-                  >
-                    <item.Icon size={18} className="text-[#39a67f]" aria-hidden="true" />
-                    <p className="text-sm font-bold leading-tight text-white">{item.label}</p>
-                    <p className="text-xs leading-snug" style={{ color: "rgba(255,255,255,0.45)" }}>{item.detail}</p>
-                  </div>
-                ))}
-              </div>
-            </aside>
-          </div>
-        </div>
-
-        {/* Trust strip at bottom of hero */}
-        <div className="hero-trust-strip mt-10">
-          <div className="mx-auto max-w-7xl px-6 lg:px-12">
-            <div className="grid grid-cols-2 sm:grid-cols-4">
-              {trustPoints.map((point) => (
-                <div
-                  key={point.label}
-                  className="hero-trust-item"
-                >
-                  <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full"
-                    style={{ background: "#39a67f" }}
-                    aria-hidden="true"
-                  />
-                  <span className="text-sm font-medium" style={{ color: "rgba(255,255,255,0.62)" }}>
-                    {point.label}
-                  </span>
-                </div>
-              ))}
+              Start now. Your record builds your resume <span className="gradient-text">while you serve.</span>
+            </h1>
+            <p className="fade-up max-w-xl text-lg leading-relaxed" style={{ animationDelay: "120ms", color: "#c9ddd4" }}>
+              Upload each FITREP or EVAL when it closes, and MilVector keeps a civilian resume and a dated plan ready, from your first FITREP to your last
+              day in uniform.
+            </p>
+            <div className="fade-up flex flex-wrap items-center gap-x-6 gap-y-3" style={{ animationDelay: "180ms" }}>
+              <Link href={SIGN_UP_HREF} className="btn btn-primary w-full sm:w-auto">
+                Create your free account
+              </Link>
+              <Link href="#how-it-works" className="inline-flex min-h-11 items-center font-semibold text-white hover:underline">
+                See how it works
+              </Link>
             </div>
           </div>
+
+          <aside
+            aria-labelledby="career-line-title"
+            className="fade-up rounded-2xl border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.04)] p-6 sm:p-7"
+            style={{ animationDelay: "90ms" }}
+          >
+            <h2 id="career-line-title" className="mb-4 text-[13px] font-bold uppercase tracking-[0.1em]" style={{ color: "#7fd1b0" }}>
+              Wherever you are, there&apos;s a next step
+            </h2>
+            <ol className="flex flex-col">
+              {careerLine.map((stage, index) => (
+                <li key={stage.title} className="flex gap-3.5">
+                  <div className="flex flex-col items-center" aria-hidden="true">
+                    <span className="mt-1 h-3.5 w-3.5 rounded-full bg-[#39a67f]" />
+                    {index < careerLine.length - 1 ? <span className="w-0.5 flex-1 bg-[#2f6b55]" /> : null}
+                  </div>
+                  <div className={index < careerLine.length - 1 ? "pb-4" : undefined}>
+                    <p className="text-[17px] font-bold text-white">{stage.title}</p>
+                    <p className="mt-0.5 text-sm" style={{ color: "#b3cbc0" }}>
+                      {stage.detail}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </aside>
         </div>
       </section>
 
       {/* ── Below-fold content ────────────────────────────────── */}
       <PageContainer className="py-10 sm:py-12 lg:py-14" size="lg">
+
+        {/* Where you are: three ways in */}
+        <section aria-label="Where you are" className="mb-10 grid gap-4 md:grid-cols-3 md:gap-6">
+          {stageCards.map((card) => (
+            <article key={card.kicker} className="section-card flex flex-col gap-2 !p-6">
+              <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent)]">{card.kicker}</p>
+              <h2 className="text-xl font-bold">{card.title}</h2>
+              <p className="leading-relaxed text-[var(--text-2)]">{card.detail}</p>
+            </article>
+          ))}
+        </section>
 
         {/* Features: Diagonal Bento */}
         <section className="observe-fade" aria-label="Platform features">
@@ -300,7 +258,7 @@ export default async function Home({
           <p className="section-kicker">THE PROCESS</p>
           <h2 className="section-title mt-1">How It Works</h2>
           <p className="section-description">
-            MilVector is designed as a connected transition system: each step strengthens the next instead of forcing you to start over.
+            MilVector works for a whole career. Each report you add makes everything after it better, so the work is done long before your date.
           </p>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -379,17 +337,17 @@ export default async function Home({
                 className="mt-2 text-2xl font-extrabold text-white md:text-3xl"
                 style={{ letterSpacing: "-0.025em", lineHeight: "1.1" }}
               >
-                Ready to find your vector?
+                Start your record today.
               </h2>
               <p className="mt-2 max-w-lg text-sm leading-relaxed md:text-base" style={{ color: "rgba(255,255,255,0.58)" }}>
-                Connect your records, translate your experience, and build a transition plan that works, all in one workspace.
+                Free for every service member. Add your latest report and MilVector builds from there, wherever you are in your career.
               </p>
             </div>
             <Link
-              href="/auth"
+              href={SIGN_UP_HREF}
               className="btn btn-primary shrink-0 px-8 py-4 text-base"
             >
-              Open Workspace
+              Create your free account
             </Link>
           </div>
         </section>

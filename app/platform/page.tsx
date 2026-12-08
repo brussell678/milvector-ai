@@ -3,6 +3,7 @@ import { type LucideIcon, Network, ShieldCheck, ArrowRightLeft, Route, Check } f
 import { PageContainer } from "@/components/layout/page-container";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
+import { SIGN_UP_HREF } from "@/lib/public-nav";
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -176,8 +177,8 @@ export default function PlatformPage() {
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <Link href="/auth" className="btn btn-primary px-7 py-3">
-              Open Workspace
+            <Link href={SIGN_UP_HREF} className="btn btn-primary px-7 py-3">
+              Create your free account
             </Link>
             <Link href="/donate" className="btn btn-hero-ghost px-7 py-3">
               Support The Platform
