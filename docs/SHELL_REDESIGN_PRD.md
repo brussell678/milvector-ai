@@ -267,7 +267,7 @@ Brandon runs migrations himself. Every feature that needs one degrades harmlessl
 3. ~~Trade name~~ Answered 2026-12-08: not registered. Footer says "MilVector AI is a product of Russell Innovation Group LLC."
 4. ~~Veteran-owned~~ Answered 2026-12-08: yes. Brandon is on terminal leave until 2027-01-31, so the footer line "A veteran-owned business." appears automatically from 2027-02-01. SDVOSB certification to follow; update the line when certified.
 5. ~~"While you serve" task list~~ Answered 2026-12-08: all seven approved. Wording and sources are in `docs/content-review/while-you-serve.md` for sign-off.
-6. **Email reminders:** the digest frequency you're comfortable with.
+6. ~~Email reminders~~ Answered 2026-12-08: the member chooses Off (default), Monthly or Weekly in Profile. The email carries plan items that opened since the last one plus MilVector Knowledge Base articles and Library links that fit the member's stage. Outside news is a later phase with its own sourcing and sign-off. The "anything new on file?" note is one line inside that email, at most every 90 days, never its own email.
 
 ## 9. How Brandon signs off on content
 
