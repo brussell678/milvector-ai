@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Sign in and Create account switch properly {fix} {draft}
+On the sign-in page, tapping Sign in or Create account at the top now switches the form, whichever one you're on.
+
 ## Chat tools feel like an app on your phone {improvement} {draft}
 The chat tools now use your whole screen: the conversation scrolls like any page, the reply box stays at the bottom, and a menu at the top has Download, Save, New chat and a way back to the rest of MilVector. In the Targeted Resume Builder, a bar at the top shows how many lines you've checked and takes you straight to your resume.
 
