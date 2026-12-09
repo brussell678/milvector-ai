@@ -1,3 +1,5 @@
+import { POSTING_CHECK_FIELDS, POSTING_CHECK_RULE } from "@/lib/jobs/posting-check";
+
 // Shared guardrail injected as the system message on every tool generation
 // (see lib/llm/client.ts). This is the common floor: integrity, OPSEC, civilian
 // translation, ATS, and honesty. Individual prompts add only task-specific rules.
@@ -252,8 +254,11 @@ export function promptJdDecoder(args: { jobDescriptionText: string }) {
 You are a Senior Job Description Analyst and Career Transition Strategist.
 Analyze this job posting deeply for a military-to-civilian candidate.
 
+${POSTING_CHECK_RULE}
+
 Return JSON:
 {
+  ${POSTING_CHECK_FIELDS},
   "job_title":"",
   "plain_english_summary":"",
   "role_mission_summary":"",

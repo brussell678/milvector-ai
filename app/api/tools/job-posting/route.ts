@@ -18,7 +18,7 @@ async function handlePOST(req: Request) {
 
   const result = await readJobPosting(parsed.data.url);
   if (!result.ok) return NextResponse.json({ error: result.message }, { status: 422 });
-  return NextResponse.json({ ...result.posting, url: result.url });
+  return NextResponse.json({ ...result.posting, url: result.url, check: result.check });
 }
 
 export const POST = authReplies(handlePOST);

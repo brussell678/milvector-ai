@@ -10,6 +10,7 @@ import { promptFillFromMaster, promptSummaryRewrite, promptTailorLines, promptTa
 import { gateTargetedResume } from "@/lib/resume/build";
 import { citedLines, masterInfo, openCorrectionList, runFitCheck, structureChosen } from "@/lib/resume/fit-check";
 import { summarize } from "@/lib/resume/gates";
+import { NOT_A_POSTING } from "@/lib/jobs/posting-check";
 import { POSTING_LIMIT, PASTE_LIMIT } from "@/lib/resume/limits";
 import { recordForPrompt } from "@/lib/resume/record";
 import { addRoles, assembleTailored, closeSlots, figureChecks, mergeAdditions, mergeRewrites, planSlots, restoredSlots, rewriteRows, splitProjects, timelineGaps, unusedLines, verifyProblems } from "@/lib/resume/targeting";
@@ -126,7 +127,8 @@ async function handlePOST(req: Request) {
 
   if (input.stage === "fit") {
     const fit = await runFitCheck({ supabase, userId, toolName: TOOL, inputJson: meta, record, jobTitle: input.jobTitle, company: input.company, jobDescriptionText: input.jobDescriptionText });
-    if (!fit.ok) return NextResponse.json({ error: fit.error }, { status: 500 });
+    // Text that is not a posting stops here, says what it is, and is given back (Phase 3a).
+    if (!fit.ok) return NextResponse.json({ error: fit.error, ...(fit.notPosting ? { code: NOT_A_POSTING, refunded: fit.notPosting.refunded } : {}) }, { status: fit.notPosting ? 422 : 500 });
     return NextResponse.json({ stage: input.stage, master, fitMap: fit.fitMap, cited: citedLines(fit.fitMap, record), corrections: openList });
   }
 

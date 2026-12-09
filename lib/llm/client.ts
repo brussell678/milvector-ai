@@ -213,6 +213,8 @@ type GenerateOptions = {
   reasoningEffort?: ReasoningEffort;
   // Extra task-specific system guidance appended after the shared guardrail.
   system?: string;
+  // Images sent with the prompt, as data URLs (a job posting's screenshots).
+  images?: string[];
 };
 
 export async function generateJson<T>(prompt: string, options?: GenerateOptions): Promise<LlmJsonResult<T>> {
@@ -243,7 +245,12 @@ export async function generateJson<T>(prompt: string, options?: GenerateOptions)
             role: "system",
             content: [MILVECTOR_SYSTEM_PROMPT, options?.system, JSON_INSTRUCTION].filter(Boolean).join("\n\n"),
           },
-          { role: "user", content: prompt },
+          {
+            role: "user",
+            content: options?.images?.length
+              ? [{ type: "input_text" as const, text: prompt }, ...options.images.map((url) => ({ type: "input_image" as const, image_url: url, detail: "high" as const }))]
+              : prompt,
+          },
         ],
       },
       { signal: controller.signal }
