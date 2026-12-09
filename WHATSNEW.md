@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Your resume opens beside the conversation {improvement} {draft}
+In the Targeted Resume Builder, your new resume now opens next to the chat on a computer and full screen on your phone, with your fit, the posting and your files a tap away. Check each line in one card, swipe to the next, or tap a highlighted line to jump to it.
+
 ## Sign in and Create account switch properly {fix} {draft}
 On the sign-in page, tapping Sign in or Create account at the top now switches the form, whichever one you're on.
 
