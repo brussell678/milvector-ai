@@ -102,6 +102,11 @@ Gate: Brandon walks the preview on his phone (the scroll trap he hit) and merges
 
 ### Phase 3: History on the account, and jobs
 
+- **First, job intake: no run is spent on text that is not the job** (decided 2026-12-08, after a Lever apply link fed the fit and build 699 characters of header and notice). For the Targeted Resume Builder and the JD Decoder, which share the link reader:
+  - A link that is read and looks off shows what was read (title, company, location, the first duties and requirements, its length) with "Yes, this is the job" and "That's not it". Looks off, with no AI: no JobPosting data, or no duty or requirement wording, or no title, or sign-in or cookie wording, or few words. A link that reads cleanly goes straight on, and its card still carries a quiet "Not the right job?".
+  - A link that cannot be read (LinkedIn, a site that refuses tools, a thin page) or "That's not it" offers the next way in, in the conversation: paste the text, or add screenshots of the posting. Screenshots are read by one image call per posting (new to the app; costs more than text), and are the phone's way past LinkedIn.
+  - A fit that finds no duties or requirements stops before any build, says so, and gives the run back.
+  - The confirmed posting is what the job record (0050) keeps, so every later tool starts from it.
 - Migration 0050 and its fallback (section 5).
 - Conversations saved to the account and listed under "Pick up where you left off" and in the sidebar.
 - A conversation about a job ties to it; the JD Decoder's posting and fit and the built resume carry into the Targeted Resume Builder and the Interview Strategist.
