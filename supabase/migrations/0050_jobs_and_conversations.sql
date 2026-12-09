@@ -20,9 +20,18 @@ create table if not exists public.jobs (
   unique (user_id, job_key)
 );
 
+-- The confirmed posting, so the job carries into the other tools with no
+-- pasting (Phase 3c), and the date the member applied. Added this way so the
+-- columns arrive even where an earlier copy of this file already ran.
+alter table public.jobs
+  add column if not exists posting_text text,
+  add column if not exists applied_on date;
+
 create index if not exists jobs_user_seen_idx on public.jobs (user_id, last_seen_at desc);
 
 comment on table public.jobs is 'Jobs a member checked their fit for or decoded. Cleared with the other transition records.';
+comment on column public.jobs.posting_text is 'The posting as last confirmed by a fit check or a decode on it.';
+comment on column public.jobs.applied_on is 'When the member applied (Phase 3c).';
 comment on column public.jobs.job_key is 'link:<url>, tc:<title>|<company>, or text:<hash of the posting>. Unique per member.';
 
 alter table public.jobs enable row level security;

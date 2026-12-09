@@ -7,6 +7,9 @@ import { isMissingTable } from "@/lib/db-errors";
 // its link, else its title and company, else the posting's text, so running a
 // fit and then a decode on one posting keeps one row.
 
+// A posting longer than this is kept cut short (the tools read at most 30,000).
+export const POSTING_TEXT_MAX = 60_000;
+
 export type JobFacts = { title?: string | null; company?: string | null; link?: string | null; posting: string };
 
 const squash = (value: string) => value.toLowerCase().replace(/\s+/g, " ").trim();
@@ -47,21 +50,23 @@ export async function saveJob(supabase: SupabaseClient, userId: string, job: Job
     const company = job.company?.trim().slice(0, 200) || null;
     const link = job.link && normalLink(job.link) ? job.link.trim() : null;
     const now = new Date().toISOString();
+    const posting_text = job.posting.trim().slice(0, POSTING_TEXT_MAX) || null;
     const { data: found, error: findError } = await supabase.from("jobs").select("id, title, company, link").eq("user_id", userId).eq("job_key", job_key).maybeSingle();
     if (findError) {
       if (!isMissingTable(findError)) console.error("[jobs] find failed:", findError.message);
       return null;
     }
     if (found) {
-      // Fill in what an earlier run did not know; keep what it did.
+      // Fill in what an earlier run did not know; keep what it did. The
+      // posting is the one just confirmed.
       await supabase
         .from("jobs")
-        .update({ last_seen_at: now, title: found.title ?? title, company: found.company ?? company, link: found.link ?? link })
+        .update({ last_seen_at: now, title: found.title ?? title, company: found.company ?? company, link: found.link ?? link, posting_text })
         .eq("id", found.id)
         .eq("user_id", userId);
       return found.id as string;
     }
-    const { data, error } = await supabase.from("jobs").insert({ user_id: userId, job_key, title, company, link }).select("id").single();
+    const { data, error } = await supabase.from("jobs").insert({ user_id: userId, job_key, title, company, link, posting_text }).select("id").single();
     if (error) {
       // 23505: the same job saved by a run beside this one.
       if (error.code !== "23505" && !isMissingTable(error)) console.error("[jobs] insert failed:", error.message);
