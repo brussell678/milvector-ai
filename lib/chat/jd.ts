@@ -141,3 +141,18 @@ export function jdContext(result: JdResult, input: JdInput): JdChatContext {
 export const FIT_VERDICT: Record<string, string> = { apply: "Apply", stretch: "A stretch worth weighing", pass: "Probably not this one" };
 export const FIT_ASSESSMENT: Record<string, string> = { strong: "Strong", met: "Met", partial: "Partial", gap: "Gap", confirm: "Confirm" };
 export const FIT_TYPE: Record<string, string> = { mandatory: "required", preferred: "preferred", condition: "condition of the job" };
+
+const VERDICT_LINE: Record<string, string> = { apply: "worth applying", stretch: "a stretch worth weighing", pass: "probably not this one" };
+
+/** "worth applying. You cover 5 of 7 required, 2 partly." for the chat's decode card; null with no fit. */
+export function jdFitLine(result: Pick<JdResult, "fit">): string | null {
+  const map = result.fit?.fitMap;
+  if (!map) return null;
+  const m = map.counts.mandatory;
+  const covered = (m.strong ?? 0) + (m.met ?? 0);
+  const partial = m.partial ?? 0;
+  const total = covered + partial + (m.gap ?? 0);
+  const verdict = VERDICT_LINE[map.recommendation] ?? map.recommendation;
+  if (total === 0) return `${verdict}.`;
+  return `${verdict}. You cover ${covered} of ${total} required${partial ? `, ${partial} partly` : ""}.`;
+}
