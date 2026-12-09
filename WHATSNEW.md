@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Job links read the whole posting, even from the apply page {fix} {draft}
+If you paste the link to a job's application page, we now read the posting it belongs to, so your fit and your resume are built from the full job description. If a link does not give us the posting, we ask you to paste it instead of guessing.
+
 ## Your resume opens beside the conversation {improvement} {draft}
 In the Targeted Resume Builder, your new resume now opens next to the chat on a computer and full screen on your phone, with your fit, the posting and your files a tap away. Check each line in one card, swipe to the next, or tap a highlighted line to jump to it.
 

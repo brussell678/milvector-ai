@@ -15,6 +15,10 @@ export type Posting = { title: string | null; company: string | null; location: 
 
 // Shorter than this, the page did not give us the posting.
 export const POSTING_MIN_CHARS = 300;
+// A page with no posting data is read from its text, and a page that is not
+// the posting (an apply form, a search page) still has some: a header, a
+// privacy notice. Fewer words than this and we ask for the description.
+export const PAGE_TEXT_MIN_WORDS = 150;
 
 export const LINK_MESSAGES = {
   invalid: "That does not look like a link. Copy the posting's web address and paste it here.",
@@ -94,6 +98,35 @@ export function checkUrl(url: URL): LinkCheck {
   if (net.isIP(bare) && !isPublicAddress(bare)) return { ok: false, message: LINK_MESSAGES.blockedAddress };
   if (!net.isIP(bare) && !host.includes(".")) return { ok: false, message: LINK_MESSAGES.invalid };
   return { ok: true, url };
+}
+
+/** Words in a run of text, for the page-text check. */
+export const wordCount = (text: string) => text.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length;
+
+// The apply step of a posting is its own page on most job sites, and it
+// carries the form, not the posting: Lever's .../apply, Ashby's
+// .../application, Workable's .../apply/, Workday's .../apply/applyManually.
+// A member often copies that link, since it is where they were.
+const APPLY_SEGMENTS = new Set(["apply", "application", "applications"]);
+
+/** The posting's own page for a link to its apply step; any other link as it is. */
+export function postingPageUrl(url: URL): URL {
+  const parts = url.pathname.split("/");
+  const at = parts.findIndex((part, i) => i > 1 && APPLY_SEGMENTS.has(part.toLowerCase()));
+  if (at < 0) return url;
+  const page = new URL(url.href);
+  page.pathname = parts.slice(0, at).join("/") || "/";
+  page.hash = "";
+  return page;
+}
+
+/**
+ * Whether what a page gave us is a posting: long enough, and when it is only
+ * the page's text, enough words to be more than the page around one.
+ */
+export function isEnoughPosting(posting: { text: string; fromPageText?: true }): boolean {
+  if (posting.text.length < POSTING_MIN_CHARS) return false;
+  return !posting.fromPageText || wordCount(posting.text) >= PAGE_TEXT_MIN_WORDS;
 }
 
 // ─── HTML to text ─────────────────────────────────────────────────────
@@ -318,10 +351,14 @@ export function postingFromPage(html: string): Posting {
   return { title, company, location: null, text };
 }
 
-/** The best posting a page offers: its JobPosting data, or else its main text. */
-export function postingFromHtml(html: string): Posting {
+/**
+ * The best posting a page offers: its JobPosting data, or else its main text.
+ * fromPageText says it is the second, so the reader can ask whether it is
+ * enough to be a posting at all.
+ */
+export function postingFromHtml(html: string): Posting & { fromPageText?: true } {
   const structured = postingFromJsonLd(html);
   if (structured && structured.text.length >= POSTING_MIN_CHARS) return structured;
   const page = postingFromPage(html);
-  return { ...page, title: structured?.title ?? page.title, company: structured?.company ?? page.company, location: structured?.location ?? null };
+  return { ...page, title: structured?.title ?? page.title, company: structured?.company ?? page.company, location: structured?.location ?? null, fromPageText: true };
 }
