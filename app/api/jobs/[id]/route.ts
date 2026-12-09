@@ -47,7 +47,9 @@ async function handlePOST(req: Request, ctx: ParamsCtx) {
   const { status, appliedOn } = parsed.data;
   const supabase = await supabaseServer();
   // Applied keeps its date; going back before Applied clears it.
-  const change = status === "applied" ? { status, applied_on: appliedOn ?? new Date().toISOString().slice(0, 10) } : status === "considering" ? { status, applied_on: null } : { status };
+  // A status the member sets is activity on the job (the AI Tools page sorts by it).
+  const at = { last_seen_at: new Date().toISOString() };
+  const change = status === "applied" ? { status, applied_on: appliedOn ?? new Date().toISOString().slice(0, 10), ...at } : status === "considering" ? { status, applied_on: null, ...at } : { status, ...at };
   const { data, error } = await supabase.from("jobs").update(change).eq("id", id).eq("user_id", userId).select(COLUMNS).maybeSingle();
   if (error) {
     if (missing(error)) return unavailable();

@@ -3,10 +3,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { chooseStartingChat } from "@/components/chat/account-chats";
+import { handoffWaiting } from "@/components/chat/handoff";
 import type { AccountChatTool } from "@/lib/chat/conversations";
 
 // Holds a chat tool back until it knows which chat to open (a saved chat named
-// by ?c=, or the newest from the account), then shows it. Until then the
+// by ?c=, the newest from the account, or a new one for a job handed over
+// from the AI Tools page), then shows it. Until then the
 // page's empty frame shows. The ?c= leaves the address once the chat is open,
 // so a reload or New chat does not bring it back.
 export function AccountChatGate({ tool, userId, open, placeholder, children }: { tool: AccountChatTool; userId: string; open: string | null; placeholder: ReactNode; children: ReactNode }) {
@@ -14,7 +16,7 @@ export function AccountChatGate({ tool, userId, open, placeholder, children }: {
 
   useEffect(() => {
     let live = true;
-    void chooseStartingChat(tool, userId, open).then(({ note }) => {
+    void chooseStartingChat(tool, userId, open, handoffWaiting(tool)).then(({ note }) => {
       if (!live) return;
       setState({ ready: true, note });
       if (open) {

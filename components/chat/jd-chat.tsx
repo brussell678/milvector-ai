@@ -3,7 +3,8 @@
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
 import { ChatKept, ContinueChat } from "@/components/chat/chat-kept";
 import { JobLine } from "@/components/chat/job-parts";
-import { FormEvent, useCallback, useMemo, useState } from "react";
+import { takeHandoff, type Handoff } from "@/components/chat/handoff";
+import { FormEvent, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ClipboardPaste, Copy, FileSearch } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
@@ -368,6 +369,17 @@ function JdChatSession({ userId }: Props) {
     void decode(form);
   }
 
+  // A job from the box on the AI Tools page: decoded as the chat opens, once.
+  const handedOver = useRef(false);
+  const decodeHanded = useEffectEvent((job: Handoff) => void decode({ link: job.link ?? "", posting: job.posting ?? "", pasting: !!job.posting }));
+  useEffect(() => {
+    if (handedOver.current) return;
+    handedOver.current = true;
+    const job = takeHandoff("jd_decoder");
+    // Started from a callback, after the read from storage, not in the effect body.
+    if (job) void Promise.resolve(job).then((handed) => decodeHanded(handed));
+  }, []);
+
   // D13: a link or a whole posting in the reply box gets a Decode button.
   function onSend(text: string) {
     const offer = spotPosting(text);
@@ -439,7 +451,7 @@ function JdChatSession({ userId }: Props) {
   return (
     <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." classicHref="/app/tools/jd-decoder?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} notice={<JobLine jobId={result?.result.jobId ?? null} />}>
 
-      {/* ── Inputs ─────────────────────────────────────────────── */}
+      {/* â”€â”€ Inputs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <section className="chat-inputs" aria-label="Your inputs">
         {collapsed && result ? (
           <div className="chat-inputs-summary">
@@ -502,7 +514,7 @@ function JdChatSession({ userId }: Props) {
         )}
       </section>
 
-      {/* ── Chat ───────────────────────────────────────────────── */}
+      {/* â”€â”€ Chat â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <ChatShell
         title="Conversation"
         working={working}

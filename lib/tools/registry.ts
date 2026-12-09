@@ -38,10 +38,10 @@ export type ToolGroupDef = {
 
 export const toolGroups: ToolGroupDef[] = [
   {
-    kicker: "STEP 1 + 2",
-    title: "Build Your Base",
+    kicker: "FIRST",
+    title: "Figure out where you fit",
     description:
-      "Start here. Not sure what to aim for? The MOS Translator shows which civilian jobs fit. Then build the master resume and LinkedIn profile that everything else uses.",
+      "See which civilian jobs your experience fits, then build the master resume and LinkedIn profile that everything else uses.",
     tools: [
       {
         href: "/app/tools/mos-translator",
@@ -77,9 +77,9 @@ export const toolGroups: ToolGroupDef[] = [
     ],
   },
   {
-    kicker: "STEP 3",
-    title: "Go After Real Jobs",
-    description: "Use these when you've found a job you want: understand the posting, build the resume, and prep for the interview.",
+    kicker: "THEN",
+    title: "Go after a job",
+    description: "When you find a job you want: see what the posting wants, build a resume for it, and get ready for the interview. The job carries from one tool to the next.",
     tools: [
       {
         href: "/app/tools/resume-targeter",
@@ -109,9 +109,9 @@ export const toolGroups: ToolGroupDef[] = [
     ],
   },
   {
-    kicker: "DECIDE",
-    title: "Make the Big Calls",
-    description: "Support for benefits and retirement decisions with long-term consequences: your retirement income, VA ratings, and the Survivor Benefit Plan.",
+    kicker: "ALONG THE WAY",
+    title: "Make the big decisions",
+    description: "Decisions with long-term consequences: your retirement income, your VA rating, and the Survivor Benefit Plan.",
     tools: [
       {
         href: "/app/tools/retirement-calculator",

@@ -159,3 +159,34 @@ describe("after it runs", () => {
     expect(local()).toMatchObject({ cid: A });
   });
 });
+
+describe("a job handed over from the AI Tools page", () => {
+  it("starts a new chat when this device's chat is already on the account", async () => {
+    putAccount({ id: A, title: "Earlier", updatedAt: ago(HOUR), messages: [msg("earlier")] });
+    putLocal({ savedAt: Date.now() - HOUR, messages: [msg("earlier")], cid: A, synced: true });
+    await chooseStartingChat("jd_decoder", USER, null, true);
+    expect(local()).toBeNull();
+    expect(account!.has(A)).toBe(true);
+  });
+
+  it("does not reopen the account's newest chat over it", async () => {
+    putAccount({ id: A, title: "Earlier", updatedAt: ago(HOUR), messages: [msg("earlier")] });
+    await chooseStartingChat("jd_decoder", USER, null, true);
+    expect(local()).toBeNull();
+  });
+
+  it("sends a chat never sent before starting the new one", async () => {
+    putLocal({ savedAt: Date.now() - HOUR, messages: [msg("mine")] });
+    await chooseStartingChat("jd_decoder", USER, null, true);
+    expect(posts).toHaveLength(1);
+    expect(account!.get(posts[0].id)?.messages).toEqual([msg("mine")]);
+    expect(local()).toBeNull();
+  });
+
+  it("keeps a chat it could not send, so nothing is lost", async () => {
+    account = null;
+    putLocal({ savedAt: Date.now() - HOUR, messages: [msg("mine")] });
+    await chooseStartingChat("jd_decoder", USER, null, true);
+    expect(local()?.messages[0].text).toBe("mine");
+  });
+});
