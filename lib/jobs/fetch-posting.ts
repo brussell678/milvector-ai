@@ -13,7 +13,7 @@ import type { LookupFunction } from "node:net";
 import zlib from "node:zlib";
 import { extractTextFromPdfBuffer } from "@/lib/pdf";
 import { POSTING_LIMIT } from "@/lib/resume/limits";
-import { checkPostingLink, checkUrl, isPublicAddress, LINK_MESSAGES, POSTING_MIN_CHARS, postingFromHtml, postingFromWorkday, workdayJsonUrl, type Posting } from "@/lib/jobs/posting";
+import { checkPostingLink, checkUrl, isEnoughPosting, isPublicAddress, LINK_MESSAGES, POSTING_MIN_CHARS, postingFromHtml, postingFromWorkday, postingPageUrl, workdayJsonUrl, type Posting } from "@/lib/jobs/posting";
 
 const USER_AGENT = "Mozilla/5.0 (compatible; MilVectorBot/1.0; +https://www.milvector.org)";
 const MAX_BYTES = 3_000_000;
@@ -127,14 +127,17 @@ function statusMessage(status: number) {
   return LINK_MESSAGES.failed;
 }
 
-function done(posting: Posting, url: URL): PostingResult {
-  if (posting.text.length < POSTING_MIN_CHARS) return { ok: false, message: LINK_MESSAGES.thin };
-  return { ok: true, posting: { ...posting, text: posting.text.slice(0, POSTING_LIMIT) }, url: url.href };
+function done(posting: Posting & { fromPageText?: true }, url: URL): PostingResult {
+  if (!isEnoughPosting(posting)) return { ok: false, message: LINK_MESSAGES.thin };
+  const { title, company, location, text } = posting;
+  return { ok: true, posting: { title, company, location, text: text.slice(0, POSTING_LIMIT) }, url: url.href };
 }
 
 export async function readJobPosting(link: string): Promise<PostingResult> {
-  const checked = checkPostingLink(link);
-  if (!checked.ok) return checked;
+  const linked = checkPostingLink(link);
+  if (!linked.ok) return linked;
+  // A link to the apply step reads the posting it belongs to.
+  const checked = { ...linked, url: postingPageUrl(linked.url) };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {

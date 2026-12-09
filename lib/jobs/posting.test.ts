@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { guardedLookup, readJobPosting } from "@/lib/jobs/fetch-posting";
-import { checkPostingLink, isPublicAddress, LINK_MESSAGES, postingFromHtml, postingFromJsonLd, postingFromPage, postingFromWorkday, workdayJsonUrl } from "@/lib/jobs/posting";
+import { checkPostingLink, isEnoughPosting, isPublicAddress, LINK_MESSAGES, postingFromHtml, postingFromJsonLd, postingFromPage, postingFromWorkday, postingPageUrl, workdayJsonUrl } from "@/lib/jobs/posting";
 import { AI_MESSAGES, memberMessageFor } from "@/lib/llm/client";
 
 const BULLET = String.fromCharCode(0x2022);
@@ -131,6 +131,51 @@ describe("postingFromPage and postingFromHtml", () => {
     const p = postingFromHtml(withThinLd);
     expect(p.title).toBe("Program Manager II");
     expect(p.text).toContain("Lead a team of twelve.");
+  });
+});
+
+describe("a link to the apply step", () => {
+  const page = (link: string) => postingPageUrl(new URL(link)).href;
+
+  it("reads the posting the apply page belongs to, on each kind of site", () => {
+    expect(page("https://jobs.lever.co/pigment/27d0415e-b9fe-446f-bf45-aa95c660b0a8/apply")).toBe("https://jobs.lever.co/pigment/27d0415e-b9fe-446f-bf45-aa95c660b0a8");
+    expect(page("https://jobs.ashbyhq.com/acme/0b1c2d3e/application?utm_source=x")).toBe("https://jobs.ashbyhq.com/acme/0b1c2d3e?utm_source=x");
+    expect(page("https://apply.workable.com/acme/j/ABC123/apply/")).toBe("https://apply.workable.com/acme/j/ABC123");
+    expect(page("https://acme.wd5.myworkdayjobs.com/en-US/Careers/job/Austin-TX/Analyst_R123/apply/applyManually")).toBe("https://acme.wd5.myworkdayjobs.com/en-US/Careers/job/Austin-TX/Analyst_R123");
+    expect(page("https://jobs.lever.co/acme/abc/Apply#form")).toBe("https://jobs.lever.co/acme/abc");
+  });
+
+  it("leaves a posting's own link alone, and a site whose whole path is apply", () => {
+    expect(page("https://job-boards.greenhouse.io/acme/jobs/4012345")).toBe("https://job-boards.greenhouse.io/acme/jobs/4012345");
+    expect(page("https://acme.com/apply")).toBe("https://acme.com/apply");
+    expect(page("https://acme.com/careers/apply-now/123")).toBe("https://acme.com/careers/apply-now/123");
+  });
+});
+
+describe("what counts as a posting", () => {
+  // Lever's apply page, as it reads: the job's header and a notice, no description.
+  const applyPage = `<html><head><title>Pigment - AI Deployment Strategist</title></head><body><div class="main-header"><h2>AI Deployment Strategist</h2>
+    <div>New York / Austin, Texas / San Francisco / Toronto / United States</div><div>Professional Services - Professional Services /</div><div>Full Time /</div><div>Remote</div></div>
+    <a href="/">Pigment Home Page</a><form><input name="name"></form>
+    <p>We may use artificial intelligence (AI) tools to support parts of the hiring process, such as reviewing applications, analyzing resumes, or assessing responses and identifying potential inconsistencies or verification signals in application materials based on available information. These tools assist our recruitment team but do not replace human judgment. Final hiring decisions are ultimately made by humans. If you would like more information about how your data is processed, please contact us.</p>
+    <p>Jobs powered by</p></body></html>`;
+
+  it("turns away a page that only surrounds a posting, though it passes the length check", () => {
+    const p = postingFromHtml(applyPage);
+    expect(p.text.length).toBeGreaterThan(300);
+    expect(isEnoughPosting(p)).toBe(false);
+  });
+
+  it("takes a posting from its JobPosting data at any word count over the minimum length", () => {
+    const ld = applyPage.replace("</head>", `<script type="application/ld+json">{"@type":"JobPosting","title":"AI Deployment Strategist","description":"${"Lead AI rollouts with customers. ".repeat(12)}"}</script></head>`);
+    const p = postingFromHtml(ld);
+    expect(p.text).toContain("Lead AI rollouts");
+    expect(isEnoughPosting(p)).toBe(true);
+  });
+
+  it("takes a full posting read from the page's text", () => {
+    const duties = Array.from({ length: 30 }, (_, i) => `<li>Lead logistics planning task number ${i + 1} across the program office</li>`).join("");
+    expect(isEnoughPosting(postingFromHtml(`<html><body><main><h1>Program Manager</h1><ul>${duties}</ul></main></body></html>`))).toBe(true);
   });
 });
 
