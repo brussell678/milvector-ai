@@ -1,4 +1,4 @@
-import { advanceJob } from "@/lib/jobs/save-job";
+import { advanceJob, saveJob } from "@/lib/jobs/save-job";
 import { NextResponse } from "next/server";
 import { authReplies, requireUser } from "@/lib/auth";
 import { enforceAiUsageLimit } from "@/lib/usage-limit";
@@ -72,8 +72,11 @@ async function handlePOST(req: Request) {
         temperature: 0.2,
       });
       if (!run.ok) return NextResponse.json({ error: run.error }, { status: 500 });
-      await advanceJob(supabase, userId, input.jobId, "interviewing");
-      return NextResponse.json({ stage: input.stage, ...run.data });
+      // The job is kept on the account like a fit or a decode (the same job
+      // again when it is the one handed over), then marked Interviewing.
+      const jobId = await saveJob(supabase, userId, { id: input.jobId, title: input.jobTitle, company: input.company, link: input.link, posting: input.jobDescriptionText, named: true });
+      await advanceJob(supabase, userId, jobId, "interviewing");
+      return NextResponse.json({ stage: input.stage, ...run.data, jobId });
     }
 
     const answersText = input.answers

@@ -5590,3 +5590,97 @@ button.plan-check::after {
     color: var(--accent);
   }
 }
+
+/* ── Interview Strategist chat (AI Tools Phase 6a) ───────────────────── */
+
+.chat-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.chat-fold > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.chat-doc-body .chat-fold {
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  padding: 0.7rem 0.85rem;
+}
+
+/* Feedback on a mock answer: under the answer, lined up with the bot's text. */
+.chat-feedback {
+  display: grid;
+  gap: 0.35rem;
+  margin-left: 2.6rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  line-height: 1.5;
+}
+
+.chat-voice {
+  margin-left: 2.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  padding: 0.75rem 0.85rem;
+}
+
+.chat-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.chat-scores > div {
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.chat-mic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--accent);
+}
+
+.chat-mic[data-on="true"] {
+  border-color: #c2412b;
+  background: #c2412b;
+  color: #fff;
+  animation: chat-mic-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes chat-mic-pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, #c2412b 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-mic[data-on="true"] {
+    animation: none;
+  }
+}

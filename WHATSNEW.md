@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Practice your interview out loud, in a voice you pick {improvement} {draft}
+The Interview Strategist is now a conversation. Start from one of your jobs and it already has the posting and the resume you built for it. It asks its questions one at a time, puts your interview package beside the chat, and runs a mock interview you can answer out loud, with the interviewer reading each question in the voice and speed you choose. Your prep is kept with the job for 90 days.
+
 ## Shorter chats, full answers one tap away {improvement} {draft}
 The Job Description Decoder, VA Rating Navigator, and SBP Decision Advisor now keep the conversation short. Each answer is a quick summary in the chat, and the full detail (your fit, what the job wants, each condition's analysis, the SBP numbers and what-ifs) opens beside the chat on a computer or full screen on your phone.
 

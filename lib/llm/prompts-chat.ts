@@ -8,6 +8,7 @@ import type { VaChatContext } from "@/lib/chat/va";
 import { allowedRatings, getCode, isValidCode } from "@/lib/va/schedule";
 import { figureLines, type SbpChatContext } from "@/lib/chat/sbp";
 import { sbpAnalysisFor, type SbpFigureInput } from "@/lib/sbp/inputs";
+import { SCORE_LABELS, type InterviewChatContext } from "@/lib/chat/interview";
 
 // Follow-up questions in the chat tools (docs/CHAT_TOOLS_PLAN.md). The shared
 // guardrail first, then how a chat answer reads, then each tool's own rules,
@@ -71,12 +72,21 @@ const SBP_RULES = `THIS TOOL: the SBP Decision Advisor. The member entered their
 - Free help: the installation retirement services officer, a Personal Financial Manager or a Military OneSource financial counselor, and legal assistance.
 - run: when the member asks "what if" with a specific amount (a covered amount for reduced SBP; a term quote with its coverage, monthly premium, and years; a different retired pay; or a different age), set run to only the changed values, for example {"reducedBaseAmount": 2000} or {"termQuote": {"coverage": 750000, "monthlyPremium": 65, "termYears": 20}}. The page recalculates at once, at no cost, when the member taps it. If a number is missing, ask for it; never guess one. Otherwise run is null.`;
 
+const INTERVIEW_RULES = `THIS TOOL: the Interview Strategist. The member is getting ready for an interview for one job. It read the posting and the resume they applied with, asked them a few questions about their real experience, built an interview package (a battle card, a two-minute pitch, likely questions with strong answers, the day of the interview), and can run a mock interview with a debrief. The member sees the package in the panel beside or over this chat.
+- Coach for this one interview. Anything about the member's experience comes only from the resume read, their own answers, and their mock interview answers below. Never invent a story, a number, a title, or a result. When you draft or rework an answer, build it from their real stories; if the story it needs is missing, ask them for it in one question.
+- Spoken answers: suggest STAR (situation, task, action, result) in plain words, about 90 seconds out loud, and civilian terms in place of military jargon (say what a unit, billet, or acronym means in a sentence).
+- Company facts: only what the posting says. Tell the member to check the company's own site and recent news.
+- Pay and negotiation: general guidance only; any figure must come from the posting.
+- The mock interview runs in this chat: the member taps Start the mock interview on the package card, or Run it again after the debrief. They answer by typing or with the microphone in the reply box.
+- run: always null in this tool.`;
+
 const TOOL_RULES: Record<ChatToolId, string> = {
   mos_translator: MOS_RULES,
   jd_decoder: JD_RULES,
   resume_targeter: RESUME_RULES,
   va_rating_navigator: VA_RULES,
   sbp_advisor: SBP_RULES,
+  interview_strategist: INTERVIEW_RULES,
 };
 
 export type MosChatContext = { inputs: MosPayload; result: Omit<MosResult, "runId"> | null };
@@ -261,7 +271,52 @@ function sbpContextText(context: SbpChatContext): string {
   return lines.join("\n");
 }
 
-export type ChatContext = { mos_translator: MosChatContext; jd_decoder: JdChatContext; resume_targeter: ResumeChatContext; va_rating_navigator: VaChatContext; sbp_advisor: SbpChatContext };
+function interviewContextText(context: InterviewChatContext): string {
+  const { job, read, answers, pkg, mock, review } = context;
+  if (!job || !read) {
+    return "Nothing has been prepared yet. The member adds the job (its link, or the whole posting) and the resume they applied with at the top of the page, and taps Get Ready.";
+  }
+  const lines = [`THE JOB (data): ${job.title}${job.company ? `, at ${job.company}` : ""}`, job.posting, ""];
+  lines.push(
+    "THE ROLE READ (data):",
+    ...list("What the hiring manager cares about", read.cares),
+    ...list("Competencies they screen for", read.competencies),
+    ...(read.format ? [`Likely format: ${read.format}`] : []),
+    ...list("The member's strongest evidence on their resume", read.strongest),
+    ...list("Where their resume is thin for this job", read.thin),
+  );
+  if (answers.length) {
+    lines.push("", "THE MEMBER'S OWN ANSWERS TO THE TOOL'S QUESTIONS (data):");
+    for (const a of answers) lines.push(`Q: ${a.question}`, `A: ${a.answer}`);
+  }
+  if (!pkg) {
+    lines.push("", "The interview package has not been built yet. It builds once the member answers or skips the questions.");
+    return lines.join("\n");
+  }
+  lines.push(
+    "",
+    "THE INTERVIEW PACKAGE (data):",
+    ...list("Top interviewer priorities", pkg.priorities),
+    ...list("Strongest selling points", pkg.selling),
+    ...(pkg.risk ? [`Biggest risk: ${pkg.risk}`] : []),
+    ...(pkg.mitigation ? [`How to handle it: ${pkg.mitigation}`] : []),
+    ...(pkg.leadStory ? [`Story to lead with: ${pkg.leadStory}`] : []),
+    ...(pkg.pitch ? [`Two-minute pitch: ${pkg.pitch}`] : []),
+    ...pkg.questions.flatMap((q, i) => [`Likely question ${i + 1}: ${q.question}`, ...(q.strong ? [`   strong answer: ${q.strong}`] : [])]),
+    ...list("Questions to ask them", pkg.askThem),
+  );
+  if (mock.length) {
+    lines.push("", "THE MOCK INTERVIEW SO FAR (data):");
+    for (const t of mock) lines.push(`${t.role === "interviewer" ? "INTERVIEWER" : "MEMBER"}: ${t.text}`);
+  }
+  if (review) {
+    const scores = Object.entries(review.scores).map(([key, value]) => `${SCORE_LABELS[key] ?? key} ${value} of 10`);
+    lines.push("", `THE DEBRIEF (data): ${review.summary}`, ...(scores.length ? [`Scores: ${scores.join(", ")}.`] : []), ...list("Top improvements", review.improvements));
+  }
+  return lines.join("\n");
+}
+
+export type ChatContext = { mos_translator: MosChatContext; jd_decoder: JdChatContext; resume_targeter: ResumeChatContext; va_rating_navigator: VaChatContext; sbp_advisor: SbpChatContext; interview_strategist: InterviewChatContext };
 
 export function promptChatSystem<T extends ChatToolId>(tool: T, context: ChatContext[T]): string {
   const contextText =
@@ -273,6 +328,8 @@ export function promptChatSystem<T extends ChatToolId>(tool: T, context: ChatCon
           ? resumeContextText(context as ResumeChatContext)
           : tool === "va_rating_navigator"
             ? vaContextText(context as VaChatContext)
-            : sbpContextText(context as SbpChatContext);
+            : tool === "interview_strategist"
+              ? interviewContextText(context as InterviewChatContext)
+              : sbpContextText(context as SbpChatContext);
   return [MILVECTOR_SYSTEM_PROMPT, CHAT_RULES, TOOL_RULES[tool], contextText].join("\n\n");
 }
