@@ -5054,3 +5054,47 @@ button.plan-check::after {
   border-radius: 8px;
   color: var(--muted);
 }
+
+/* The end of a chat saved on the account (AI Tools Phase 3b). */
+.chat-kept {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  margin: 20px 0 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.chat-kept p {
+  margin: 0;
+}
+
+.chat-kept-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.chat-kept-delete:hover {
+  background: var(--surface);
+  color: #c43d3d;
+}
+
+.chat-kept-delete:disabled {
+  opacity: 0.6;
+}
+
+.chat-kept .chat-kept-error {
+  flex-basis: 100%;
+  color: #c43d3d;
+}

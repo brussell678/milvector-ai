@@ -1,6 +1,7 @@
 "use client";
 
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
+import { ChatKept } from "@/components/chat/chat-kept";
 import { FormEvent, Fragment, useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ClipboardPaste, Download, ExternalLink, FileText, Hammer, Lock, PanelRight, Search } from "lucide-react";
@@ -341,6 +342,11 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   function newChat() {
     if (messages.length > 0 && !chat.onAccount && !window.confirm("Start a new chat? This one is cleared from this device. Your built resumes stay in My Files.")) return;
     chat.reset();
+    clearPage();
+  }
+
+  // The inputs and panels back to a fresh start (New chat, Delete this chat).
+  function clearPage() {
     setIntake(null);
     setDocOpen(false);
     setPicked(null);
@@ -349,6 +355,13 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
     setCollapsed(false);
     setInputError(null);
     setLinkError(null);
+  }
+
+  // Delete this chat everywhere, then start fresh.
+  async function deleteThisChat() {
+    const ok = await chat.remove();
+    if (ok) clearPage();
+    return ok;
   }
 
   const fitMsg = latest(messages, isFit);
@@ -791,6 +804,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
         placeholder={buildMsg ? "Ask about your resume..." : fitMsg ? "Ask about your fit..." : "Paste a job link here, or ask a question..."}
         focusKey={focusKey}
         startAtEnd={messages.length > 0}
+        footer={messages.length > 0 && chat.onAccount && !working ? <ChatKept onDelete={deleteThisChat} /> : null}
       >
         <BotMessage>
           <p>
