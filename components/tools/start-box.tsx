@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Crosshair, ScanSearch } from "lucide-react";
 import { leaveHandoff } from "@/components/chat/handoff";
@@ -22,6 +22,24 @@ export function StartBox({ jd, resume, mos }: Props) {
   const [text, setText] = useState("");
   const [route, setRoute] = useState<EntryRoute | null>(null);
   const [going, setGoing] = useState(false);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  // Shift+Enter makes the same line break; that one stays a new line.
+  const shiftEnter = useRef(false);
+
+  // A phone keyboard's Enter: the native beforeinput line break (React's
+  // onBeforeInput does not report it).
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    const onBeforeInput = (e: InputEvent) => {
+      if (e.inputType !== "insertLineBreak" && e.inputType !== "insertParagraph") return;
+      if (shiftEnter.current) return;
+      e.preventDefault();
+      input.form?.requestSubmit();
+    };
+    input.addEventListener("beforeinput", onBeforeInput);
+    return () => input.removeEventListener("beforeinput", onBeforeInput);
+  }, []);
 
   if (!jd && !resume && !mos) return null;
 
@@ -63,12 +81,17 @@ export function StartBox({ jd, resume, mos }: Props) {
               setText(e.target.value);
               setRoute(null);
             }}
+            // Enter goes (Shift+Enter adds a line). A phone keyboard's Enter
+            // can skip keydown; its line break is caught in the effect above.
+            ref={inputRef}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && text.trim().length < 400) {
+              shiftEnter.current = e.key === "Enter" && e.shiftKey;
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 e.currentTarget.form?.requestSubmit();
               }
             }}
+
             placeholder={jd || resume ? "https://... or 0311" : "0311, 11B, or Logistics Officer"}
             enterKeyHint="go"
             disabled={going}

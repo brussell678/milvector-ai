@@ -1,7 +1,7 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { toolLinkVisible, toolVisible } from "@/lib/tools/preview";
 import { toolGroups, type ChecksState } from "@/lib/tools/registry";
-import { ToolGroup } from "@/components/tools/tool-group";
+import { ToolMoments } from "@/components/tools/tool-moments";
 import { memberPicks, memberPlan } from "@/lib/tools/member-plan";
 import { aiToolsNav } from "@/lib/nav";
 import { isAdminEmail } from "@/lib/auth";
@@ -9,8 +9,8 @@ import { readSignoffs } from "@/lib/content-signoff";
 import { getTransitionTaskFallbacks } from "@/lib/transition-data";
 import { chatEnabled } from "@/lib/chat/access";
 import { CHAT_TOOLS } from "@/lib/chat/tools";
-import { ACCOUNT_CHAT_TOOLS, keptSince, RECENT_LIST, SUMMARY_COLUMNS, toSummary, type ConversationSummary } from "@/lib/chat/conversations";
-import { JOB_COLUMNS, jobList, JOBS_LIST } from "@/lib/jobs/list";
+import { ACCOUNT_CHAT_TOOLS, keptSince, LIST_MAX, SUMMARY_COLUMNS, toSummary, type ConversationSummary } from "@/lib/chat/conversations";
+import { JOB_COLUMNS, jobList } from "@/lib/jobs/list";
 import type { DashboardTask } from "@/components/dashboard/types";
 import { PageHeader } from "@/components/layout/page-header";
 import { SavedChatList } from "@/components/chat/saved-chats";
@@ -60,14 +60,14 @@ export default async function ToolsPage() {
       .is("job_id", null)
       .gte("updated_at", keptSince())
       .order("updated_at", { ascending: false })
-      .limit(RECENT_LIST),
+      .limit(LIST_MAX),
     // The member's jobs, with each one's chats (0050).
     supabase
       .from("jobs")
       .select(`${JOB_COLUMNS}, chats:tool_conversations(id, tool, job_id, updated_at)`)
       .eq("user_id", user.id)
       .order("last_seen_at", { ascending: false })
-      .limit(JOBS_LIST),
+      .limit(LIST_MAX),
     supabase.from("documents").select("id", { count: "exact", head: true }).eq("user_id", user.id).in("doc_type", ["FITREP", "EVAL"]),
     supabase
       .from("transition_tasks")
@@ -122,16 +122,12 @@ export default async function ToolsPage() {
 
       <ToolPicks picks={picks} toolCount={toolCount} title="Start here" allHref="#all-tools" />
 
-      <JobList jobs={jobs} />
-
-      <SavedChatList userId={user.id} initial={savedChats} />
-
-      {/* ── Every tool, by career moment ──────────────────────────── */}
-      <div id="all-tools" className="grid scroll-mt-20 gap-6">
-        {toolGroups.map((group) => (
-          <ToolGroup key={group.kicker} {...group} tools={group.tools.filter((tool) => toolVisible(tool, user.email))} checks={checks} />
-        ))}
+      <div id="your-work" className="page-shell your-work scroll-mt-20">
+        <JobList jobs={jobs} />
+        <SavedChatList userId={user.id} initial={savedChats} />
       </div>
+
+      <ToolMoments groups={toolGroups.map((group) => ({ ...group, tools: group.tools.filter((tool) => toolVisible(tool, user.email)) }))} checks={checks} />
     </main>
   );
 }

@@ -1,35 +1,7 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Calculator,
-  Compass,
-  Crosshair,
-  FileText,
-  HeartHandshake,
-  IdCard,
-  MessagesSquare,
-  PartyPopper,
-  ScanSearch,
-  ShieldCheck,
-  Sparkles,
-  UserRound,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { toolIcon } from "@/components/tools/tool-icons";
 import type { ToolPick } from "@/lib/tools/picks";
-
-const ICONS: Record<string, LucideIcon> = {
-  "/app/tools/mos-translator": Compass,
-  "/app/tools/fitrep-bullets": FileText,
-  "/app/tools/resume-targeter": Crosshair,
-  "/app/tools/jd-decoder": ScanSearch,
-  "/app/tools/linkedin-builder": UserRound,
-  "/app/tools/interview-strategist": MessagesSquare,
-  "/app/tools/va-rating-navigator": ShieldCheck,
-  "/app/tools/retirement-calculator": Calculator,
-  "/app/tools/sbp-advisor": HeartHandshake,
-  "/app/tools/retirement-invitation": PartyPopper,
-  "/app/tools/business-card": IdCard,
-};
 
 // Home and the AI Tools page show the same picks (lib/tools/member-plan.ts);
 // each page names the section and where "All tools" goes.
@@ -49,7 +21,7 @@ export function ToolPicks({ picks, toolCount, title = "AI tools for where you ar
       </div>
       <div className="home-pick-grid">
         {picks.map((pick) => {
-          const Icon = ICONS[pick.href] ?? Sparkles;
+          const Icon = toolIcon(pick.href);
           return (
             <Link key={pick.href} href={pick.href} className="home-card home-pick">
               <span className="home-pick-icon" aria-hidden>
