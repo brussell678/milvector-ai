@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { listFiles, REMOVE_BATCH } from "@/lib/account/delete";
+import { isMissingTable } from "@/lib/db-errors";
 
 // Clearing a member's transition records (migration 0046; the list Brandon
 // approved 2026-11-24). Removed: uploaded records and every file MilVector made
@@ -23,7 +24,12 @@ export const CLEARED_TABLES = [
   "transition_task_completions",
   "linkedin_profiles",
   "retirement_invites",
+  // Saved chats and the jobs they were about (migration 0050). Before 0050
+  // runs these tables are not there, which is not a failure.
+  "tool_conversations",
+  "jobs",
 ] as const;
+const MADE_BY_0050: readonly string[] = ["tool_conversations", "jobs"];
 
 // Storage that holds only transition records, in folders named for the member.
 const CLEARED_BUCKETS = ["documents", "linkedin-banners"] as const;
@@ -54,7 +60,7 @@ export async function clearTransitionRecords(admin: SupabaseClient, userId: stri
 
   for (const table of CLEARED_TABLES) {
     const { error } = await admin.from(table).delete().eq("user_id", userId);
-    if (error) return { ok: false, stage: "records", error: `${table}: ${error.message}` };
+    if (error && !(MADE_BY_0050.includes(table) && isMissingTable(error))) return { ok: false, stage: "records", error: `${table}: ${error.message}` };
   }
 
   const { error } = await admin.from("profiles").update({ records_cleared_at: new Date().toISOString() }).eq("id", userId);

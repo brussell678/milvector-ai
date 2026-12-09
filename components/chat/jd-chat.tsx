@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountChatGate } from "@/components/chat/account-chat-gate";
 import { FormEvent, useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { ClipboardPaste, Copy, FileSearch } from "lucide-react";
@@ -215,19 +216,23 @@ function DecodeView({ result, input, onWrongJob }: { result: JdResult; input: Jd
   );
 }
 
-type Props = { userId: string };
+type Props = { userId: string; open: string | null };
 
-// The chat is kept in the browser, so it renders once the browser is ready.
+// The chat is kept in the browser, so it renders once the browser is ready and
+// knows which chat to open (this device's, or one saved on the account).
 export function JdChat(props: Props) {
   const ready = useBrowserReady();
-  if (!ready) {
-    return (
-      <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." classicHref="/app/tools/jd-decoder?view=classic">
-        <section className="chat-inputs min-h-24" aria-hidden="true" />
-      </ChatPage>
-    );
-  }
-  return <JdChatSession {...props} />;
+  const frame = (
+    <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." classicHref="/app/tools/jd-decoder?view=classic">
+      <section className="chat-inputs min-h-24" aria-hidden="true" />
+    </ChatPage>
+  );
+  if (!ready) return frame;
+  return (
+    <AccountChatGate key={props.open ?? ""} tool="jd_decoder" userId={props.userId} open={props.open} placeholder={frame}>
+      <JdChatSession {...props} />
+    </AccountChatGate>
+  );
 }
 
 function JdChatSession({ userId }: Props) {
@@ -261,6 +266,10 @@ function JdChatSession({ userId }: Props) {
     context: () => {
       const last = latestResult(chat.messages);
       return last ? jdContext(last.result, last.inputs) : EMPTY_JD_CONTEXT;
+    },
+    title: (all) => {
+      const last = latestResult(all);
+      return last ? jdHeadline(last.result, last.inputs) : "";
     },
   });
   const { messages, busy } = chat;
@@ -332,7 +341,7 @@ function JdChatSession({ userId }: Props) {
       const res = await fetch("/api/tools/jd-decoder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(jdPayload(postingText)),
+        body: JSON.stringify(jdPayload(postingText, next.link.trim() || null)),
         signal,
       });
       const data = await res.json().catch(() => ({}));
@@ -385,7 +394,7 @@ function JdChatSession({ userId }: Props) {
   }
 
   function newChat() {
-    if (messages.length > 0 && !window.confirm("Start a new chat? This one is cleared from this device. Download or save it first if you want to keep it.")) return;
+    if (messages.length > 0 && !chat.onAccount && !window.confirm("Start a new chat? This one is cleared from this device. Download or save it first if you want to keep it.")) return;
     chat.reset();
     setIntake(null);
     setForm(EMPTY_FORM);

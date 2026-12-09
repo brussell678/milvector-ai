@@ -49,6 +49,8 @@ const INPUT: JdInput = { posting: POSTING, link: "https://jobs.example.com/1", t
 describe("JD Decoder request", () => {
   it("is the body the classic page sends", () => {
     expect(jdPayload("A posting")).toEqual({ jobDescriptionText: "A posting" });
+    expect(jdPayload("A posting", "https://jobs.example.com/123")).toEqual({ jobDescriptionText: "A posting", link: "https://jobs.example.com/123" });
+    expect(jdPayload("A posting", null)).toEqual({ jobDescriptionText: "A posting" });
   });
 
   it("is a tool with a chat", () => {

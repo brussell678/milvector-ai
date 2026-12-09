@@ -1,0 +1,45 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { X } from "lucide-react";
+import { chooseStartingChat } from "@/components/chat/account-chats";
+import type { AccountChatTool } from "@/lib/chat/conversations";
+
+// Holds a chat tool back until it knows which chat to open (a saved chat named
+// by ?c=, or the newest from the account), then shows it. Until then the
+// page's empty frame shows. The ?c= leaves the address once the chat is open,
+// so a reload or New chat does not bring it back.
+export function AccountChatGate({ tool, userId, open, placeholder, children }: { tool: AccountChatTool; userId: string; open: string | null; placeholder: ReactNode; children: ReactNode }) {
+  const [state, setState] = useState<{ ready: boolean; note: string | null }>({ ready: false, note: null });
+
+  useEffect(() => {
+    let live = true;
+    void chooseStartingChat(tool, userId, open).then(({ note }) => {
+      if (!live) return;
+      setState({ ready: true, note });
+      if (open) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("c");
+        window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [tool, userId, open]);
+
+  if (!state.ready) return <>{placeholder}</>;
+  return (
+    <>
+      {children}
+      {state.note ? (
+        <div role="status" className="chat-gate-note">
+          <p>{state.note}</p>
+          <button type="button" aria-label="Dismiss" title="Dismiss" onClick={() => setState((prev) => ({ ...prev, note: null }))}>
+            <X size={16} strokeWidth={2} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+}

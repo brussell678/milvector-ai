@@ -15,7 +15,7 @@ export type ResumeJob = {
   jobTitle: string;
   company: string;
   posting: string;
-  // The link the posting was read from, if any (shown, not sent).
+  // The link the posting was read from, if any: shown, and kept with the job.
   link?: string;
 };
 
@@ -29,6 +29,7 @@ export function resumeBody(stage: "fit" | "build", job: ResumeJob, fitMap?: unkn
     jobTitle: job.jobTitle,
     company: job.company || null,
     jobDescriptionText: job.posting,
+    ...(job.link ? { link: job.link } : {}),
     ...(stage === "build" ? { fitMap } : {}),
   };
 }

@@ -3,6 +3,7 @@ import { ResumeChat } from "@/components/chat/resume-chat";
 import { TargetedResumeBuilder } from "@/components/tools/targeted-resume-builder";
 import { ToolAlert } from "@/components/tools/tool-alert";
 import { chatEnabled } from "@/lib/chat/access";
+import { savedChat } from "@/lib/chat/conversations";
 import { CHAT_TOOLS } from "@/lib/chat/tools";
 import { loadSavedBuild } from "@/lib/resume/saved-build";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -16,7 +17,8 @@ import { PageHeader } from "@/components/layout/page-header";
 // sets the job title; ?jd=<run id> from the JD Decoder sets the posting it
 // decoded, its job title, and its fit (the member's own run only). ?review=
 // <resume id> reopens a saved resume at its line review: a locked download
-// sends the member here (docs/CHAT_TOOLS_PLAN.md, D15).
+// sends the member here (docs/CHAT_TOOLS_PLAN.md, D15). ?c=<id> opens a chat
+// saved on the account (docs/AI_TOOLS_PRD.md 3b).
 //
 // Whoever the chat is open to (the admin first, then members
 // once the admin portal opens it) gets the chat view; everyone else gets this
@@ -24,7 +26,7 @@ import { PageHeader } from "@/components/layout/page-header";
 export default async function ResumeTargeterPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
   const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
-  const params = { title: one(raw.title), jd: one(raw.jd), review: one(raw.review), view: one(raw.view) };
+  const params = { title: one(raw.title), jd: one(raw.jd), review: one(raw.review), view: one(raw.view), c: one(raw.c) };
   const supabase = await supabaseServer();
   const {
     data: { user },
@@ -47,7 +49,7 @@ export default async function ResumeTargeterPage({ searchParams }: { searchParam
   const chat = !!user && (await chatEnabled(CHAT_TOOLS.resume_targeter.key, user.email));
 
   if (chat && user && params.view !== "classic") {
-    return <ResumeChat userId={user.id} initialTitle={initialTitle} initialPosting={initialPosting} initialFit={initialFit} initialReview={savedReview} />;
+    return <ResumeChat userId={user.id} initialTitle={initialTitle} initialPosting={initialPosting} initialFit={initialFit} initialReview={savedReview} open={savedChat(params.c)} />;
   }
 
   return (

@@ -62,6 +62,9 @@ describe("Targeted Resume request", () => {
     expect(resumeBody("fit", { ...JOB, source: "paste", pastedText: "My resume", company: "" })).toMatchObject({ masterRef: null, pastedText: "My resume", company: null });
     // Same key order as the classic page always sent.
     expect(Object.keys(resumeBody("fit", JOB))).toEqual(["stage", "source", "masterRef", "pastedText", "jobTitle", "company", "jobDescriptionText"]);
+    // The posting's link goes along when there is one, so the job is kept with it (Phase 3b).
+    expect(resumeBody("fit", { ...JOB, link: "https://jobs.example.com/123" })).toMatchObject({ link: "https://jobs.example.com/123" });
+    expect(resumeBody("fit", JOB)).not.toHaveProperty("link");
   });
 
   it("is a tool with a chat", () => {
