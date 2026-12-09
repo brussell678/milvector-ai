@@ -1738,6 +1738,377 @@ summary:focus-visible,
   outline-offset: 2px;
 }
 
+/* ─── Document panel (components/chat/doc-panel.tsx) ──────────────── */
+/* What a chat tool builds. Wide: a panel on the right, and the conversation
+   and header slide from the center to make room. Narrower: over the
+   conversation, full screen on a phone, a sheet from the right on a tablet.
+   The panel's body is the one place that scrolls inside it. */
+
+.chat-split {
+  min-width: 0;
+}
+
+.chat-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+@media (min-width: 1200px) {
+  .chat-page {
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .chat-page .chat-head,
+  .chat-col {
+    width: min(46rem, 100%);
+    margin-left: max(0px, calc((100% - 46rem) / 2));
+    transition:
+      width 300ms cubic-bezier(0.32, 0.72, 0, 1),
+      margin-left 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .chat-split {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .chat-col {
+    flex: none;
+  }
+
+  .chat-page[data-doc="open"] .chat-head {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .chat-page[data-doc="open"] .chat-col {
+    width: clamp(24rem, 38%, 30rem);
+    margin-left: 0;
+  }
+
+  /* The panel shows where the work stands. */
+  .chat-page[data-doc="open"] .chat-status {
+    display: none;
+  }
+}
+
+.chat-doc {
+  position: sticky;
+  top: 1rem;
+  flex: 1;
+  min-width: 0;
+  height: calc(100dvh - 2rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+
+.chat-doc-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.chat-doc-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chat-doc-head .btn {
+  flex: none;
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.chat-doc-head .chat-doc-lock {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .chat-doc-head .chat-doc-lock {
+    display: flex;
+    max-width: 16rem;
+  }
+}
+
+.chat-doc-tabs-root {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chat-doc-tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--line-soft);
+  scrollbar-width: none;
+}
+
+.chat-doc-tab {
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chat-doc-tab:hover {
+  color: var(--foreground);
+}
+
+.chat-doc-tab[data-active] {
+  border-bottom-color: var(--accent);
+  color: var(--foreground);
+}
+
+.chat-doc-tab:focus-visible,
+.chat-doc-body:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: -2px;
+}
+
+.chat-doc-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+}
+
+.chat-doc-foot {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.chat-doc-foot .btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 15px;
+}
+
+.chat-doc-lock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.chat-doc-foot .chat-doc-lock {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.chat-doc-ready {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chat-doc-posting {
+  white-space: pre-wrap;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.chat-doc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgb(0 0 0 / 0.45);
+  transition: opacity var(--duration-base) var(--ease-default);
+}
+
+.chat-doc-backdrop[data-starting-style],
+.chat-doc-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.chat-doc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 81;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  background: var(--panel);
+  color: var(--foreground);
+  outline: none;
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.chat-doc-overlay[data-starting-style],
+.chat-doc-overlay[data-ending-style] {
+  transform: translateX(100%);
+}
+
+.chat-doc-overlay .chat-doc-head {
+  padding-left: 4px;
+}
+
+@media (min-width: 768px) {
+  .chat-doc-overlay {
+    inset: 0 0 0 auto;
+    width: min(36rem, 92vw);
+    border-left: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/* The lines to check, highlighted in the resume. Tapping one opens it. */
+.resume-line {
+  display: inline;
+  margin: 0 -2px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--warn) 18%, transparent);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.resume-line[data-checked] {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+
+.resume-line[data-selected] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.resume-line:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 1px;
+}
+
+/* The line check: one card at a time, swiped or stepped. */
+.line-deck {
+  display: grid;
+  gap: 10px;
+  scroll-margin-top: 12px;
+}
+
+.line-deck-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.line-deck-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.line-deck-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.line-deck-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.line-deck-step:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 2px;
+}
+
+.line-deck-progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line-soft);
+}
+
+.line-deck-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width var(--duration-base) var(--ease-default);
+}
+
+.line-deck-card {
+  margin: 0;
+}
+
+.line-deck-card > li {
+  background: var(--panel);
+}
+
+.line-deck-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-page .chat-head,
+  .chat-col,
+  .chat-doc-overlay,
+  .chat-doc-backdrop,
+  .line-deck-progress > span {
+    transition: none;
+  }
+}
+
 /* The menu's way out to the rest of the workspace. */
 .chat-menu-places {
   display: grid;
@@ -1790,12 +2161,6 @@ summary:focus-visible,
 .chat-thread {
   flex: 1;
   padding: 0.5rem 0 1rem;
-}
-
-/* Where the status bar jumps to: clear of the bars pinned above it. */
-.chat-anchor {
-  display: block;
-  scroll-margin-top: 7.5rem;
 }
 
 .chat-thread-inner {

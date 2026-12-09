@@ -2,23 +2,26 @@
 
 import { FormEvent, Fragment, useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, ClipboardPaste, Download, FileText, Hammer, Search } from "lucide-react";
+import { Check, ClipboardPaste, Download, ExternalLink, FileText, Hammer, Lock, PanelRight, Search } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatShell } from "@/components/chat/chat-shell";
 import { ChatPage, type ChatStatus } from "@/components/chat/chat-page";
+import { isWideNow, type ChatDoc } from "@/components/chat/doc-panel";
+import { LineDeck } from "@/components/chat/line-deck";
 import { ChatText } from "@/components/chat/chat-text";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage, type StoredChat } from "@/components/chat/use-chat-session";
 import { FitMapView } from "@/components/tools/fit-map-view";
 import { JobLinkField, postingSummary, readPostingFromLink, type LoadedPosting } from "@/components/tools/job-link-field";
 import { LoadingBlock } from "@/components/tools/loading-block";
 import { MasterResumePicker, originLine } from "@/components/tools/master-resume-picker";
-import { CorrectionsList, ReviewCard } from "@/components/tools/resume-review";
+import { CorrectionsList } from "@/components/tools/resume-review";
 import { ResumePreview } from "@/components/tools/resume-preview";
 import { LEVEL, PasteCheck } from "@/components/tools/targeted-resume-builder";
 import { spotPosting } from "@/lib/chat/jd";
 import { EMPTY_RESUME_CONTEXT, jobHeadline, resumeBody, resumeContext, resumeSuggestions, type ResumeChatContext, type ResumeJob, type ResumeResult, type ResumeRun } from "@/lib/chat/resume";
 import { resumeTranscript } from "@/lib/chat/resume-transcript";
 import { CHAT_MESSAGE_CHARS } from "@/lib/chat/tools";
+import { nextOpen } from "@/lib/resume/line-marks";
 import { reviewCount, withLine, type BuildResult, type Correction, type ReviewState } from "@/lib/resume/build-result";
 import type { FitResult, SavedFit } from "@/lib/resume/fit-check";
 import { PASTE_LIMIT, POSTING_LIMIT } from "@/lib/resume/limits";
@@ -29,7 +32,9 @@ import type { MasterOption } from "@/lib/master-resume";
 // Check my fit and Build post the same bodies to the same route as the
 // classic page; every check is untouched. The line review runs one line at a
 // time (D14) and is saved, so the Word file downloads only once every line is
-// marked (D15). The chat never changes resume wording (D8).
+// marked (D15). The chat never changes resume wording (D8). The newest resume
+// opens in the document panel with its line check (docs/AI_TOOLS_PRD.md,
+// Phase 2); the conversation keeps the story.
 
 type Msg = ChatMessage<ResumeResult, ResumeRun>;
 type Form = { pasting: boolean; pastedText: string; link: string; jobTitle: string; company: string; posting: string };
@@ -106,6 +111,13 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   const [exporting, setExporting] = useState<"download" | "save" | null>(null);
   const [focusKey, setFocusKey] = useState(0);
   const seeded = useRef(false);
+  // The resume panel: open beside the conversation on a wide screen when there
+  // is a resume, and over it on a phone when one arrives or is reopened.
+  const [docOpen, setDocOpen] = useState(() => !!initialReview || (isWideNow() && !!stored?.messages.some(isBuild)));
+  const [docTab, setDocTab] = useState("resume");
+  const [building, setBuilding] = useState(false);
+  // The line chosen in the line check, for one resume; otherwise the next to check.
+  const [picked, setPicked] = useState<{ build: string; index: number } | null>(null);
 
   const extra = useMemo<Extra>(() => ({ form, collapsed, savedCorrections }), [form, collapsed, savedCorrections]);
   const latest = useCallback(<T extends Msg>(messages: Msg[], test: (m: Msg) => m is T): T | null => {
@@ -223,16 +235,25 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
     if (working || !fitMsg.inputs.job) return;
     const job = fitMsg.inputs.job;
     const signal = chat.begin();
+    setBuilding(true);
+    if (isWideNow()) {
+      setDocOpen(true);
+      setDocTab("resume");
+    }
     chat.push({ id: newId(), role: "user", text: `Build my resume for ${jobHeadline(job)}`, action: true });
     chat.setBusy({ kind: "run", label: "Writing your resume from your master and checking every line", detail: "Usually one to two minutes. Keep this page open." });
     setFocusKey((k) => k + 1);
     const res = await post<BuildResult>(resumeBody("build", job, fitMsg.result.fit.fitMap), signal);
     chat.setBusy(null);
+    setBuilding(false);
     if (!res.ok) {
       chat.push({ id: newId(), role: "assistant", kind: "notice", tone: signal.aborted ? "info" : "error", text: res.error });
       return;
     }
     chat.push({ id: newId(), role: "assistant", kind: "result", result: { type: "build", built: res.data, review: {} }, inputs: { job } });
+    setPicked(null);
+    setDocTab("resume");
+    setDocOpen(true);
   }
 
   // One marked line: its mark, and for a fix the line itself, swapped in place.
@@ -290,6 +311,8 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   function newChat() {
     if (messages.length > 0 && !window.confirm("Start a new chat? This one is cleared from this device. Your built resumes stay in My Files.")) return;
     chat.reset();
+    setDocOpen(false);
+    setPicked(null);
     setForm(EMPTY_FORM);
     setFromLink(null);
     setCollapsed(false);
@@ -333,7 +356,164 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
               </>
             ),
           action: buildCount.done === buildCount.total ? "Open" : "Continue",
-          onClick: () => document.getElementById(`resume-${buildMsg.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+          onClick: () => openDoc("resume"),
+        }
+      : null;
+
+  function openDoc(tab: string) {
+    setDocTab(tab);
+    setDocOpen(true);
+  }
+
+  // The panel: the newest resume with its line check, the fit, the posting
+  // and the files. Present from the moment a build starts.
+  const buildJob = buildMsg?.inputs.job ?? null;
+  const reviewState = buildMsg?.result.review ?? {};
+  const figures = buildMsg?.result.built.figures ?? [];
+  const isChecked = (i: number) => !!reviewState[i];
+  const left = figures.filter((_, i) => !isChecked(i)).length;
+  const selected = buildMsg && picked?.build === buildMsg.id && picked.index < figures.length ? picked.index : Math.max(0, nextOpen(figures.length, isChecked));
+  const pick = (index: number) => {
+    if (buildMsg) setPicked({ build: buildMsg.id, index });
+  };
+  const pastedBuild = buildJob?.source === "paste";
+
+  function resumeTab() {
+    if (building || !buildMsg) return <LoadingBlock task="Writing your resume from your master and checking every line" detail="Usually one to two minutes. It opens here when it is done." />;
+    const built = buildMsg.result.built;
+    return (
+      <div className="grid gap-4">
+        {figures.length > 0 && left === 0 && (
+          <p className="chat-doc-ready">
+            <Check size={16} aria-hidden="true" />
+            Every line is checked. Your resume is ready.
+          </p>
+        )}
+        {figures.length > 0 && (
+          <LineDeck
+            figures={figures}
+            review={reviewState}
+            selected={selected}
+            onSelect={pick}
+            onNextOpen={() => {
+              const next = nextOpen(figures.length, isChecked, selected);
+              if (next >= 0) pick(next);
+            }}
+            artifactId={built.artifactId}
+            fromPaste={pastedBuild}
+            onCorrect={(i) => {
+              marked(buildMsg, i, { status: "correct" });
+              const next = nextOpen(figures.length, (j) => j === i || isChecked(j), i);
+              pick(next >= 0 ? next : i);
+            }}
+            onFixed={(i, fix) => {
+              marked(buildMsg, i, { status: "fixed", note: fix.note }, fix);
+              pick(i);
+            }}
+          />
+        )}
+        <ResumePreview
+          resume={built.resume}
+          marks={{
+            lines: figures.map((f, i) => ({ index: i, text: f.text })),
+            checked: isChecked,
+            selected,
+            onPick: (i) => {
+              pick(i);
+              document.getElementById("line-deck")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            },
+          }}
+        />
+      </div>
+    );
+  }
+
+  const doc: ChatDoc | null =
+    buildMsg || building
+      ? {
+          open: docOpen,
+          onOpenChange: setDocOpen,
+          title: building ? "Writing your resume" : buildJob ? `Your resume for ${jobHeadline(buildJob)}` : "Your resume",
+          tab: docTab,
+          onTab: setDocTab,
+          action:
+            buildMsg && !building ? (
+              left === 0 ? (
+                <a className="btn btn-primary" href={`/api/documents/${buildMsg.result.built.documentId}/download`}>
+                  <FileText size={13} aria-hidden="true" />
+                  Download Word File
+                </a>
+              ) : (
+                <p className="chat-doc-lock">
+                  <Lock size={14} aria-hidden="true" />
+                  {left === 1 ? "Check 1 more line to unlock the Word file" : `Check ${left} more lines to unlock the Word file`}
+                </p>
+              )
+            ) : undefined,
+          tabs: [
+            { id: "resume", label: "Resume", content: resumeTab() },
+            ...(fitMsg ? [{ id: "fit", label: "Fit", content: <FitMapView fit={fitMsg.result.fit} kicker="YOUR FIT" gapHint={GAP_HINT} /> }] : []),
+            ...(buildJob
+              ? [
+                  {
+                    id: "posting",
+                    label: "Posting",
+                    content: (
+                      <div className="grid gap-3 text-sm">
+                        <p className="font-bold">{jobHeadline(buildJob)}</p>
+                        {buildJob.link && (
+                          <a className="inline-flex w-fit items-center gap-1 font-semibold text-[var(--accent)] underline" href={buildJob.link} target="_blank" rel="noopener noreferrer">
+                            Open the posting
+                            <ExternalLink size={13} aria-hidden="true" />
+                          </a>
+                        )}
+                        {buildJob.posting ? <div className="chat-doc-posting">{buildJob.posting}</div> : <p className="text-[var(--muted)]">The posting was read from its link.</p>}
+                      </div>
+                    ),
+                  },
+                ]
+              : []),
+            ...(buildMsg
+              ? [
+                  {
+                    id: "files",
+                    label: "Files",
+                    content: (
+                      <div className="grid gap-5 text-sm">
+                        <div className="grid gap-1">
+                          <p className="font-semibold">The Word file</p>
+                          <p className="text-[var(--muted)]">
+                            {buildMsg.result.built.fileName}
+                            {left === 0 ? (
+                              <>
+                                , in{" "}
+                                <Link href="/app/documents" className="font-semibold underline">
+                                  My Files
+                                </Link>
+                                .
+                              </>
+                            ) : (
+                              ". It downloads once every line is checked."
+                            )}
+                          </p>
+                        </div>
+                        {download && !pastedBuild && (
+                          <div className="grid gap-2">
+                            <p className="font-semibold">Your master</p>
+                            <p className="text-[var(--muted)]">Every line comes from it. To change one for good, edit it in Word, upload it to My Files, and choose it again.</p>
+                            <a className="btn btn-secondary !min-h-9 w-fit !px-3 !py-1 text-xs" href={download}>
+                              <Download size={13} aria-hidden="true" />
+                              Download my master to edit
+                            </a>
+                          </div>
+                        )}
+                        <CorrectionsList corrections={corrections} />
+                      </div>
+                    ),
+                  },
+                ]
+              : []),
+          ],
         }
       : null;
 
@@ -355,7 +535,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
               : "Your master covers what this job asks for. Build when you are ready."}
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className="btn btn-primary !min-h-9 !px-3 !py-1 text-xs" disabled={working} onClick={() => void build(msg)}>
+            <button type="button" className={`btn ${buildMsg ? "btn-secondary" : "btn-primary"} !min-h-9 !px-3 !py-1 text-xs`} disabled={working} onClick={() => void build(msg)}>
               <Hammer size={13} aria-hidden="true" />
               {buildMsg ? "Build It Again" : "Build My Resume"}
             </button>
@@ -375,12 +555,9 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   function buildView(msg: BuildMsg) {
     const { built, review } = msg.result;
     const { done, total } = reviewCount(built.figures, review);
-    const current = built.figures.findIndex((_, i) => !review[i]);
-    const pasted = msg.inputs.job?.source === "paste";
     const headline = msg.inputs.job ? jobHeadline(msg.inputs.job) : "this job";
     return (
       <>
-        <span id={`resume-${msg.id}`} className="chat-anchor" aria-hidden="true" />
         <BotMessage>
           <p className="text-base font-bold leading-snug">Your resume for {headline}</p>
           <p className="text-[var(--muted)]">
@@ -390,9 +567,6 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
             {built.notes.summaryRewritten ? " The summary was rewritten once to keep it to what your master supports." : ""}
           </p>
           <div className="grid gap-2">
-            <Fold title="See the whole resume">
-              <ResumePreview resume={built.resume} />
-            </Fold>
             <Fold title="What the checks did" count={built.findings.length}>
               <ul className="!list-none !pl-0">
                 {built.findings.map((f, i) => {
@@ -431,63 +605,43 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
           )}
         </BotMessage>
 
-        {total > 0 && (
-          <BotMessage>
-            <p>
-              <span className="font-semibold">Check every line before you send.</span> {total === 1 ? "One line has" : `${total} lines have`} a figure, or wording your master does not use. Mark one Correct only if it is
-              true today. The Word file unlocks after the last one.
-            </p>
-            {done > 0 && (
-              <ul className="!list-none !pl-0 grid gap-1">
-                {built.figures.map((f, i) =>
-                  review[i] ? (
-                    <li key={i} className="flex items-start gap-1.5 text-xs text-[var(--muted)]">
-                      <Check size={13} className="mt-0.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                      <span>
-                        <span className="font-semibold text-[var(--foreground)]">Line {i + 1}, {review[i].status === "correct" ? "marked correct" : "fixed"}:</span> {f.text}
-                      </span>
-                    </li>
-                  ) : null,
+        <BotMessage>
+          {msg.id === buildMsg?.id ? (
+            <>
+              <p>
+                {total > 0 ? (
+                  <>
+                    <span className="font-semibold">Check every line before you send.</span> {total === 1 ? "One line has" : `${total} lines have`} a figure, or wording your master does not use. Mark one Correct only if it is
+                    true today. The Word file unlocks after the last one.
+                  </>
+                ) : (
+                  "No line needs a check. Your resume is ready."
                 )}
-              </ul>
-            )}
-            {current >= 0 && (
-              <div className="grid gap-1.5">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--accent)]">
-                  Line {current + 1} of {total}
-                </p>
-                <ul className="!list-none !pl-0">
-                  <ReviewCard
-                    key={`${current}-${built.figures[current].text}`}
-                    item={built.figures[current]}
-                    state={review[current]}
-                    artifactId={built.artifactId}
-                    fromPaste={pasted}
-                    onCorrect={() => marked(msg, current, { status: "correct" })}
-                    onFixed={(fix) => marked(msg, current, { status: "fixed", note: fix.note }, fix)}
-                  />
-                </ul>
-              </div>
-            )}
-          </BotMessage>
-        )}
-
-        {done === total && (
-          <BotMessage>
-            <p>{total > 0 ? "Every line is checked. Your resume is ready." : "No line needs a check. Your resume is ready."}</p>
-            <a className="btn btn-primary !min-h-9 w-fit !px-3 !py-1 text-xs" href={`/api/documents/${built.documentId}/download`}>
-              <FileText size={13} aria-hidden="true" />
-              Download Word File
-            </a>
-            <p className="text-xs text-[var(--muted)]">Saved to My Files as {built.fileName}.</p>
-          </BotMessage>
-        )}
+              </p>
+              <button type="button" className="btn btn-secondary !min-h-9 w-fit !px-3 !py-1 text-xs" onClick={() => openDoc("resume")}>
+                <PanelRight size={13} aria-hidden="true" />
+                {done === total ? "Open your resume" : done > 0 ? `Keep checking (${done} of ${total})` : total === 1 ? "Check the line" : `Check the ${total} lines`}
+              </button>
+            </>
+          ) : (
+            <p className="text-[var(--muted)]">This is an earlier build. Your newest resume is in the panel.</p>
+          )}
+          {done === total && (
+            <>
+              <a className="btn btn-secondary !min-h-9 w-fit !px-3 !py-1 text-xs" href={`/api/documents/${built.documentId}/download`}>
+                <FileText size={13} aria-hidden="true" />
+                Download Word File
+              </a>
+              <p className="text-xs text-[var(--muted)]">Saved to My Files as {built.fileName}.</p>
+            </>
+          )}
+        </BotMessage>
       </>
     );
   }
 
   return (
-    <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master." classicHref="/app/tools/resume-targeter?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} status={status}>
+    <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master." classicHref="/app/tools/resume-targeter?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} status={status} doc={doc}>
 
       {/* ── Inputs ─────────────────────────────────────────────── */}
       <section className="chat-inputs" aria-label="Your inputs">

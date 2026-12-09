@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, Download, FilePlus2, LayoutGrid, RotateCcw, Rows3 } from "lucide-react";
+import { DocAside, DocOverlay, useWide, type ChatDoc } from "@/components/chat/doc-panel";
 import { Sheet } from "@/components/ui/sheet";
 import { PHONE_TAB_IDS, navItem } from "@/lib/nav";
 
@@ -11,7 +12,8 @@ import { PHONE_TAB_IDS, navItem } from "@/lib/nav";
 // workspace top bar and tabs step aside (globals.css, "Chat page") for this
 // page's own bar: Back to AI Tools, the tool's name, and a menu with the
 // chat's actions and the main destinations. On a computer it opens with a
-// plain header, and the chat's actions are quiet buttons beside it.
+// plain header, and the chat's actions are quiet buttons beside it. What the
+// tool builds opens in the document panel (components/chat/doc-panel.tsx).
 
 export type ChatActions = {
   canExport: boolean;
@@ -37,13 +39,16 @@ type Props = {
   status?: ChatStatus | null;
   /** Shown right under the header, such as the Decide notice. */
   notice?: ReactNode;
+  /** What the tool has built, beside or over the conversation. */
+  doc?: ChatDoc | null;
   children: ReactNode;
 };
 
 const ALL_TOOLS_HREF = "/app/tools";
 
-export function ChatPage({ title, line, classicHref, actions, status, notice, children }: Props) {
+export function ChatPage({ title, line, classicHref, actions, status, notice, doc, children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const wide = useWide();
   const busy = !actions || !actions.canExport || !!actions.exporting;
 
   function run(fn: () => void) {
@@ -52,7 +57,7 @@ export function ChatPage({ title, line, classicHref, actions, status, notice, ch
   }
 
   return (
-    <main className="page-shell chat-page">
+    <main className="page-shell chat-page" data-doc={doc && wide && doc.open ? "open" : undefined}>
       {/* Phone: this page's own bar. */}
       <div className="chat-topbar">
         <Link href={ALL_TOOLS_HREF} className="chat-topbar-button" aria-label="Back to AI Tools">
@@ -96,15 +101,21 @@ export function ChatPage({ title, line, classicHref, actions, status, notice, ch
         </div>
       </header>
 
-      {status && (
-        <button type="button" className="chat-status" onClick={status.onClick}>
-          <span className="min-w-0 flex-1 truncate text-left">{status.label}</span>
-          <span className="chat-status-action">{status.action}</span>
-        </button>
-      )}
+      <div className="chat-split">
+        <div className="chat-col">
+          {status && (
+            <button type="button" className="chat-status" onClick={status.onClick}>
+              <span className="min-w-0 flex-1 truncate text-left">{status.label}</span>
+              <span className="chat-status-action">{status.action}</span>
+            </button>
+          )}
 
-      {notice}
-      {children}
+          {notice}
+          {children}
+        </div>
+        {doc && wide && <DocAside doc={doc} />}
+      </div>
+      {doc && !wide && <DocOverlay doc={doc} />}
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen} title={title}>
         <div className="grid gap-0.5">

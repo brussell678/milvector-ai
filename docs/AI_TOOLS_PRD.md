@@ -39,7 +39,7 @@ Members do most of their work on the phone once they are set up. The tools must 
 
 ### Layout
 
-| | Phone (design at 390px first) | Desktop (1024px and up) |
+| | Phone (design at 390px first) | Desktop (1200px and up) |
 |---|---|---|
 | Top bar | Back, conversation title and tool name, all-tools button | Sidebar stays; a thin header names the job and tool |
 | Conversation | The page itself; reply box fixed above the safe area, suggestion chips above it | Centered column (about 680px) until a document exists, then a 470px column on the left |
@@ -47,11 +47,11 @@ Members do most of their work on the phone once they are set up. The tools must 
 | Status | Bar under the top bar | Not needed; the panel shows it |
 | Bottom tabs | Hidden inside a tool, shown on the AI Tools page | Not used |
 
-Between 768px and 1023px the document panel opens over the conversation as a sheet from the right.
+Between 768px and 1199px the document panel opens over the conversation as a sheet from the right. (Planned at 1024px; with the 248px sidebar that left the panel about 270px, so Phase 2 moved it to 1200px.)
 
 ### Motion
 
-- The compress from centered to left column and the panel opening run about 300ms with the shell's easing, and the conversation keeps its scroll position.
+- The compress from centered to left column and the panel opening run about 300ms with the shell's easing, and the conversation keeps its scroll position. The compress is a CSS transition of the column's real width; Motion's layout animation scales text while it runs.
 - Cards arriving, line marks and the swipe follow the member's finger. Everything honors `prefers-reduced-motion` (instant changes instead).
 
 ### Components
@@ -97,6 +97,7 @@ Gate: Brandon walks the preview on his phone (the scroll trap he hit) and merges
 - The document panel (desktop) and full-screen document view (phone), with Resume, Fit, Posting and Files tabs, for the Targeted Resume Builder.
 - The compress transition when the build starts.
 - Line checks: highlighted in the resume on desktop; swipe cards on the phone; the lock and its count in the panel.
+- As built (Phase 2): one line deck for every width. A swipe or the arrows move between lines; Correct and Wrong stay buttons, because Correct says the line is true today and a flick should never say it. Tapping a highlighted line opens it in the deck. On a phone, Back closes the full-screen resume instead of leaving the tool.
 - Gate: the full Burtch Works flow on both, with a real master and posting.
 
 ### Phase 3: History on the account, and jobs
