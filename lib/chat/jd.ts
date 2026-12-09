@@ -23,7 +23,8 @@ export type JdDecode = {
 };
 
 // fitNote: why there is no fit: "no_master", or a sentence to show as is.
-export type JdResult = JdDecode & { runId: string | null; fit?: FitResult | null; fitNote?: string | null };
+// jobId: the job kept on the account for this posting (Phase 3c; null before 0050).
+export type JdResult = JdDecode & { runId: string | null; fit?: FitResult | null; fitNote?: string | null; jobId?: string | null };
 
 // What a decode ran on: the posting text, and the link it was read from, if any.
 export type JdInput = { posting: string; link?: string; title?: string | null; company?: string | null };
@@ -34,8 +35,17 @@ export type JdOffer = { link?: string; posting?: string };
 export const NO_MASTER = "no_master";
 
 /** The body /api/tools/jd-decoder takes. */
-export function jdPayload(postingText: string, link?: string | null): { jobDescriptionText: string; link?: string } {
-  return link ? { jobDescriptionText: postingText, link } : { jobDescriptionText: postingText };
+export function jdPayload(postingText: string, link?: string | null, jobId?: string | null): { jobDescriptionText: string; link?: string; jobId?: string } {
+  return { jobDescriptionText: postingText, ...(link ? { link } : {}), ...(jobId ? { jobId } : {}) };
+}
+
+/** Where the Targeted Resume Builder opens with this decode: its posting and fit (?jd=), and its job (?job=). */
+export function resumeHandoff(result: Pick<JdResult, "runId" | "jobId">): string {
+  const params = new URLSearchParams();
+  if (result.runId) params.set("jd", result.runId);
+  if (result.jobId) params.set("job", result.jobId);
+  const query = params.toString();
+  return `/app/tools/resume-targeter${query ? `?${query}` : ""}`;
 }
 
 // A posting pasted whole is long; a question is short. Between the two, the

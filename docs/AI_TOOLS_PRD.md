@@ -127,6 +127,7 @@ No run is spent on text that is not the job. Decided 2026-12-08, after a Lever a
 - Job status set from what the member does (Q3).
 - The My Plan check-off with Undo (decision 11).
 - Gate: one job carried from the JD Decoder to a built resume to the Interview Strategist with no pasting.
+- As built: a chat's job is the latest decode's or fit's `jobId` (the server keeps it only for the same posting: the same key or the same text, so a decode and a fit on one posting stay one job). The tool shows "Title at Company" with its status under the header; saved chats store `job_id` and the lists show the status. Hand-offs: JD Decoder to the builder by `?jd=<run>&job=<id>` (the job fills title, company, link and posting); a built resume to the Interview Strategist by `?job=<id>&resume=<artifact>` (its current page, filled in; Phase 5 makes it a chat). Status: Considering from a decode or fit; Applied from "Did you apply?" after the Word file is downloaded (with the date, and Undo), which also offers the My Plan check-off of mv-0074 with Undo; Interviewing when Prepare runs on the job. Automatic steps only move forward; the member's taps can go back. A "your jobs" list is Phase 4.
 
 ### Phase 4: The AI Tools page
 

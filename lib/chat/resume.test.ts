@@ -65,6 +65,8 @@ describe("Targeted Resume request", () => {
     // The posting's link goes along when there is one, so the job is kept with it (Phase 3b).
     expect(resumeBody("fit", { ...JOB, link: "https://jobs.example.com/123" })).toMatchObject({ link: "https://jobs.example.com/123" });
     expect(resumeBody("fit", JOB)).not.toHaveProperty("link");
+    expect(resumeBody("fit", { ...JOB, jobId: "3f2a9c1e-8b7d-4e6f-9a5b-1c2d3e4f5a6b" })).toMatchObject({ jobId: "3f2a9c1e-8b7d-4e6f-9a5b-1c2d3e4f5a6b" });
+    expect(resumeBody("fit", JOB)).not.toHaveProperty("jobId");
   });
 
   it("is a tool with a chat", () => {

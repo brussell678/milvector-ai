@@ -68,6 +68,8 @@ const base = {
   // The link the posting was read from, kept with the job (Phase 3b).
   // Never fails the run: a link that is not one is ignored.
   link: z.string().trim().max(2000).optional().nullable(),
+  // The job this is about (Phase 3c), kept on the member's account.
+  jobId: z.string().uuid().optional().nullable(),
 };
 
 const InputSchema = z.discriminatedUnion("stage", [
@@ -134,7 +136,7 @@ async function handlePOST(req: Request) {
     // Text that is not a posting stops here, says what it is, and is given back (Phase 3a).
     if (!fit.ok) return NextResponse.json({ error: fit.error, ...(fit.notPosting ? { code: NOT_A_POSTING, refunded: fit.notPosting.refunded } : {}) }, { status: fit.notPosting ? 422 : 500 });
     // A real posting: kept with the member's jobs (Phase 3b).
-    const jobId = await saveJob(supabase, userId, { title: input.jobTitle, company: input.company, link: input.link, posting: input.jobDescriptionText });
+    const jobId = await saveJob(supabase, userId, { id: input.jobId, title: input.jobTitle, company: input.company, link: input.link, posting: input.jobDescriptionText, named: true });
     return NextResponse.json({ stage: input.stage, master, fitMap: fit.fitMap, cited: citedLines(fit.fitMap, record), corrections: openList, jobId });
   }
 

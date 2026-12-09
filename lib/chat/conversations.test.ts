@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ACCOUNT_CHAT_TOOLS, conversationHref, conversationTitle, CONVERSATION_KEEP_DAYS, fitForSaving, isAccountChatTool, keptSince, savedChat, SaveConversationSchema, whenUsed } from "@/lib/chat/conversations";
+import { ACCOUNT_CHAT_TOOLS, conversationHref, conversationTitle, CONVERSATION_KEEP_DAYS, fitForSaving, isAccountChatTool, keptSince, savedChat, SaveConversationSchema, toSummary, whenUsed } from "@/lib/chat/conversations";
 
 const ID = "3f2a9c1e-8b7d-4e6f-9a5b-1c2d3e4f5a6b";
 
@@ -76,5 +76,19 @@ describe("whenUsed", () => {
     expect(whenUsed("2026-12-07T10:00:00Z", now)).toBe("yesterday");
     expect(whenUsed("2026-12-04T12:00:00Z", now)).toBe("4 days ago");
     expect(whenUsed("2026-11-03T12:00:00Z", now)).toBe("Nov 3");
+  });
+});
+
+describe("toSummary", () => {
+  it("carries the chat's job status, whichever shape the join returns", () => {
+    const row = { id: ID, tool: "jd_decoder", title: "PM at Acme", updated_at: "2026-12-08T12:00:00Z" };
+    expect(toSummary({ ...row, job: { status: "applied" } })).toEqual({ id: ID, tool: "jd_decoder", title: "PM at Acme", updatedAt: "2026-12-08T12:00:00Z", jobStatus: "applied" });
+    expect(toSummary({ ...row, job: [{ status: "interviewing" }] })?.jobStatus).toBe("interviewing");
+    expect(toSummary({ ...row, job: null })?.jobStatus).toBeNull();
+    expect(toSummary({ ...row, job: { status: "hired" } })?.jobStatus).toBeNull();
+  });
+
+  it("drops a tool that is not kept", () => {
+    expect(toSummary({ id: ID, tool: "va_rating_navigator", title: "x", updated_at: "2026-12-08T12:00:00Z" })).toBeNull();
   });
 });

@@ -99,6 +99,8 @@ export function useChatSession<Result, Run, Extra>(args: {
   // The chat's name in the saved-chat lists (the job, the MOS); otherwise the
   // member's first message.
   title?: (messages: ChatMessage<Result, Run>[]) => string;
+  // The job the chat is about, if any (Phase 3c).
+  jobOf?: (messages: ChatMessage<Result, Run>[]) => string | null;
 }) {
   const storage = args.storage ?? "local";
   const key = storageKey(args.tool, args.userId);
@@ -130,11 +132,14 @@ export function useChatSession<Result, Run, Extra>(args: {
   // Kept in one place only: switching where it lives moves it, and turning
   // off "keep on this device" removes the long-term copy.
   const naming = useRef(args.title);
+  const jobbing = useRef(args.jobOf);
   useEffect(() => {
     naming.current = args.title;
+    jobbing.current = args.jobOf;
   });
   useEffect(() => {
     const title = naming.current?.(messages) ?? "";
+    const jobId = jobbing.current?.(messages) ?? null;
     const kept = messages.slice(-KEEP_MESSAGES);
     const content = JSON.stringify({ messages: kept, extra: args.extra });
     const changed = content !== written.current;
@@ -154,7 +159,7 @@ export function useChatSession<Result, Run, Extra>(args: {
     const send = (keepalive?: boolean) => {
       pending.current = null;
       const chat = { v: 1 as const, messages: fitForSaving(kept, args.extra), extra: args.extra };
-      const upload = uploadChat({ id, tool, title: conversationTitle(chat.messages, title), chat, keepalive });
+      const upload = uploadChat({ id, tool, title: conversationTitle(chat.messages, title), jobId, chat, keepalive });
       inflight.current = upload;
       void upload.then((sent) => {
         if (sent === "unavailable") {

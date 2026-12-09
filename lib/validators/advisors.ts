@@ -16,6 +16,8 @@ export const MOCK_INTERVIEW_QUESTIONS = 6;
 export const InterviewStrategistInputSchema = z.discriminatedUnion("stage", [
   z.object({
     stage: z.literal("prepare"),
+    // The job this is for (Phase 3c): preparing for it marks it Interviewing.
+    jobId: z.string().uuid().optional().nullable(),
     jobTitle: z.string().min(2).max(200),
     company: z.string().max(200).optional().nullable(),
     jobDescriptionText: z.string().min(100).max(30000),

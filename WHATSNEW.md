@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## One job, carried from tool to tool {new} {draft}
+Decode a job posting, and the Targeted Resume Builder opens with that job already filled in. Build your resume, and the Interview Strategist opens with the posting and that resume. When you download your resume, one tap marks the job Applied and can check off "Submit resume to interested companies" on My Plan, and either can be undone. Each tool shows where the job stands.
+
 ## Your chats follow you to any device {new} {draft}
 Chats in the MOS Translator, JD Decoder, and Targeted Resume Builder now save to your account as you go. Start on your computer and pick up on your phone, find older chats under "Pick up where you left off" on the AI Tools page, and start a new chat without losing the last one. Chats are kept for 90 days after you last use them, and you can delete any of them sooner. VA and SBP chats are never saved to your account.
 

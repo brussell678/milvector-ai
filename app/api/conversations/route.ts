@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { authReplies, requireUser } from "@/lib/auth";
 import { isMissingTable } from "@/lib/db-errors";
 import { supabaseServer } from "@/lib/supabase/server";
-import { ACCOUNT_CHAT_TOOLS, conversationTitle, CONVERSATION_MAX_CHARS, isAccountChatTool, keptSince, RECENT_LIST, SaveConversationSchema, type ConversationSummary } from "@/lib/chat/conversations";
+import { ACCOUNT_CHAT_TOOLS, conversationTitle, CONVERSATION_MAX_CHARS, isAccountChatTool, keptSince, RECENT_LIST, SaveConversationSchema, SUMMARY_COLUMNS, toSummary, type ConversationSummary } from "@/lib/chat/conversations";
 
 // The member's saved chats (migration 0050, docs/AI_TOOLS_PRD.md 3b). Until
 // 0050 runs every reply says available: false, and the chats stay in the
@@ -20,7 +20,7 @@ async function handleGET(req: Request) {
   const supabase = await supabaseServer();
   const { data, error } = await supabase
     .from("tool_conversations")
-    .select("id, tool, title, updated_at")
+    .select(SUMMARY_COLUMNS)
     .eq("user_id", userId)
     .in("tool", tool ? [tool] : [...ACCOUNT_CHAT_TOOLS])
     .gte("updated_at", keptSince())
@@ -31,7 +31,7 @@ async function handleGET(req: Request) {
     console.error("[conversations] list failed:", error.message);
     return NextResponse.json({ error: "Your saved chats did not load. Try again." }, { status: 500 });
   }
-  const conversations: ConversationSummary[] = (data ?? []).map((row) => ({ id: row.id, tool: row.tool, title: row.title, updatedAt: row.updated_at }));
+  const conversations: ConversationSummary[] = (data ?? []).flatMap((row) => toSummary(row) ?? []);
   return NextResponse.json({ available: true, conversations });
 }
 
@@ -48,12 +48,13 @@ async function handlePOST(req: Request) {
   }
   const parsed = SaveConversationSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "That is not a chat we can save." }, { status: 400 });
-  const { id, tool, chat } = parsed.data;
+  const { id, tool, chat, jobId } = parsed.data;
   const supabase = await supabaseServer();
   const now = new Date().toISOString();
-  const { error } = await supabase
-    .from("tool_conversations")
-    .upsert({ id, user_id: userId, tool, title: conversationTitle(chat.messages, parsed.data.title), chat, updated_at: now }, { onConflict: "id" });
+  const row = { id, user_id: userId, tool, title: conversationTitle(chat.messages, parsed.data.title), chat, updated_at: now };
+  let { error } = await supabase.from("tool_conversations").upsert({ ...row, ...(jobId ? { job_id: jobId } : {}) }, { onConflict: "id" });
+  // 23503: the job is gone (deleted, or never saved): the chat saves without it.
+  if (error?.code === "23503") ({ error } = await supabase.from("tool_conversations").upsert({ ...row, job_id: null }, { onConflict: "id" }));
   if (error) {
     if (isMissingTable(error)) return unavailable({ ok: false });
     console.error("[conversations] save failed:", error.message);

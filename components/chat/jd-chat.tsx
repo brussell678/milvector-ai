@@ -2,6 +2,7 @@
 
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
 import { ChatKept, ContinueChat } from "@/components/chat/chat-kept";
+import { JobLine } from "@/components/chat/job-parts";
 import { FormEvent, useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { ClipboardPaste, Copy, FileSearch } from "lucide-react";
@@ -15,7 +16,7 @@ import { FitMapView } from "@/components/tools/fit-map-view";
 import { JobLinkField, postingSummary, readPostingFromLink, type LoadedPosting } from "@/components/tools/job-link-field";
 import { LoadingBlock } from "@/components/tools/loading-block";
 import { MasterResumePicker, originLine } from "@/components/tools/master-resume-picker";
-import { EMPTY_JD_CONTEXT, jdContext, jdHeadline, jdPayload, jdSuggestions, NO_MASTER, spotPosting, type JdInput, type JdResult } from "@/lib/chat/jd";
+import { EMPTY_JD_CONTEXT, jdContext, jdHeadline, jdPayload, jdSuggestions, resumeHandoff, NO_MASTER, spotPosting, type JdInput, type JdResult } from "@/lib/chat/jd";
 import { jdTranscript } from "@/lib/chat/jd-transcript";
 import { NOT_A_POSTING } from "@/lib/jobs/posting-check";
 import { CHAT_MESSAGE_CHARS } from "@/lib/chat/tools";
@@ -99,7 +100,7 @@ function Keywords({ keywords }: { keywords: string[] }) {
 function DecodeView({ result, input, onWrongJob }: { result: JdResult; input: JdInput; onWrongJob?: () => void }) {
   const wants = result.top_must_have_signals.length + result.hard_requirements.length + result.soft_requirements.length + result.implied_expectations.length;
   const prep = result.interview_focus_areas.length + result.likely_interview_questions.length + result.clarifying_questions.length;
-  const handoff = result.runId ? `/app/tools/resume-targeter?jd=${result.runId}` : "/app/tools/resume-targeter";
+  const handoff = resumeHandoff(result);
   return (
     <>
       <BotMessage>
@@ -272,6 +273,7 @@ function JdChatSession({ userId }: Props) {
       const last = latestResult(all);
       return last ? jdHeadline(last.result, last.inputs) : "";
     },
+    jobOf: (all) => latestResult(all)?.result.jobId ?? null,
   });
   const { messages, busy } = chat;
   const working = !!busy;
@@ -342,7 +344,7 @@ function JdChatSession({ userId }: Props) {
       const res = await fetch("/api/tools/jd-decoder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(jdPayload(postingText, next.link.trim() || null)),
+        body: JSON.stringify(jdPayload(postingText, next.link.trim() || null, latestResult(chat.messages)?.result.jobId)),
         signal,
       });
       const data = await res.json().catch(() => ({}));
@@ -435,7 +437,7 @@ function JdChatSession({ userId }: Props) {
   const lastHeadline = result ? jdHeadline(result.result, result.inputs) : "";
 
   return (
-    <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." classicHref="/app/tools/jd-decoder?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }}>
+    <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." classicHref="/app/tools/jd-decoder?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} notice={<JobLine jobId={result?.result.jobId ?? null} />}>
 
       {/* ── Inputs ─────────────────────────────────────────────── */}
       <section className="chat-inputs" aria-label="Your inputs">

@@ -6,6 +6,8 @@ import { StageBar } from "@/components/tools/stage-bar";
 import { ToolAlert } from "@/components/tools/tool-alert";
 import { MasterResumePicker } from "@/components/tools/master-resume-picker";
 import { PageHeader } from "@/components/layout/page-header";
+import { fetchJob } from "@/components/chat/job-parts";
+import { jobName } from "@/lib/jobs/status";
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -148,6 +150,30 @@ export default function InterviewStrategistPage() {
 
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // ?job=<id>&resume=<artifact id>: one of the member's jobs, from the
+  // Targeted Resume Builder (docs/AI_TOOLS_PRD.md 3c). Preparing for it marks
+  // it Interviewing, as long as the posting is still the job's.
+  const [fromJob, setFromJob] = useState<{ id: string; name: string; posting: string } | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const jobId = params.get("job");
+    const resumeId = params.get("resume");
+    if (!jobId) return;
+    let live = true;
+    void fetchJob(jobId).then((job) => {
+      if (!live || !job) return;
+      const posting = job.posting_text ?? "";
+      setJobTitle((prev) => prev || job.title || "");
+      setCompany((prev) => prev || job.company || "");
+      setJobDescriptionText((prev) => prev || posting);
+      if (resumeId && /^[0-9a-f-]{36}$/i.test(resumeId)) setResumeChoice(`artifact:${resumeId}`);
+      setFromJob({ id: job.id, name: jobName(job), posting });
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     fetch("/api/resume-artifacts")
@@ -196,7 +222,8 @@ export default function InterviewStrategistPage() {
     setTranscript([]);
     setReview(null);
     setMockActive(false);
-    const data = await call<Prepare>({ stage: "prepare", jobDescriptionText, ...resumePayload() }, "Reading the posting and your resume…");
+    const jobId = fromJob && fromJob.posting.trim() === jobDescriptionText.trim() ? fromJob.id : null;
+    const data = await call<Prepare>({ stage: "prepare", jobDescriptionText, jobId, ...resumePayload() }, "Reading the posting and your resume…");
     if (data) {
       setPrepare(data);
       setAnswers({});
@@ -310,6 +337,7 @@ export default function InterviewStrategistPage() {
           <section className="tool-section">
             <form className="flex flex-col gap-4" onSubmit={runPrepare}>
               <p className="tool-kicker">STEP 1: THE JOB AND YOUR RESUME</p>
+              {fromJob ? <p className="text-sm text-[var(--muted)]">Filled in from {fromJob.name}: its posting{resumeChoice.startsWith("artifact:") ? ", and the resume you built for it" : ""}. Change anything you need.</p> : null}
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block space-y-1">
                   <span className="text-sm font-medium">Job title</span>
