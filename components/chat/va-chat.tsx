@@ -2,10 +2,11 @@
 
 import { FormEvent, Fragment, useCallback, useMemo, useState } from "react";
 import { DecisionNotice } from "@/components/tools/decision-notice";
-import { MessageSquareText, Play, Search } from "lucide-react";
+import { MessageSquareText, PanelRight, Play, Search } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatShell } from "@/components/chat/chat-shell";
-import { ChatPage } from "@/components/chat/chat-page";
+import { ChatPage, type ChatStatus } from "@/components/chat/chat-page";
+import { isWideNow, type ChatDoc } from "@/components/chat/doc-panel";
 import { ChatText } from "@/components/chat/chat-text";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage } from "@/components/chat/use-chat-session";
 import { LoadingBlock } from "@/components/tools/loading-block";
@@ -44,6 +45,8 @@ import type { Side } from "@/lib/va/bilateral";
 type VaRun = { conditions?: string[]; describe?: number; added?: number };
 type Msg = ChatMessage<VaResult, VaRun>;
 type ListMsg = Extract<Msg, { kind: "result" }> & { result: Extract<VaResult, { type: "conditions" }> };
+type AnalysisMsg = Extract<Msg, { kind: "result" }> & { result: Extract<VaResult, { type: "analysis" }> };
+const isAnalysis = (m: Msg): m is AnalysisMsg => m.role === "assistant" && m.kind === "result" && m.result.type === "analysis";
 type Describing = { listId: string; index: number } | null;
 type Extra = { conditionsText: string; collapsed: boolean; describing: Describing };
 
@@ -109,6 +112,12 @@ function VaChatSession({ userId }: Props) {
   const [inputError, setInputError] = useState<string | null>(null);
   const [exporting, setExporting] = useState<"download" | "save" | null>(null);
   const [focusKey, setFocusKey] = useState(0);
+  // The panel (Phase 5): one condition's full analysis, and the ratings with
+  // the combined math. Beside the chat on a wide screen once a condition is
+  // analyzed; on a phone, when tapped. docFor: the analysis shown (null: newest).
+  const [docOpen, setDocOpen] = useState(() => isWideNow() && !!stored?.messages.some(isAnalysis));
+  const [docTab, setDocTab] = useState("analysis");
+  const [docFor, setDocFor] = useState<string | null>(null);
 
   const extra = useMemo<Extra>(() => ({ conditionsText, collapsed, describing }), [conditionsText, collapsed, describing]);
   const latestList = useCallback((messages: Msg[]): ListMsg | null => {
@@ -229,6 +238,9 @@ function VaChatSession({ userId }: Props) {
       patchRow(listId, index, { analysis, rating: row.rating !== "" ? row.rating : analysis.likelyRange.low !== null ? String(analysis.likelyRange.low) : "" });
       chat.push({ id: newId(), role: "assistant", kind: "result", result: { type: "analysis", listId, index, condition: row.input, code: row.code, analysis }, inputs: {} });
       setDescribing(null);
+      setDocFor(null);
+      setDocTab("analysis");
+      if (isWideNow()) setDocOpen(true);
     } catch {
       chat.push({ id: newId(), role: "assistant", kind: "notice", tone: signal.aborted ? "info" : "error", text: signal.aborted ? RUN_STOPPED : CHAT_ERRORS.offline });
     } finally {
@@ -280,6 +292,14 @@ function VaChatSession({ userId }: Props) {
     setDescribing(null);
     setCollapsed(false);
     setInputError(null);
+    setDocOpen(false);
+    setDocFor(null);
+  }
+
+  function openAnalysis(m: AnalysisMsg | null, tab = "analysis") {
+    setDocFor(m ? m.id : null);
+    setDocTab(tab);
+    setDocOpen(true);
   }
 
   const combined = vaCombined(rows);
@@ -439,8 +459,113 @@ function VaChatSession({ userId }: Props) {
     return null;
   }
 
+  // Each condition's newest analysis on the current list, for the panel's picker.
+  const newestByCondition = new Map<number, AnalysisMsg>();
+  for (const m of messages) if (isAnalysis(m) && m.result.listId === list?.id) newestByCondition.set(m.result.index, m);
+  const analyses = [...newestByCondition.values()].sort((a, b) => a.result.index - b.result.index);
+  const newestAnalysis = [...messages].reverse().find(isAnalysis) ?? null;
+  const shown = (docFor ? (messages.find((m): m is AnalysisMsg => m.id === docFor && isAnalysis(m)) ?? null) : null) ?? newestAnalysis;
+
+  const ratingsTab = (
+    <div className="grid gap-4 text-sm">
+      {combined ? (
+        <div className="grid gap-1">
+          <p>
+            <span className="font-semibold">Combined estimate:</span> <span className="text-2xl font-extrabold">{combined.combinedRating}%</span>{" "}
+            <span className="text-xs text-[var(--muted)]">
+              from {combined.rated} of {rows.length} conditions
+            </span>
+          </p>
+          <p className="text-xs text-[var(--muted)]">VA does not add ratings: each applies to what is left after the one before. Exact combined value: {combined.combinedValue}.</p>
+          <ol className="list-decimal space-y-0.5 pl-5 text-xs text-[var(--muted)]">
+            {combined.steps.map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+        </div>
+      ) : (
+        <p className="text-[var(--muted)]">Pick a rating on any condition in the chat to start your combined estimate.</p>
+      )}
+      <ul className="grid gap-2">
+        {rows.map((row, index) => {
+          const done = newestByCondition.get(index);
+          return (
+            <li key={`${row.input}-${index}`} className="flex items-center justify-between gap-3 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2">
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{row.input}</span>
+                <span className="block text-xs text-[var(--muted)]">
+                  {row.code ? `DC ${row.code}` : "No code"}
+                  {row.rating !== "" ? ` · using ${row.rating}%` : ""}
+                  {row.analysis ? ` · est. ${rangeText(row.analysis)}` : ""}
+                </span>
+              </span>
+              {done ? (
+                <button type="button" className="shrink-0 text-xs font-semibold text-[var(--accent)] underline" onClick={() => openAnalysis(done)}>
+                  Analysis
+                </button>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-xs text-[var(--muted)]">Approximate. It uses the ratings you pick, and VA decides the real ones.</p>
+    </div>
+  );
+
+  const doc: ChatDoc | null = list
+    ? {
+        open: docOpen,
+        onOpenChange: setDocOpen,
+        title: shown && docTab === "analysis" ? `${shown.result.condition}, DC ${shown.result.code}` : "Your ratings",
+        tab: shown ? docTab : "ratings",
+        onTab: setDocTab,
+        tabs: [
+          ...(shown
+            ? [
+                {
+                  id: "analysis",
+                  label: "Analysis",
+                  content: (
+                    <div className="grid gap-3">
+                      {analyses.length > 1 && (
+                        <select className="input text-sm" value={shown.id} onChange={(e) => setDocFor(e.target.value)} aria-label="Which condition">
+                          {analyses.map((m) => (
+                            <option key={m.id} value={m.id}>
+                              {m.result.condition}
+                            </option>
+                          ))}
+                          {!analyses.some((m) => m.id === shown.id) && <option value={shown.id}>{shown.result.condition} (earlier list)</option>}
+                        </select>
+                      )}
+                      <p className="text-base font-bold leading-snug">
+                        {shown.result.condition} <span className="text-sm font-normal text-[var(--muted)]">DC {shown.result.code}</span>
+                      </p>
+                      <AnalysisView a={shown.result.analysis} />
+                    </div>
+                  ),
+                },
+              ]
+            : []),
+          { id: "ratings", label: "Ratings", content: ratingsTab },
+        ],
+      }
+    : null;
+
+  const status: ChatStatus | null =
+    list && combined
+      ? {
+          label: (
+            <>
+              <strong>Combined estimate {combined.combinedRating}%</strong> · {combined.rated} of {rows.length} rated
+            </>
+          ),
+          action: "Open",
+          onClick: () => openAnalysis(null, "ratings"),
+        }
+      : null;
+
   return (
-    <ChatPage title="VA Rating Navigator" line="How VA would rate each condition you claim." classicHref="/app/tools/va-rating-navigator?view=classic" notice={<DecisionNotice tool="va" />} actions={{ canExport, canSave: false, exporting, onDownload: () => void exportChat(), onSave: () => undefined, onNew: newChat }}>
+    <ChatPage title="VA Rating Navigator" line="How VA would rate each condition you claim." classicHref="/app/tools/va-rating-navigator?view=classic" notice={<DecisionNotice tool="va" />} status={status} doc={doc} actions={{ canExport, canSave: false, exporting, onDownload: () => void exportChat(), onSave: () => undefined, onNew: newChat }}>
 
       {/* ── Inputs, with the combined estimate pinned ──────────── */}
       <section className="chat-inputs grid gap-3" aria-label="Your conditions">
@@ -564,19 +689,32 @@ function VaChatSession({ userId }: Props) {
                 <p className="text-base font-bold leading-snug">
                   {r.condition} <span className="text-sm font-normal text-[var(--muted)]">DC {r.code}</span>
                 </p>
-                <AnalysisView a={r.analysis} />
-                {list?.id === r.listId && row && (
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" className="btn btn-secondary !min-h-9 !px-3 !py-1 text-xs" disabled={working} onClick={() => startDescribing(list, r.index)}>
-                      <MessageSquareText size={13} aria-hidden="true" />
-                      Add to my description
-                    </button>
-                    <button type="button" className="btn btn-secondary !min-h-9 !px-3 !py-1 text-xs" disabled={working} onClick={() => void analyze(r.listId, r.index)}>
-                      <Play size={13} aria-hidden="true" />
-                      Analyze again
-                    </button>
-                  </div>
-                )}
+                {r.analysis.crisisNote ? (
+                  <ToolAlert variant="stop" title="You are not alone">
+                    <p className="text-sm font-medium">{r.analysis.crisisNote}</p>
+                  </ToolAlert>
+                ) : null}
+                <p className="text-sm">
+                  <span className="font-semibold">Likely rating:</span> {rangeText(r.analysis)}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="btn btn-primary !min-h-9 !px-3 !py-1 text-xs" onClick={() => openAnalysis(m as AnalysisMsg)}>
+                    <PanelRight size={13} aria-hidden="true" />
+                    See the full analysis
+                  </button>
+                  {list?.id === r.listId && row && (
+                    <>
+                      <button type="button" className="btn btn-secondary !min-h-9 !px-3 !py-1 text-xs" disabled={working} onClick={() => startDescribing(list, r.index)}>
+                        <MessageSquareText size={13} aria-hidden="true" />
+                        Add to my description
+                      </button>
+                      <button type="button" className="btn btn-secondary !min-h-9 !px-3 !py-1 text-xs" disabled={working} onClick={() => void analyze(r.listId, r.index)}>
+                        <Play size={13} aria-hidden="true" />
+                        Analyze again
+                      </button>
+                    </>
+                  )}
+                </div>
               </BotMessage>
             );
           }

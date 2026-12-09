@@ -6,10 +6,11 @@ import { JobLine } from "@/components/chat/job-parts";
 import { takeHandoff, type Handoff } from "@/components/chat/handoff";
 import { FormEvent, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ClipboardPaste, Copy, FileSearch } from "lucide-react";
+import { ClipboardPaste, Copy, ExternalLink, FileSearch, PanelRight } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatShell } from "@/components/chat/chat-shell";
-import { ChatPage } from "@/components/chat/chat-page";
+import { ChatPage, type ChatStatus } from "@/components/chat/chat-page";
+import { isWideNow, type ChatDoc } from "@/components/chat/doc-panel";
 import { ChatText } from "@/components/chat/chat-text";
 import { PostingIntake, type IntakeStart } from "@/components/chat/posting-intake";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage } from "@/components/chat/use-chat-session";
@@ -17,7 +18,7 @@ import { FitMapView } from "@/components/tools/fit-map-view";
 import { JobLinkField, postingSummary, readPostingFromLink, type LoadedPosting } from "@/components/tools/job-link-field";
 import { LoadingBlock } from "@/components/tools/loading-block";
 import { MasterResumePicker, originLine } from "@/components/tools/master-resume-picker";
-import { EMPTY_JD_CONTEXT, jdContext, jdHeadline, jdPayload, jdSuggestions, resumeHandoff, NO_MASTER, spotPosting, type JdInput, type JdResult } from "@/lib/chat/jd";
+import { EMPTY_JD_CONTEXT, jdContext, jdFitLine, jdHeadline, jdPayload, jdSuggestions, resumeHandoff, NO_MASTER, spotPosting, type JdInput, type JdResult } from "@/lib/chat/jd";
 import { jdTranscript } from "@/lib/chat/jd-transcript";
 import { NOT_A_POSTING } from "@/lib/jobs/posting-check";
 import { CHAT_MESSAGE_CHARS } from "@/lib/chat/tools";
@@ -31,6 +32,7 @@ import type { MasterOption } from "@/lib/master-resume";
 // Decode button, decided by the page with no AI call (D13).
 
 type Msg = ChatMessage<JdResult, JdInput>;
+type ResultMsg = Extract<Msg, { role: "assistant"; kind: "result" }>;
 type Form = { link: string; posting: string; pasting: boolean };
 type Extra = { form: Form; collapsed: boolean };
 
@@ -45,18 +47,6 @@ function List({ items }: { items: string[] }) {
         <li key={i}>{item}</li>
       ))}
     </ul>
-  );
-}
-
-function Fold({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
-  if (count === 0) return null;
-  return (
-    <details className="rounded-lg border border-[var(--line)] bg-[var(--panel)]">
-      <summary className="cursor-pointer px-3 py-2.5 text-sm font-semibold">
-        {title} <span className="font-normal text-[var(--muted)]">({count})</span>
-      </summary>
-      <div className="chat-msg-body border-t border-[var(--line)] p-3">{children}</div>
-    </details>
   );
 }
 
@@ -97,126 +87,137 @@ function Keywords({ keywords }: { keywords: string[] }) {
   );
 }
 
-// D12: the summary and the fit open, everything else folded in one card.
-function DecodeView({ result, input, onWrongJob }: { result: JdResult; input: JdInput; onWrongJob?: () => void }) {
+// Phase 5: the decode's summary stays in the conversation as one short card;
+// the fit, what they want, the interview prep and the posting are in the
+// panel (components/chat/doc-panel.tsx), beside the chat on a wide screen and
+// full screen on a phone.
+function DecodeCard({ result, input, onOpen, onWrongJob }: { result: JdResult; input: JdInput; onOpen: () => void; onWrongJob?: () => void }) {
+  const handoff = resumeHandoff(result);
+  const fitLine = jdFitLine(result);
+  return (
+    <BotMessage>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <p className="text-base font-bold leading-snug">{jdHeadline(result, input)}</p>
+        {result.role_level_guess && (
+          <span className="tool-badge tool-badge-success shrink-0" style={{ fontSize: "0.62rem" }}>
+            {result.role_level_guess}
+            {result.role_level_confidence ? `, ${result.role_level_confidence} confidence` : ""}
+          </span>
+        )}
+      </div>
+      {result.plain_english_summary && <p>{result.plain_english_summary}</p>}
+      <p className="text-sm">
+        <span className="font-semibold">Your fit:</span> {fitLine ?? (result.fitNote && result.fitNote !== NO_MASTER ? `not checked this time. ${result.fitNote}` : "not checked. Choose your master resume at the top and decode again to see it.")}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="btn btn-secondary !min-h-9 !px-3 !py-1 text-xs" onClick={onOpen}>
+          <PanelRight size={13} aria-hidden="true" />
+          {result.fit ? "See your fit and what they want" : "See what they want"}
+        </button>
+        <Link href={handoff} className="btn btn-primary !min-h-9 !px-3 !py-1 text-xs">
+          Build a resume for this job
+        </Link>
+        {onWrongJob && (
+          <button type="button" className="text-xs font-semibold text-[var(--accent)] underline" onClick={onWrongJob}>
+            Not the right job?
+          </button>
+        )}
+      </div>
+    </BotMessage>
+  );
+}
+
+// The panel's tabs for one decode.
+function decodeTabs(result: JdResult, input: JdInput) {
   const wants = result.top_must_have_signals.length + result.hard_requirements.length + result.soft_requirements.length + result.implied_expectations.length;
   const prep = result.interview_focus_areas.length + result.likely_interview_questions.length + result.clarifying_questions.length;
-  const handoff = resumeHandoff(result);
-  return (
-    <>
-      <BotMessage>
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <p className="text-base font-bold leading-snug">{jdHeadline(result, input)}</p>
-          {result.role_level_guess && (
-            <span className="tool-badge tool-badge-success shrink-0" style={{ fontSize: "0.62rem" }}>
-              {result.role_level_guess}
-              {result.role_level_confidence ? `, ${result.role_level_confidence} confidence` : ""}
-            </span>
+  const section = (title: string, items: string[]) =>
+    items.length > 0 ? (
+      <section className="grid gap-1">
+        <p className="font-semibold">{title}</p>
+        <List items={items} />
+      </section>
+    ) : null;
+  return [
+    {
+      id: "fit",
+      label: "Fit",
+      content: result.fit ? (
+        <FitMapView fit={result.fit} kicker="YOUR FIT" gapHint={GAP_HINT} />
+      ) : (
+        <p className="text-sm">
+          {result.fitNote && result.fitNote !== NO_MASTER ? (
+            <>
+              <span className="font-semibold">Your fit was not checked this time.</span> {result.fitNote}
+            </>
+          ) : (
+            <>
+              <span className="font-semibold">Your fit was not checked:</span> choose your master resume at the top, or{" "}
+              <Link href="/app/tools/fitrep-bullets" className="font-semibold underline">
+                build one from your records
+              </Link>
+              , then decode again to see each requirement matched to your own experience.
+            </>
           )}
-        </div>
-        {result.plain_english_summary && <p>{result.plain_english_summary}</p>}
-        {result.role_mission_summary && (
-          <p className="text-[var(--muted)]">
-            <span className="font-semibold text-[var(--foreground)]">The mission:</span> {result.role_mission_summary}
-          </p>
-        )}
-      </BotMessage>
-
-      <BotMessage>
-        {result.fit ? (
-          <div className="chat-fit">
-            <FitMapView fit={result.fit} kicker="YOUR FIT" gapHint={GAP_HINT} />
-          </div>
-        ) : result.fitNote === NO_MASTER || !result.fitNote ? (
-          <p>
-            <span className="font-semibold">Your fit was not checked:</span> choose your master resume at the top, or{" "}
-            <Link href="/app/tools/fitrep-bullets" className="font-semibold underline">
-              build one from your records
-            </Link>
-            , then decode again to see each requirement matched to your own experience.
-          </p>
-        ) : (
-          <p>
-            <span className="font-semibold">Your fit was not checked this time.</span> {result.fitNote}
-          </p>
-        )}
-      </BotMessage>
-
-      <BotMessage>
-        <div className="grid gap-2">
-          <Fold title="What they want" count={wants}>
-            {result.top_must_have_signals.length > 0 && (
-              <>
-                <p className="font-semibold">Top must-haves</p>
-                <List items={result.top_must_have_signals} />
-              </>
-            )}
-            {result.hard_requirements.length > 0 && (
-              <>
-                <p className="font-semibold">Hard requirements</p>
-                <List items={result.hard_requirements} />
-              </>
-            )}
-            {result.soft_requirements.length > 0 && (
-              <>
-                <p className="font-semibold">Soft requirements</p>
-                <List items={result.soft_requirements} />
-              </>
-            )}
-            {result.implied_expectations.length > 0 && (
-              <>
-                <p className="font-semibold">Unwritten expectations</p>
-                <List items={result.implied_expectations} />
-              </>
-            )}
-          </Fold>
-          <Fold title="Risks to weigh" count={result.fit_risks.length}>
-            <List items={result.fit_risks} />
-          </Fold>
-          <Fold title="Keywords" count={result.ats_keywords_priority.length}>
-            <p className="text-[var(--muted)]">The words screening software looks for, most important first. Use one only where your record backs it up.</p>
-            <Keywords keywords={result.ats_keywords_priority} />
-          </Fold>
-          <Fold title="Interview prep" count={prep}>
-            {result.interview_focus_areas.length > 0 && (
-              <>
-                <p className="font-semibold">What they will focus on</p>
-                <List items={result.interview_focus_areas} />
-              </>
-            )}
-            {result.likely_interview_questions.length > 0 && (
-              <>
-                <p className="font-semibold">Likely questions</p>
-                <List items={result.likely_interview_questions} />
-              </>
-            )}
-            {result.clarifying_questions.length > 0 && (
-              <>
-                <p className="font-semibold">Questions to ask them</p>
-                <List items={result.clarifying_questions} />
-              </>
-            )}
-          </Fold>
-          <Fold title="About the company" count={result.company_context_signals.length}>
-            <List items={result.company_context_signals} />
-          </Fold>
-        </div>
-        <div className="chat-card">
-          <p className="text-sm">
-            <span className="font-semibold">Ready to apply?</span> Build a resume aimed at this job. {result.fit ? "The posting and your fit come with you." : "The posting comes with you."}
-          </p>
-          <Link href={handoff} className="btn btn-primary !min-h-9 w-fit !px-3 !py-1 text-xs">
-            Build a resume for this job
-          </Link>
-          {onWrongJob && (
-            <button type="button" className="w-fit text-xs font-semibold text-[var(--accent)] underline" onClick={onWrongJob}>
-              Not the right job?
-            </button>
+        </p>
+      ),
+    },
+    {
+      id: "wants",
+      label: "What they want",
+      content: (
+        <div className="chat-msg-body grid gap-4 text-sm">
+          {result.role_mission_summary && (
+            <p>
+              <span className="font-semibold">The mission:</span> {result.role_mission_summary}
+            </p>
           )}
+          {section("Top must-haves", result.top_must_have_signals)}
+          {section("Hard requirements", result.hard_requirements)}
+          {section("Soft requirements", result.soft_requirements)}
+          {section("Unwritten expectations", result.implied_expectations)}
+          {section("Risks to weigh", result.fit_risks)}
+          {result.ats_keywords_priority.length > 0 && (
+            <section className="grid gap-2">
+              <p className="font-semibold">Keywords</p>
+              <p className="text-[var(--muted)]">The words screening software looks for, most important first. Use one only where your record backs it up.</p>
+              <Keywords keywords={result.ats_keywords_priority} />
+            </section>
+          )}
+          {section("About the company", result.company_context_signals)}
+          {wants === 0 && result.fit_risks.length === 0 && <p className="text-[var(--muted)]">The decode found no requirements to list.</p>}
         </div>
-      </BotMessage>
-    </>
-  );
+      ),
+    },
+    {
+      id: "prep",
+      label: "Interview prep",
+      content: (
+        <div className="chat-msg-body grid gap-4 text-sm">
+          {section("What they will focus on", result.interview_focus_areas)}
+          {section("Likely questions", result.likely_interview_questions)}
+          {section("Questions to ask them", result.clarifying_questions)}
+          {prep === 0 && <p className="text-[var(--muted)]">No interview prep came back for this posting.</p>}
+        </div>
+      ),
+    },
+    {
+      id: "posting",
+      label: "Posting",
+      content: (
+        <div className="grid gap-3 text-sm">
+          <p className="font-bold">{jdHeadline(result, input)}</p>
+          {input.link && (
+            <a className="inline-flex w-fit items-center gap-1 font-semibold text-[var(--accent)] underline" href={input.link} target="_blank" rel="noopener noreferrer">
+              Open the posting
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          )}
+          <div className="chat-doc-posting">{input.posting}</div>
+        </div>
+      ),
+    },
+  ];
 }
 
 type Props = { userId: string; open: string | null };
@@ -251,6 +252,12 @@ function JdChatSession({ userId }: Props) {
   const [focusKey, setFocusKey] = useState(0);
   // Getting the job in, when a link fails or is not the job (Phase 3a).
   const [intake, setIntake] = useState<{ id: number; start: IntakeStart } | null>(null);
+  // The panel (Phase 5): a decode's fit, what they want, prep and posting.
+  // Open beside the chat on a wide screen once there is a decode; on a phone,
+  // when tapped. docFor: the decode it shows (null: the newest).
+  const [docOpen, setDocOpen] = useState(() => isWideNow() && !!stored?.messages.some((m) => m.role === "assistant" && m.kind === "result"));
+  const [docTab, setDocTab] = useState("fit");
+  const [docFor, setDocFor] = useState<string | null>(null);
 
   const extra = useMemo<Extra>(() => ({ form, collapsed }), [form, collapsed]);
   const latestResult = useCallback((messages: Msg[]) => {
@@ -357,6 +364,9 @@ function JdChatSession({ userId }: Props) {
       const input: JdInput = { posting: postingText, link: next.link.trim() || undefined, title: loaded?.title ?? null, company: loaded?.company ?? null };
       chat.push({ id: newId(), role: "assistant", kind: "result", result: data as JdResult, inputs: input });
       setCollapsed(true);
+      setDocFor(null);
+      setDocTab((data as JdResult).fit ? "fit" : "wants");
+      if (isWideNow()) setDocOpen(true);
     } catch {
       chat.push({ id: newId(), role: "assistant", kind: "notice", tone: signal.aborted ? "info" : "error", text: signal.aborted ? RUN_STOPPED : `${CHAT_ERRORS.offline} Your posting is still above.` });
     } finally {
@@ -417,6 +427,8 @@ function JdChatSession({ userId }: Props) {
   // The inputs and panels back to a fresh start (New chat, Delete this chat).
   function clearPage() {
     setIntake(null);
+    setDocOpen(false);
+    setDocFor(null);
     setForm(EMPTY_FORM);
     setFromLink(null);
     setCollapsed(false);
@@ -445,11 +457,43 @@ function JdChatSession({ userId }: Props) {
           asked,
         });
 
+  function openDecode(m: ResultMsg) {
+    setDocFor(m.id === result?.id ? null : m.id);
+    setDocTab(m.result.fit ? "fit" : "wants");
+    setDocOpen(true);
+  }
+
+  // The panel shows the decode chosen, else the newest.
+  const shownDecode = (docFor ? messages.find((m): m is ResultMsg => m.id === docFor && m.role === "assistant" && m.kind === "result") : null) ?? result;
+  const doc: ChatDoc | null = shownDecode
+    ? {
+        open: docOpen,
+        onOpenChange: setDocOpen,
+        title: jdHeadline(shownDecode.result, shownDecode.inputs),
+        tab: docTab,
+        onTab: setDocTab,
+        tabs: decodeTabs(shownDecode.result, shownDecode.inputs),
+      }
+    : null;
+  const fitShort = result ? jdFitLine(result.result) : null;
+  const status: ChatStatus | null = result
+    ? {
+        label: (
+          <>
+            <strong>{jdHeadline(result.result, result.inputs)}</strong>
+            {fitShort ? ` · ${fitShort.split(".")[0]}` : ""}
+          </>
+        ),
+        action: "Open",
+        onClick: () => openDecode(result),
+      }
+    : null;
+
   const canExport = messages.some((m) => m.role === "user" || (m.role === "assistant" && m.kind !== "notice"));
   const lastHeadline = result ? jdHeadline(result.result, result.inputs) : "";
 
   return (
-    <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." classicHref="/app/tools/jd-decoder?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} notice={<JobLine jobId={result?.result.jobId ?? null} />}>
+    <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." classicHref="/app/tools/jd-decoder?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} status={status} doc={doc} notice={<JobLine jobId={result?.result.jobId ?? null} />}>
 
       {/* â”€â”€ Inputs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <section className="chat-inputs" aria-label="Your inputs">
@@ -566,10 +610,11 @@ function JdChatSession({ userId }: Props) {
           }
           if (m.kind === "result")
             return (
-              <DecodeView
+              <DecodeCard
                 key={m.id}
                 result={m.result}
                 input={m.inputs}
+                onOpen={() => openDecode(m)}
                 onWrongJob={m.inputs.link && m.id === result?.id && !intake && !working ? () => askForPosting({ stage: "rescue", lead: "Not the job you meant? Give me the right posting." }) : undefined}
               />
             );

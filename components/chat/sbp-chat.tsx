@@ -2,10 +2,11 @@
 
 import { FormEvent, Fragment, useCallback, useMemo, useState } from "react";
 import { DecisionNotice } from "@/components/tools/decision-notice";
-import { Calculator, ListChecks, Scale } from "lucide-react";
+import { Calculator, ListChecks, PanelRight, Scale } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatShell } from "@/components/chat/chat-shell";
-import { ChatPage } from "@/components/chat/chat-page";
+import { ChatPage, type ChatStatus } from "@/components/chat/chat-page";
+import { isWideNow, type ChatDoc } from "@/components/chat/doc-panel";
 import { ChatText } from "@/components/chat/chat-text";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage } from "@/components/chat/use-chat-session";
 import { LoadingBlock } from "@/components/tools/loading-block";
@@ -44,15 +45,6 @@ function readKeep(userId: string): boolean {
   }
 }
 
-function Fold({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <details className="rounded-lg border border-[var(--line)] bg-[var(--panel)]">
-      <summary className="cursor-pointer px-3 py-2.5 text-sm font-semibold">{title}</summary>
-      <div className="border-t border-[var(--line)] p-3">{children}</div>
-    </details>
-  );
-}
-
 type Props = { userId: string };
 
 export function SbpChat(props: Props) {
@@ -81,6 +73,12 @@ function SbpChatSession({ userId }: Props) {
   const [exporting, setExporting] = useState<"download" | "save" | null>(null);
   const [focusKey, setFocusKey] = useState(0);
   const [draft, setDraft] = useState({ reducedBase: "", termCoverage: "", termPremium: "", termYears: "" });
+  // The panel (Phase 5): the assessment, the numbers and the what-ifs. Beside
+  // the chat on a wide screen once there is a comparison; on a phone, when
+  // tapped. docFor: the comparison shown (null: the newest).
+  const [docOpen, setDocOpen] = useState(() => isWideNow() && !!stored?.messages.some((m) => m.role === "assistant" && m.kind === "result" && m.result.type === "compare"));
+  const [docTab, setDocTab] = useState("assessment");
+  const [docFor, setDocFor] = useState<string | null>(null);
 
   const extra = useMemo<Extra>(() => ({ form, collapsed, quiz }), [form, collapsed, quiz]);
   const latest = useCallback(<T extends Msg>(messages: Msg[], test: (m: Msg) => m is T): T | null => {
@@ -143,6 +141,9 @@ function SbpChatSession({ userId }: Props) {
       }
       chat.push({ id: newId(), role: "assistant", kind: "result", result: { type: "compare", form: next, result: data as SbpResult }, inputs: {} });
       setCollapsed(true);
+      setDocFor(null);
+      setDocTab("assessment");
+      if (isWideNow()) setDocOpen(true);
     } catch {
       chat.push({ id: newId(), role: "assistant", kind: "notice", tone: signal.aborted ? "info" : "error", text: signal.aborted ? RUN_STOPPED : `${CHAT_ERRORS.offline} Your answers are still above.` });
     } finally {
@@ -182,6 +183,9 @@ function SbpChatSession({ userId }: Props) {
       return;
     }
     chat.push({ id: newId(), role: "assistant", kind: "result", result: { type: "whatif", form: next, label: whatIfLabel(w), analysis }, inputs: {} });
+    setDocFor(null);
+    setDocTab("whatifs");
+    if (isWideNow()) setDocOpen(true);
   }
 
   function draftWhatIf(): SbpWhatIf | null {
@@ -233,6 +237,14 @@ function SbpChatSession({ userId }: Props) {
     setQuiz(null);
     setCollapsed(false);
     setInputError(null);
+    setDocOpen(false);
+    setDocFor(null);
+  }
+
+  function openComparison(m: CompareMsg | null, tab = "assessment") {
+    setDocFor(m && m.id !== compareMsg?.id ? m.id : null);
+    setDocTab(tab);
+    setDocOpen(true);
   }
 
   const last = [...messages].reverse().find((m) => !(m.role === "assistant" && m.kind === "notice" && m.tone !== "error"));
@@ -246,43 +258,27 @@ function SbpChatSession({ userId }: Props) {
   const currentQuestion = quiz !== null ? SBP_QUICK_QUESTIONS[quiz] : null;
 
   function compareView(m: CompareMsg) {
-    const { analysis: a, assessment: r, assessmentError } = m.result.result;
+    const { assessment: r, assessmentError } = m.result.result;
     const active = m.id === compareMsg?.id;
     return (
       <>
         <BotMessage>
           <SbpSpecialRules retirementType={m.result.form.retirementType} formerSpouse={m.result.form.formerSpouse} />
-          <p className="font-semibold">What each option costs and pays</p>
-          <p className="text-[var(--muted)]">In today&apos;s dollars. SBP premiums and the survivor payment both rise with the yearly cost-of-living adjustment.</p>
-          <SbpNumbers a={a} />
-        </BotMessage>
-        <BotMessage>
           {r ? (
             <>
               <p className="text-base font-bold leading-snug">{r.best_fit_option}</p>
               <p>{r.snapshot}</p>
               {r.missing_information.length > 0 && <Bullets title="This is provisional" items={r.missing_information} />}
-              <div className="grid gap-2">
-                <Fold title="Why it fits">
-                  <Bullets title="" items={r.why_it_fits} />
-                </Fold>
-                <Fold title="What could make this wrong">
-                  <Bullets title="" items={r.main_risks} />
-                </Fold>
-                <Fold title="Alternatives">
-                  <Bullets title="" items={sbpAlternativesText(r)} />
-                </Fold>
-                <Fold title="What to do next">
-                  <Bullets title="" items={r.next_steps} />
-                </Fold>
-                <Fold title="Read this">
-                  <SbpReadThis a={a} />
-                </Fold>
-              </div>
             </>
           ) : (
             <p className="tool-text-error">The numbers are ready, but the written assessment did not generate. {assessmentError ?? "Try again in a moment."}</p>
           )}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-primary !min-h-9 !px-3 !py-1 text-xs" onClick={() => openComparison(m, r ? "assessment" : "numbers")}>
+              <PanelRight size={13} aria-hidden="true" />
+              See the numbers and why
+            </button>
+          </div>
         </BotMessage>
         {active && (
           <BotMessage>
@@ -328,15 +324,13 @@ function SbpChatSession({ userId }: Props) {
         <p>
           <span className="font-semibold">What if:</span> {m.result.label}
         </p>
-        <SbpNumbers a={m.result.analysis} />
         <p className="text-xs text-[var(--muted)]">Calculated here at once. The written assessment above is for your original answers.</p>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            className="btn btn-secondary !min-h-9 !px-3 !py-1 text-xs"
-            disabled={working}
-            onClick={() => void compare(m.result.form)}
-          >
+          <button type="button" className="btn btn-primary !min-h-9 !px-3 !py-1 text-xs" onClick={() => openComparison(null, "whatifs")}>
+            <PanelRight size={13} aria-hidden="true" />
+            Compare the numbers
+          </button>
+          <button type="button" className="btn btn-secondary !min-h-9 !px-3 !py-1 text-xs" disabled={working} onClick={() => void compare(m.result.form)}>
             <Scale size={13} aria-hidden="true" />
             Get a written assessment for this
           </button>
@@ -345,6 +339,72 @@ function SbpChatSession({ userId }: Props) {
       </BotMessage>
     );
   }
+
+  // The panel: the comparison chosen (else the newest), its what-ifs, side by side.
+  const shownCompare = (docFor ? (messages.find((m): m is CompareMsg => m.id === docFor && isCompare(m)) ?? null) : null) ?? compareMsg;
+  const shownAt = shownCompare ? messages.findIndex((m) => m.id === shownCompare.id) : -1;
+  const nextCompareAt = shownAt < 0 ? -1 : messages.findIndex((m, i) => i > shownAt && isCompare(m));
+  const whatIfs = shownAt < 0 ? [] : messages.slice(shownAt + 1, nextCompareAt < 0 ? undefined : nextCompareAt).filter(isWhatIf);
+  const shownAssessment = shownCompare?.result.result.assessment ?? null;
+  const doc: ChatDoc | null = shownCompare
+    ? {
+        open: docOpen,
+        onOpenChange: setDocOpen,
+        title: shownAssessment ? shownAssessment.best_fit_option : "Your SBP comparison",
+        tab: docTab,
+        onTab: setDocTab,
+        tabs: [
+          {
+            id: "assessment",
+            label: "Why",
+            content: shownAssessment ? (
+              <div className="chat-msg-body grid gap-4 text-sm">
+                <p>{shownAssessment.snapshot}</p>
+                <Bullets title="Why it fits" items={shownAssessment.why_it_fits} />
+                <Bullets title="What could make this wrong" items={shownAssessment.main_risks} />
+                <Bullets title="Alternatives" items={sbpAlternativesText(shownAssessment)} />
+                <Bullets title="What to do next" items={shownAssessment.next_steps} />
+                <SbpReadThis a={shownCompare.result.result.analysis} />
+              </div>
+            ) : (
+              <p className="tool-text-error text-sm">The written assessment did not generate. {shownCompare.result.result.assessmentError ?? "Try again in a moment."}</p>
+            ),
+          },
+          {
+            id: "numbers",
+            label: "Numbers",
+            content: (
+              <div className="grid gap-3 text-sm">
+                <p className="text-[var(--muted)]">In today&apos;s dollars. SBP premiums and the survivor payment both rise with the yearly cost-of-living adjustment.</p>
+                <SbpNumbers a={shownCompare.result.result.analysis} />
+              </div>
+            ),
+          },
+          ...(whatIfs.length
+            ? [
+                {
+                  id: "whatifs",
+                  label: `What-ifs (${whatIfs.length})`,
+                  content: (
+                    <div className="grid gap-5 text-sm">
+                      {whatIfs.map((w) => (
+                        <section key={w.id} className="grid gap-2">
+                          <p className="font-semibold">What if: {w.result.label}</p>
+                          <SbpNumbers a={w.result.analysis} />
+                        </section>
+                      ))}
+                    </div>
+                  ),
+                },
+              ]
+            : []),
+        ],
+      }
+    : null;
+  const status: ChatStatus | null =
+    compareMsg && compareMsg.result.result.assessment
+      ? { label: <strong>{compareMsg.result.result.assessment.best_fit_option}</strong>, action: "Open", onClick: () => openComparison(null) }
+      : null;
 
   function localView(m: Extract<Msg, { kind: "text" }>) {
     const live = m.id === lastLocalId;
@@ -396,7 +456,7 @@ function SbpChatSession({ userId }: Props) {
   }
 
   return (
-    <ChatPage title="SBP Decision Advisor" line="The Survivor Benefit Plan, with your real numbers." classicHref="/app/tools/sbp-advisor?view=classic" notice={<DecisionNotice tool="sbp" />} actions={{ canExport, canSave: false, exporting, onDownload: () => void exportChat(), onSave: () => undefined, onNew: newChat }}>
+    <ChatPage title="SBP Decision Advisor" line="The Survivor Benefit Plan, with your real numbers." classicHref="/app/tools/sbp-advisor?view=classic" notice={<DecisionNotice tool="sbp" />} status={status} doc={doc} actions={{ canExport, canSave: false, exporting, onDownload: () => void exportChat(), onSave: () => undefined, onNew: newChat }}>
 
       {/* ── The essentials, and everything else in More details ── */}
       <section className="chat-inputs grid gap-3" aria-label="Your answers">

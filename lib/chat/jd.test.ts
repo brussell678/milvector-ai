@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import mammoth from "mammoth";
-import { EMPTY_JD_CONTEXT, jdContext, jdHeadline, jdPayload, jdSuggestions, NO_MASTER, POSTING_CONTEXT_CHARS, resumeHandoff, spotPosting, type JdInput, type JdResult } from "@/lib/chat/jd";
+import { EMPTY_JD_CONTEXT, jdContext, jdFitLine, jdHeadline, jdPayload, jdSuggestions, NO_MASTER, POSTING_CONTEXT_CHARS, resumeHandoff, spotPosting, type JdInput, type JdResult } from "@/lib/chat/jd";
 import { jdTranscript } from "@/lib/chat/jd-transcript";
 import { JdContextSchema } from "@/lib/chat/schemas";
 import { transcriptText } from "@/lib/chat/transcript";
@@ -162,5 +162,22 @@ describe("JD Decoder transcript", () => {
     const { value } = await mammoth.extractRawText({ buffer: await renderTranscriptDocx(t, "2026-11-23") });
     expect(value).toContain("Readiness Program Manager at Acme");
     expect(value).toContain("From your master: Led 40 Marines");
+  });
+});
+
+describe("jdFitLine", () => {
+  const fit = (recommendation: string, mandatory: Record<string, number>) => ({ fit: { fitMap: { recommendation, counts: { mandatory, preferred: {}, conditions: 0 } } } }) as unknown as Pick<JdResult, "fit">;
+
+  it("says nothing without a fit", () => {
+    expect(jdFitLine({ fit: null })).toBeNull();
+  });
+
+  it("gives the verdict and the required count, strong and met both covered", () => {
+    expect(jdFitLine(fit("apply", { strong: 3, met: 2, partial: 0, gap: 0 }))).toBe("worth applying. You cover 5 of 5 required.");
+    expect(jdFitLine(fit("stretch", { strong: 1, met: 2, partial: 2, gap: 2 }))).toBe("a stretch worth weighing. You cover 3 of 7 required, 2 partly.");
+  });
+
+  it("gives the verdict alone when the posting lists nothing required", () => {
+    expect(jdFitLine(fit("pass", {}))).toBe("probably not this one.");
   });
 });

@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Shorter chats, full answers one tap away {improvement} {draft}
+The Job Description Decoder, VA Rating Navigator, and SBP Decision Advisor now keep the conversation short. Each answer is a quick summary in the chat, and the full detail (your fit, what the job wants, each condition's analysis, the SBP numbers and what-ifs) opens beside the chat on a computer or full screen on your phone.
+
 ## A simpler AI Tools page {improvement} {draft}
 Paste a job link or posting at the top of AI Tools and pick what to do with it, or type your MOS to see where you fit. Below it: the three tools for where you are in your transition, every job you are going after with its status, and every tool sorted by the moment you need it.
 
