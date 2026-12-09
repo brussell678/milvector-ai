@@ -1738,6 +1738,52 @@ summary:focus-visible,
   outline-offset: 2px;
 }
 
+/* ─── Job intake (components/chat/posting-intake.tsx) ─────────────── */
+
+.intake-preview {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/* The way chosen is outlined, not solid: the solid action is the one that reads it. */
+.intake-way[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.intake-shot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: 13px;
+}
+
+.intake-shot button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.intake-shot button:hover {
+  background: var(--line-soft);
+}
+
 /* ─── Document panel (components/chat/doc-panel.tsx) ──────────────── */
 /* What a chat tool builds. Wide: a panel on the right, and the conversation
    and header slide from the center to make room. Narrower: over the

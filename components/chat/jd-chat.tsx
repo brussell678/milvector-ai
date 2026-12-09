@@ -7,6 +7,7 @@ import { BotMessage } from "@/components/chat/bot-message";
 import { ChatShell } from "@/components/chat/chat-shell";
 import { ChatPage } from "@/components/chat/chat-page";
 import { ChatText } from "@/components/chat/chat-text";
+import { PostingIntake, type IntakeStart } from "@/components/chat/posting-intake";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage } from "@/components/chat/use-chat-session";
 import { FitMapView } from "@/components/tools/fit-map-view";
 import { JobLinkField, postingSummary, readPostingFromLink, type LoadedPosting } from "@/components/tools/job-link-field";
@@ -14,6 +15,7 @@ import { LoadingBlock } from "@/components/tools/loading-block";
 import { MasterResumePicker, originLine } from "@/components/tools/master-resume-picker";
 import { EMPTY_JD_CONTEXT, jdContext, jdHeadline, jdPayload, jdSuggestions, NO_MASTER, spotPosting, type JdInput, type JdResult } from "@/lib/chat/jd";
 import { jdTranscript } from "@/lib/chat/jd-transcript";
+import { NOT_A_POSTING } from "@/lib/jobs/posting-check";
 import { CHAT_MESSAGE_CHARS } from "@/lib/chat/tools";
 import type { MasterOption } from "@/lib/master-resume";
 
@@ -92,7 +94,7 @@ function Keywords({ keywords }: { keywords: string[] }) {
 }
 
 // D12: the summary and the fit open, everything else folded in one card.
-function DecodeView({ result, input }: { result: JdResult; input: JdInput }) {
+function DecodeView({ result, input, onWrongJob }: { result: JdResult; input: JdInput; onWrongJob?: () => void }) {
   const wants = result.top_must_have_signals.length + result.hard_requirements.length + result.soft_requirements.length + result.implied_expectations.length;
   const prep = result.interview_focus_areas.length + result.likely_interview_questions.length + result.clarifying_questions.length;
   const handoff = result.runId ? `/app/tools/resume-targeter?jd=${result.runId}` : "/app/tools/resume-targeter";
@@ -202,6 +204,11 @@ function DecodeView({ result, input }: { result: JdResult; input: JdInput }) {
           <Link href={handoff} className="btn btn-primary !min-h-9 w-fit !px-3 !py-1 text-xs">
             Build a resume for this job
           </Link>
+          {onWrongJob && (
+            <button type="button" className="w-fit text-xs font-semibold text-[var(--accent)] underline" onClick={onWrongJob}>
+              Not the right job?
+            </button>
+          )}
         </div>
       </BotMessage>
     </>
@@ -234,6 +241,8 @@ function JdChatSession({ userId }: Props) {
   const [changingMaster, setChangingMaster] = useState(false);
   const [exporting, setExporting] = useState<"download" | "save" | null>(null);
   const [focusKey, setFocusKey] = useState(0);
+  // Getting the job in, when a link fails or is not the job (Phase 3a).
+  const [intake, setIntake] = useState<{ id: number; start: IntakeStart } | null>(null);
 
   const extra = useMemo<Extra>(() => ({ form, collapsed }), [form, collapsed]);
   const latestResult = useCallback((messages: Msg[]) => {
@@ -264,13 +273,21 @@ function JdChatSession({ userId }: Props) {
     setFromLink(null);
   }
 
-  async function decode(next: Form) {
+  // The intake card at the end of the conversation, scrolled to.
+  function askForPosting(start: IntakeStart) {
+    setIntake((prev) => ({ id: (prev?.id ?? 0) + 1, start }));
+    setFocusKey((k) => k + 1);
+  }
+
+  // given: a posting the member confirmed in the intake card.
+  async function decode(next: Form, given: LoadedPosting | null = null) {
     if (working) return;
+    setIntake(null);
     setInputError(null);
     setLinkError(null);
     setForm(next);
     let postingText = next.posting;
-    let loaded: LoadedPosting | null = null;
+    let loaded: LoadedPosting | null = given;
     if (!postingText.trim() && !next.link.trim()) {
       setCollapsed(false);
       setInputError("Paste the job posting's link, or the whole posting, then tap Decode.");
@@ -291,10 +308,12 @@ function JdChatSession({ userId }: Props) {
       }
       if (!read.ok) {
         chat.setBusy(null);
-        setLinkError(read.error);
-        setCollapsed(false);
-        chat.push({ id: newId(), role: "assistant", kind: "notice", tone: "error", text: read.error });
-        return;
+        return askForPosting({ stage: "rescue", lead: read.error });
+      }
+      // A read that looks off is shown to the member before any run.
+      if (read.posting.check?.looksOff) {
+        chat.setBusy(null);
+        return askForPosting({ stage: "confirm", posting: read.posting, reasons: read.posting.check.reasons });
       }
       loaded = read.posting;
       postingText = read.posting.text;
@@ -318,6 +337,7 @@ function JdChatSession({ userId }: Props) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (data.code === NOT_A_POSTING) return askForPosting({ stage: "rescue", lead: String(data.error) });
         chat.push({ id: newId(), role: "assistant", kind: "notice", tone: "error", text: typeof data.error === "string" ? data.error : `${CHAT_ERRORS.friendly} Your posting is still above.` });
         return;
       }
@@ -367,6 +387,7 @@ function JdChatSession({ userId }: Props) {
   function newChat() {
     if (messages.length > 0 && !window.confirm("Start a new chat? This one is cleared from this device. Download or save it first if you want to keep it.")) return;
     chat.reset();
+    setIntake(null);
     setForm(EMPTY_FORM);
     setFromLink(null);
     setCollapsed(false);
@@ -500,7 +521,15 @@ function JdChatSession({ userId }: Props) {
               </p>
             );
           }
-          if (m.kind === "result") return <DecodeView key={m.id} result={m.result} input={m.inputs} />;
+          if (m.kind === "result")
+            return (
+              <DecodeView
+                key={m.id}
+                result={m.result}
+                input={m.inputs}
+                onWrongJob={m.inputs.link && m.id === result?.id && !intake && !working ? () => askForPosting({ stage: "rescue", lead: "Not the job you meant? Give me the right posting." }) : undefined}
+              />
+            );
           const offer = m.local ? (m.run ?? null) : null;
           return (
             <BotMessage key={m.id}>
@@ -538,6 +567,19 @@ function JdChatSession({ userId }: Props) {
             </BotMessage>
           );
         })}
+
+        {intake && (
+          <PostingIntake
+            key={intake.id}
+            start={intake.start}
+            onUse={(p) => {
+              if (p.url) setFromLink(p);
+              void decode({ link: form.link, posting: p.text, pasting: true }, p);
+            }}
+            onClose={() => setIntake(null)}
+            disabled={working}
+          />
+        )}
 
         {busy?.kind === "run" && <LoadingBlock task={busy.label} detail={busy.detail} />}
       </ChatShell>

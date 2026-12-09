@@ -8,6 +8,7 @@ import { ChatShell } from "@/components/chat/chat-shell";
 import { ChatPage, type ChatStatus } from "@/components/chat/chat-page";
 import { isWideNow, type ChatDoc } from "@/components/chat/doc-panel";
 import { LineDeck } from "@/components/chat/line-deck";
+import { PostingIntake, type IntakeStart } from "@/components/chat/posting-intake";
 import { ChatText } from "@/components/chat/chat-text";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage, type StoredChat } from "@/components/chat/use-chat-session";
 import { FitMapView } from "@/components/tools/fit-map-view";
@@ -18,6 +19,7 @@ import { CorrectionsList } from "@/components/tools/resume-review";
 import { ResumePreview } from "@/components/tools/resume-preview";
 import { LEVEL, PasteCheck } from "@/components/tools/targeted-resume-builder";
 import { spotPosting } from "@/lib/chat/jd";
+import { NOT_A_POSTING } from "@/lib/jobs/posting-check";
 import { EMPTY_RESUME_CONTEXT, jobHeadline, resumeBody, resumeContext, resumeSuggestions, type ResumeChatContext, type ResumeJob, type ResumeResult, type ResumeRun } from "@/lib/chat/resume";
 import { resumeTranscript } from "@/lib/chat/resume-transcript";
 import { CHAT_MESSAGE_CHARS } from "@/lib/chat/tools";
@@ -119,6 +121,8 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   const [building, setBuilding] = useState(false);
   // The line chosen in the line check, for one resume; otherwise the next to check.
   const [picked, setPicked] = useState<{ build: string; index: number } | null>(null);
+  // Getting the job in, when a link fails or is not the job (Phase 3a).
+  const [intake, setIntake] = useState<{ id: number; start: IntakeStart } | null>(null);
 
   const extra = useMemo<Extra>(() => ({ form, collapsed, savedCorrections }), [form, collapsed, savedCorrections]);
   const latest = useCallback(<T extends Msg>(messages: Msg[], test: (m: Msg) => m is T): T | null => {
@@ -170,19 +174,33 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
     setFromLink(null);
   }
 
-  const post = async <T,>(body: unknown, signal: AbortSignal): Promise<{ ok: true; data: T } | { ok: false; error: string }> => {
+  const post = async <T,>(body: unknown, signal: AbortSignal): Promise<{ ok: true; data: T } | { ok: false; error: string; code?: string }> => {
     try {
       const res = await fetch("/api/tools/targeted-resume", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) return { ok: false, error: typeof data.error === "string" ? data.error : CHAT_ERRORS.friendly };
+      if (!res.ok) return { ok: false, error: typeof data.error === "string" ? data.error : CHAT_ERRORS.friendly, code: typeof data.code === "string" ? data.code : undefined };
       return { ok: true, data: data as T };
     } catch {
       return { ok: false, error: signal.aborted ? RUN_STOPPED : CHAT_ERRORS.offline };
     }
   };
 
+  // The intake card at the end of the conversation, scrolled to.
+  function askForPosting(start: IntakeStart) {
+    setIntake((prev) => ({ id: (prev?.id ?? 0) + 1, start }));
+    setFocusKey((k) => k + 1);
+  }
+
+  // The member said this is the job: fill it in and check the fit.
+  function usePosting(p: LoadedPosting) {
+    setIntake(null);
+    if (p.url) setFromLink(p);
+    void checkFit({ ...form, posting: p.text, jobTitle: p.title ?? form.jobTitle, company: p.company ?? form.company });
+  }
+
   async function checkFit(next: Form) {
     if (working) return;
+    setIntake(null);
     setInputError(null);
     setLinkError(null);
     setForm(next);
@@ -206,10 +224,9 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
       const read = await readPostingFromLink(next.link);
       chat.setBusy(null);
       if (signal.aborted) return;
-      if (!read.ok) {
-        setLinkError(read.error);
-        return fail(read.error);
-      }
+      if (!read.ok) return askForPosting({ stage: "rescue", lead: read.error });
+      // A read that looks off is shown to the member before any run.
+      if (read.posting.check?.looksOff) return askForPosting({ stage: "confirm", posting: read.posting, reasons: read.posting.check.reasons });
       fresh = { jobTitle: next.jobTitle.trim() || read.posting.title || "", company: next.company.trim() || read.posting.company || "", posting: read.posting.text };
       setFromLink(read.posting);
       setForm({ ...next, ...fresh });
@@ -225,6 +242,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
     const res = await post<FitResult>(resumeBody("fit", job), signal);
     chat.setBusy(null);
     if (!res.ok) {
+      if (res.code === NOT_A_POSTING) return askForPosting({ stage: "rescue", lead: res.error });
       chat.push({ id: newId(), role: "assistant", kind: "notice", tone: signal.aborted ? "info" : "error", text: res.error });
       return;
     }
@@ -314,6 +332,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   function newChat() {
     if (messages.length > 0 && !window.confirm("Start a new chat? This one is cleared from this device. Your built resumes stay in My Files.")) return;
     chat.reset();
+    setIntake(null);
     setDocOpen(false);
     setPicked(null);
     setForm(EMPTY_FORM);
@@ -550,6 +569,11 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
             )}
           </div>
           <p className="text-xs text-[var(--muted)]">Building takes one to two minutes and uses 1 of today&apos;s runs.</p>
+          {msg.inputs.job?.link && msg.id === fitMsg?.id && !intake && (
+            <button type="button" className="w-fit text-xs font-semibold text-[var(--accent)] underline" disabled={working} onClick={() => askForPosting({ stage: "rescue", lead: "Not the job you meant? Give me the right posting." })}>
+              Not the right job?
+            </button>
+          )}
         </BotMessage>
       </>
     );
@@ -824,6 +848,8 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
             </BotMessage>
           );
         })}
+
+        {intake && <PostingIntake key={intake.id} start={intake.start} askTitle onUse={usePosting} onClose={() => setIntake(null)} disabled={working} />}
 
         {busy?.kind === "run" && <LoadingBlock task={busy.label} detail={busy.detail} />}
       </ChatShell>

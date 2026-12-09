@@ -102,16 +102,29 @@ Gate: Brandon walks the preview on his phone (the scroll trap he hit) and merges
 
 ### Phase 3: History on the account, and jobs
 
-- **First, job intake: no run is spent on text that is not the job** (decided 2026-12-08, after a Lever apply link fed the fit and build 699 characters of header and notice). For the Targeted Resume Builder and the JD Decoder, which share the link reader:
-  - A link that is read and looks off shows what was read (title, company, location, the first duties and requirements, its length) with "Yes, this is the job" and "That's not it". Looks off, with no AI: no JobPosting data, or no duty or requirement wording, or no title, or sign-in or cookie wording, or few words. A link that reads cleanly goes straight on, and its card still carries a quiet "Not the right job?".
-  - A link that cannot be read (LinkedIn, a site that refuses tools, a thin page) or "That's not it" offers the next way in, in the conversation: paste the text, or add screenshots of the posting. Screenshots are read by one image call per posting (new to the app; costs more than text), and are the phone's way past LinkedIn.
-  - A fit that finds no duties or requirements stops before any build, says so, and gives the run back.
-  - The confirmed posting is what the job record (0050) keeps, so every later tool starts from it.
-- Migration 0050 and its fallback (section 5).
+Split into three parts, each with its own gate (Brandon, 2026-12-08): one gate at the end of all of it was too large a walk.
+
+#### Phase 3a: Job intake (no migration)
+
+No run is spent on text that is not the job. Decided 2026-12-08, after a Lever apply link fed the fit and build 699 characters of header and notice. For the Targeted Resume Builder and the JD Decoder, which share the link reader:
+
+- A link that is read and looks off shows what was read (title, company, location, the first lines, its length) with "Yes, this is the job" and "That's not it". Looks off, by plain rules (`lib/jobs/posting-check.ts`): few duty or requirement words, no title, sign-in or cookie wording on a page with no posting data, under 250 words, or a short page with no posting data. A clean read goes straight on, and the result carries a quiet "Not the right job?".
+- A link that cannot be read (LinkedIn, a site that refuses tools, a thin page) or "That's not it" offers the next way in, in the conversation: paste the text, or add up to 4 screenshots. Screenshots are shrunk on the phone, read by one image call (`POSTING_IMAGE_MODEL`, else `TOOLS_MODEL`), and not kept. A read is logged with `_intake`: not one of the day's runs, capped at 8 a day.
+- The fit and the decode prompts first say whether the text is a job posting. When it is not, the run stops, says what the text is instead, and is given back (logged with `_refunded`, which the daily count skips), up to 3 refunds a day because the AI was still paid for.
+- Gate: on a phone, a LinkedIn link and an apply link each end in a fit or decode on the real posting, by paste and by screenshots.
+
+#### Phase 3b: History on the account (migration 0050)
+
+- Migration 0050 and its fallback (section 5). The confirmed posting is what the job record keeps.
 - Conversations saved to the account and listed under "Pick up where you left off" and in the sidebar.
-- A conversation about a job ties to it; the JD Decoder's posting and fit and the built resume carry into the Targeted Resume Builder and the Interview Strategist.
-- The My Plan check-off with Undo (decision 11).
 - Gate: start on desktop, continue on the phone; Brandon runs 0050 before the gate walk, and the build is checked both before and after it runs.
+
+#### Phase 3c: One job across the tools
+
+- A conversation about a job ties to it; the JD Decoder's posting and fit and the built resume carry into the Targeted Resume Builder and the Interview Strategist.
+- Job status set from what the member does (Q3).
+- The My Plan check-off with Undo (decision 11).
+- Gate: one job carried from the JD Decoder to a built resume to the Interview Strategist with no pasting.
 
 ### Phase 4: The AI Tools page
 
