@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountChatGate } from "@/components/chat/account-chat-gate";
 import { FormEvent, Fragment, useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ClipboardPaste, Download, ExternalLink, FileText, Hammer, Lock, PanelRight, Search } from "lucide-react";
@@ -67,19 +68,23 @@ function Fold({ title, count, children }: { title: string; count?: number; child
   );
 }
 
-type Props = { userId: string; initialTitle: string; initialPosting: string; initialFit: SavedFit | null; initialReview: SavedBuild | null };
+type Props = { userId: string; initialTitle: string; initialPosting: string; initialFit: SavedFit | null; initialReview: SavedBuild | null; open: string | null };
 
-// The chat is kept in the browser, so it renders once the browser is ready.
+// The chat is kept in the browser, so it renders once the browser is ready and
+// knows which chat to open (this device's, or one saved on the account).
 export function ResumeChat(props: Props) {
   const ready = useBrowserReady();
-  if (!ready) {
-    return (
-      <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master." classicHref="/app/tools/resume-targeter?view=classic">
-        <section className="chat-inputs min-h-24" aria-hidden="true" />
-      </ChatPage>
-    );
-  }
-  return <ResumeChatSession {...props} />;
+  const frame = (
+    <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master." classicHref="/app/tools/resume-targeter?view=classic">
+      <section className="chat-inputs min-h-24" aria-hidden="true" />
+    </ChatPage>
+  );
+  if (!ready) return frame;
+  return (
+    <AccountChatGate key={props.open ?? ""} tool="resume_targeter" userId={props.userId} open={props.open} placeholder={frame}>
+      <ResumeChatSession {...props} />
+    </AccountChatGate>
+  );
 }
 
 function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, initialReview }: Props) {
@@ -141,6 +146,10 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
       const build: BuildMsg | null = latest(current, isBuild);
       const job: ResumeJob | null = build?.inputs.job ?? fit?.inputs.job ?? null;
       return job ? resumeContext(job, fit?.result.fit ?? null, build ? { built: build.result.built, review: build.result.review } : null) : EMPTY_RESUME_CONTEXT;
+    },
+    title: (all) => {
+      const job = latest(all, isBuild)?.inputs.job ?? latest(all, isFit)?.inputs.job;
+      return job ? jobHeadline(job) : "";
     },
   });
   const { messages, busy } = chat;
@@ -330,7 +339,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   }
 
   function newChat() {
-    if (messages.length > 0 && !window.confirm("Start a new chat? This one is cleared from this device. Your built resumes stay in My Files.")) return;
+    if (messages.length > 0 && !chat.onAccount && !window.confirm("Start a new chat? This one is cleared from this device. Your built resumes stay in My Files.")) return;
     chat.reset();
     setIntake(null);
     setDocOpen(false);

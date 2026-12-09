@@ -8,6 +8,7 @@ import { generateJson } from "@/lib/llm/client";
 import { promptJdDecoder } from "@/lib/llm/prompts";
 import { getEnv } from "@/lib/env";
 import { loadChosenMaster, MASTER_PROBLEM } from "@/lib/resume-source";
+import { saveJob } from "@/lib/jobs/save-job";
 import { citedLines, masterInfo, openCorrectionList, runFitCheck, structureChosen, type SavedFit } from "@/lib/resume/fit-check";
 
 // The JD Decoder: the posting analysis, and beside it the same fit check the
@@ -134,7 +135,10 @@ async function handlePOST(req: Request) {
     .select("id")
     .single();
 
-  return NextResponse.json({ ...normalized, fit: outcome.fit, fitNote: outcome.note, runId: runData?.id ?? null });
+  // A real posting: kept with the member's jobs (Phase 3b).
+  const jobId = await saveJob(supabase, userId, { title: normalized.job_title, link: parsed.data.link, posting: jobDescriptionText });
+
+  return NextResponse.json({ ...normalized, fit: outcome.fit, fitNote: outcome.note, runId: runData?.id ?? null, jobId });
 }
 
 export const POST = authReplies(handlePOST);

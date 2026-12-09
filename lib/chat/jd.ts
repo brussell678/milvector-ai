@@ -34,8 +34,8 @@ export type JdOffer = { link?: string; posting?: string };
 export const NO_MASTER = "no_master";
 
 /** The body /api/tools/jd-decoder takes. */
-export function jdPayload(postingText: string): { jobDescriptionText: string } {
-  return { jobDescriptionText: postingText };
+export function jdPayload(postingText: string, link?: string | null): { jobDescriptionText: string; link?: string } {
+  return link ? { jobDescriptionText: postingText, link } : { jobDescriptionText: postingText };
 }
 
 // A posting pasted whole is long; a question is short. Between the two, the

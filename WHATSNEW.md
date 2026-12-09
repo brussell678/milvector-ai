@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Your chats follow you to any device {new} {draft}
+Chats in the MOS Translator, JD Decoder, and Targeted Resume Builder now save to your account as you go. Start on your computer and pick up on your phone, find older chats under "Pick up where you left off" on the AI Tools page, and start a new chat without losing the last one. Chats are kept for 90 days after you last use them, and you can delete any of them sooner. VA and SBP chats are never saved to your account.
+
 ## Can't link the job? Send screenshots {new} {draft}
 In the Targeted Resume Builder and the JD Decoder, a LinkedIn link or a page we can't read no longer stops you: paste the posting or add a few screenshots of it, and we read them for you. If what a link gives us doesn't look like the job, we show you first, and a run spent on text that turns out not to be a posting doesn't count toward your day.
 

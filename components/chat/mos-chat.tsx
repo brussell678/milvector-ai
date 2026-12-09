@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountChatGate } from "@/components/chat/account-chat-gate";
 import { FormEvent, useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { MessageCircleQuestion, Play } from "lucide-react";
@@ -103,20 +104,24 @@ function ResultView({ result, onAsk, disabled }: { result: MosResult; onAsk: (q:
   );
 }
 
-type Props = { userId: string; initialMos: string; welcome: boolean };
+type Props = { userId: string; initialMos: string; welcome: boolean; open: string | null };
 
-// The chat is kept in the browser, so it renders once the browser is ready;
+// The chat is kept in the browser, so it renders once the browser is ready and
+// knows which chat to open (this device's, or one saved on the account);
 // until then, the page frame holds its place.
 export function MosChat(props: Props) {
   const ready = useBrowserReady();
-  if (!ready) {
-    return (
-      <ChatPage title="MOS Translator" line="Your military experience, in civilian jobs." classicHref="/app/tools/mos-translator?view=classic">
-        <section className="chat-inputs min-h-24" aria-hidden="true" />
-      </ChatPage>
-    );
-  }
-  return <MosChatSession {...props} />;
+  const frame = (
+    <ChatPage title="MOS Translator" line="Your military experience, in civilian jobs." classicHref="/app/tools/mos-translator?view=classic">
+      <section className="chat-inputs min-h-24" aria-hidden="true" />
+    </ChatPage>
+  );
+  if (!ready) return frame;
+  return (
+    <AccountChatGate key={props.open ?? ""} tool="mos_translator" userId={props.userId} open={props.open} placeholder={frame}>
+      <MosChatSession {...props} />
+    </AccountChatGate>
+  );
 }
 
 function MosChatSession({ userId, initialMos, welcome }: Props) {
@@ -145,6 +150,10 @@ function MosChatSession({ userId, initialMos, welcome }: Props) {
     userId,
     extra,
     initial: stored,
+    title: (all) => {
+      const last = latestResult(all);
+      return last ? mosSummary(last.inputs) : "";
+    },
     context: () => {
       const result = latestResult(chat.messages);
       return {
@@ -207,7 +216,7 @@ function MosChatSession({ userId, initialMos, welcome }: Props) {
   }
 
   function newChat() {
-    if (messages.length > 0 && !window.confirm("Start a new chat? This one is cleared from this device. Download or save it first if you want to keep it.")) return;
+    if (messages.length > 0 && !chat.onAccount && !window.confirm("Start a new chat? This one is cleared from this device. Download or save it first if you want to keep it.")) return;
     chat.reset();
     setLastInputs(null);
     setCollapsed(false);

@@ -2862,6 +2862,22 @@ summary:focus-visible,
   color: var(--accent);
 }
 
+/* Recent chats under the tools (AI Tools Phase 3b). */
+.ws-recent-label {
+  margin: 6px 0 2px;
+  padding: 0 12px 0 42px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ws-recent-link {
+  display: flex;
+  min-width: 0;
+}
+
 .ws-divider {
   height: 1px;
   margin: 12px 10px;
@@ -4932,4 +4948,109 @@ button.plan-check::after {
 .already-done-actions {
   display: flex;
   justify-content: flex-end;
+}
+
+/* Saved chats on the AI Tools page (AI Tools Phase 3b). */
+.saved-chats {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .saved-chats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.saved-chat {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.saved-chat-open {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 10px 0 0 10px;
+}
+
+.saved-chat-open:hover {
+  background: var(--surface);
+}
+
+.saved-chat-title {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-chat-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.saved-chat-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  border-left: 1px solid var(--line-soft);
+  border-radius: 0 10px 10px 0;
+  color: var(--muted);
+}
+
+.saved-chat-delete:hover {
+  background: var(--surface);
+  color: #c43d3d;
+}
+
+.saved-chat-delete:disabled {
+  opacity: 0.5;
+}
+
+/* A saved chat that could not be opened (?c=): above the reply box until dismissed. */
+.chat-gate-note {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: min(calc(100vw - 32px), 28rem);
+  padding: 12px 8px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  font-size: 14px;
+  transform: translateX(-50%);
+}
+
+.chat-gate-note p {
+  flex: 1;
+  margin: 0;
+}
+
+.chat-gate-note button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 8px;
+  color: var(--muted);
 }

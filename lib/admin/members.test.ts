@@ -15,7 +15,7 @@ describe("what clearing covers", () => {
 
   it("clears the approved tables and never the card, Community, or account tables", () => {
     expect([...CLEARED_TABLES].sort()).toEqual(
-      ["documents", "linkedin_profiles", "master_corrections", "master_resume_structures", "resume_artifacts", "retirement_invites", "tool_runs", "transition_task_completions"].sort(),
+      ["documents", "jobs", "linkedin_profiles", "master_corrections", "master_resume_structures", "resume_artifacts", "retirement_invites", "tool_conversations", "tool_runs", "transition_task_completions"].sort(),
     );
     for (const kept of ["business_cards", "business_card_leads", "message_board_posts", "profiles", "feedback", "library_submissions", "tool_acknowledgments"]) {
       expect(CLEARED_TABLES as readonly string[]).not.toContain(kept);
@@ -28,6 +28,9 @@ describe("what clearing covers", () => {
       expect(privacy).toContain(phrase);
     }
     expect(CLEARED_LIST).toContain("your Timeline progress");
+    // Saved chats: 90 days on the account; the VA and SBP chats never (Phase 3b).
+    expect(privacy).toContain("kept on your account for 90 days after you last use them");
+    expect(privacy).toContain("VA Rating Navigator and SBP Decision Advisor chats are never kept on your account");
   });
 });
 

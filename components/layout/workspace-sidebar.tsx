@@ -7,6 +7,7 @@ import { ChevronRight, LogOut } from "lucide-react";
 import { ALL_TOOLS_HREF, navItem, toolMatches, visibleNavItems, type NavItem, type NavTool } from "@/lib/nav";
 import { setStoredValue, useStoredValue } from "@/lib/use-stored-value";
 import { ThemeToggleIcon } from "@/components/layout/workspace-theme-toggle";
+import { SidebarRecentChats } from "@/components/chat/saved-chats";
 
 // The desktop workspace nav: a fixed 248px column that scrolls on short
 // screens, so Sign out never falls off the bottom. Navigation is drawn as
@@ -132,6 +133,7 @@ export function WorkspaceSidebar({ isAdmin, unreadBoardNotifications, tools, dis
             </Link>
           </li>
         </ul>
+        {toolsOpen ? <SidebarRecentChats /> : null}
 
         {main.slice(1).map(link)}
         <div className="ws-divider" role="separator" />

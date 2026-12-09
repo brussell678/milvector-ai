@@ -4,11 +4,14 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { readEvents, type ChatEvent } from "@/lib/chat/stream";
 import { CHAT_TURN_CHARS, CHAT_TURNS_SENT, type ChatToolId } from "@/lib/chat/tools";
 import type { Transcript } from "@/lib/chat/transcript";
+import { conversationTitle, fitForSaving, isAccountChatTool } from "@/lib/chat/conversations";
+import { announceChatsChanged, markNewChat, newConversationId, uploadChat } from "@/components/chat/account-chats";
 
 // One chat's state, shared by every chat tool: the messages, what is working
 // right now, the follow-up stream, and the copy kept in the member's browser
 // (D3a: a refresh or a locked phone does not lose the chat; New chat clears
-// it; nothing new is kept on our side).
+// it). The MOS, JD and resume chats are also saved to the member's account
+// (docs/AI_TOOLS_PRD.md 3b): New chat starts another and keeps the old one.
 
 export type ChatMessage<Result, Run> =
   // action: a run the member started ("Translate: 0311"). paste: text never
@@ -24,9 +27,13 @@ export type ChatMessage<Result, Run> =
 
 export type Busy = { kind: "run" | "reply"; label: string; detail?: string } | null;
 
-export type StoredChat<Result, Run, Extra> = { v: 1; savedAt: number; messages: ChatMessage<Result, Run>[]; extra: Extra };
+// savedAt: when the chat last changed. cid: its id on the account. synced: the
+// account has had it at least once, so its absence there means it was deleted.
+export type StoredChat<Result, Run, Extra> = { v: 1; savedAt: number; messages: ChatMessage<Result, Run>[]; extra: Extra; cid?: string; synced?: boolean; title?: string };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+// How long the chat sits unchanged before it is sent to the account.
+const SAVE_AFTER_MS = 1500;
 const KEEP_MESSAGES = 120;
 const FRIENDLY = "Something went wrong on our end. Your chat is still here. Try again in a few seconds.";
 const OFFLINE = "That didn't go through. Check your connection and try again.";
@@ -62,6 +69,16 @@ export function readChat<Result, Run, Extra>(tool: ChatToolId, userId: string, s
   }
 }
 
+/** Put a chat in this device's long-term store, or remove it (null). */
+export function writeChat(tool: ChatToolId, userId: string, chat: StoredChat<unknown, unknown, unknown> | null) {
+  try {
+    if (chat) window.localStorage.setItem(storageKey(tool, userId), JSON.stringify(chat));
+    else window.localStorage.removeItem(storageKey(tool, userId));
+  } catch {
+    // Private browsing or a full store.
+  }
+}
+
 const subscribeNever = () => () => {};
 /** False on the server and while the page hydrates, then true: the chat renders from browser storage only then. */
 export function useBrowserReady(): boolean {
@@ -78,10 +95,26 @@ export function useChatSession<Result, Run, Extra>(args: {
   // Tool state kept with the messages (the inputs, for one).
   extra: Extra;
   storage?: ChatStorage;
+  // The chat's name in the saved-chat lists (the job, the MOS); otherwise the
+  // member's first message.
+  title?: (messages: ChatMessage<Result, Run>[]) => string;
 }) {
   const storage = args.storage ?? "local";
   const key = storageKey(args.tool, args.userId);
+  const tool = args.tool;
+  const account = storage === "local" && isAccountChatTool(tool);
   const [messages, setMessages] = useState<ChatMessage<Result, Run>[]>(() => args.initial?.messages ?? []);
+  // The chat's id on the account, and whether the account has had it.
+  const [cid, setCid] = useState<string>(() => args.initial?.cid ?? newConversationId());
+  const synced = useRef(!!args.initial?.synced);
+  // What was last written, so opening a chat does not count as using it.
+  const written = useRef<string | null>(args.initial ? JSON.stringify({ messages: args.initial.messages.slice(-KEEP_MESSAGES), extra: args.initial.extra }) : null);
+  const savedAt = useRef(args.initial?.savedAt ?? Date.now());
+  // Sending to the account: off for good once it says it is not set up (0050).
+  const accountOff = useRef(!account);
+  // Whether New chat keeps this chat (on the account): known once a save answers.
+  const [onAccount, setOnAccount] = useState(account && !!args.initial?.synced);
+  const pending = useRef<{ timer: ReturnType<typeof setTimeout>; send: (keepalive?: boolean) => void } | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const controller = useRef<AbortController | null>(null);
   const latest = useRef(messages);
@@ -91,15 +124,73 @@ export function useChatSession<Result, Run, Extra>(args: {
 
   // Kept in one place only: switching where it lives moves it, and turning
   // off "keep on this device" removes the long-term copy.
+  const naming = useRef(args.title);
   useEffect(() => {
+    naming.current = args.title;
+  });
+  useEffect(() => {
+    const title = naming.current?.(messages) ?? "";
+    const kept = messages.slice(-KEEP_MESSAGES);
+    const content = JSON.stringify({ messages: kept, extra: args.extra });
+    const changed = content !== written.current;
+    written.current = content;
+    if (changed) savedAt.current = Date.now();
     try {
       otherStore(storage).removeItem(key);
       if (messages.length === 0) storeFor(storage).removeItem(key);
-      else storeFor(storage).setItem(key, JSON.stringify({ v: 1, savedAt: Date.now(), messages: messages.slice(-KEEP_MESSAGES), extra: args.extra }));
+      else storeFor(storage).setItem(key, JSON.stringify({ v: 1, savedAt: savedAt.current, messages: kept, extra: args.extra, cid, synced: synced.current, title }));
     } catch {
       // Private browsing or a full store: the chat still works, it just is not kept.
     }
-  }, [key, messages, args.extra, storage]);
+    if (!changed || accountOff.current || messages.length === 0 || !isAccountChatTool(tool)) return;
+    // A moment after the chat stops changing (an answer still streaming keeps
+    // changing it), the account gets a copy. Leaving the page sends it at once.
+    const id = cid;
+    const send = (keepalive?: boolean) => {
+      pending.current = null;
+      const chat = { v: 1 as const, messages: fitForSaving(kept, args.extra), extra: args.extra };
+      void uploadChat({ id, tool, title: conversationTitle(chat.messages, title), chat, keepalive }).then((sent) => {
+        if (sent === "unavailable") {
+          accountOff.current = true;
+          setOnAccount(false);
+        }
+        if (sent !== "ok") return;
+        setOnAccount(true);
+        synced.current = true;
+        try {
+          const now = storeFor(storage).getItem(key);
+          const value = now ? (JSON.parse(now) as StoredChat<Result, Run, Extra>) : null;
+          if (value?.cid === id) storeFor(storage).setItem(key, JSON.stringify({ ...value, synced: true }));
+        } catch {
+          // The flag only saves a request next time.
+        }
+        announceChatsChanged();
+      });
+    };
+    if (pending.current) clearTimeout(pending.current.timer);
+    pending.current = { timer: setTimeout(() => send(), SAVE_AFTER_MS), send };
+  }, [key, messages, args.extra, storage, cid, tool]);
+
+  // A copy not yet sent goes when the page is hidden or left.
+  useEffect(() => {
+    if (!account) return;
+    const flush = () => {
+      const next = pending.current;
+      if (!next) return;
+      clearTimeout(next.timer);
+      next.send(true);
+    };
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [account]);
 
   const push = useCallback((message: ChatMessage<Result, Run>) => setMessages((prev) => [...prev, message]), []);
   const patch = useCallback(
@@ -115,11 +206,20 @@ export function useChatSession<Result, Run, Extra>(args: {
   }, []);
   const stop = useCallback(() => controller.current?.abort(), []);
 
+  // New chat: the old one stays on the account; this one gets a new id.
   const reset = useCallback(() => {
     controller.current?.abort();
+    const next = pending.current;
+    if (next) {
+      clearTimeout(next.timer);
+      next.send();
+    }
     setBusy(null);
     setMessages([]);
-  }, []);
+    synced.current = false;
+    setCid(newConversationId());
+    if (isAccountChatTool(tool)) markNewChat(tool, args.userId);
+  }, [tool, args.userId]);
 
   /**
    * Ask a follow-up question; the answer streams into a new message. between:
@@ -227,7 +327,7 @@ export function useChatSession<Result, Run, Extra>(args: {
     }
   }, [args.tool]);
 
-  return { messages, setMessages, push, patch, busy, setBusy, begin, stop, reset, ask, exportChat };
+  return { messages, setMessages, push, patch, busy, setBusy, begin, stop, reset, ask, exportChat, onAccount };
 }
 
 export const CHAT_ERRORS = { friendly: FRIENDLY, offline: OFFLINE };

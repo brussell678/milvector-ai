@@ -3,6 +3,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { toolVisible } from "@/lib/tools/preview";
 import { toolGroups, toolLabels, type ChecksState, type ToolCard } from "@/lib/tools/registry";
 import { PageHeader } from "@/components/layout/page-header";
+import { SavedChatList } from "@/components/chat/saved-chats";
+import { ACCOUNT_CHAT_TOOLS, isAccountChatTool, keptSince, RECENT_LIST, type ConversationSummary } from "@/lib/chat/conversations";
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -101,7 +103,7 @@ export default async function ToolsPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [artifactsRes, recentRunsRes, docsRes, profileRes, uploadedMasterRes] = await Promise.all([
+  const [artifactsRes, recentRunsRes, docsRes, profileRes, uploadedMasterRes, chatsRes] = await Promise.all([
     supabase
       .from("resume_artifacts")
       .select("artifact_type")
@@ -132,7 +134,19 @@ export default async function ToolsPage() {
       .eq("user_id", user.id)
       .eq("doc_type", "MASTER_RESUME")
       .eq("text_extracted", true),
+    // Chats saved on the account (migration 0050; none until it runs)
+    supabase
+      .from("tool_conversations")
+      .select("id, tool, title, updated_at")
+      .eq("user_id", user.id)
+      .in("tool", [...ACCOUNT_CHAT_TOOLS])
+      .gte("updated_at", keptSince())
+      .order("updated_at", { ascending: false })
+      .limit(RECENT_LIST),
   ]);
+  const savedChats: ConversationSummary[] = (chatsRes.data ?? [])
+    .filter((row) => isAccountChatTool(row.tool))
+    .map((row) => ({ id: row.id, tool: row.tool, title: row.title, updatedAt: row.updated_at }));
 
   const artifacts: ArtifactRow[] = artifactsRes.data ?? [];
   const recentRuns: RunRow[] = recentRunsRes.data ?? [];
@@ -155,6 +169,8 @@ export default async function ToolsPage() {
     <main className="page-shell">
 
       <PageHeader title="AI Tools" line="Every tool works from your own record. Build your master resume first; the rest build on it." actions={[{ href: "/app/tools/fitrep-bullets", label: "Build Master Resume" }, { href: "/app/documents", label: "Upload Records" }]} />
+
+      <SavedChatList userId={user.id} initial={savedChats} />
 
       {/* ── Recent Activity ────────────────────────────────────────── */}
       {recentRuns.length > 0 && (

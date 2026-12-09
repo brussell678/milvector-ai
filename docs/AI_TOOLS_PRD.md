@@ -118,6 +118,8 @@ No run is spent on text that is not the job. Decided 2026-12-08, after a Lever a
 - Migration 0050 and its fallback (section 5). The confirmed posting is what the job record keeps.
 - Conversations saved to the account and listed under "Pick up where you left off" and in the sidebar.
 - Gate: start on desktop, continue on the phone; Brandon runs 0050 before the gate walk, and the build is checked both before and after it runs.
+- As built: `jobs` (one row per job, found again by its link, else title and company, else the posting's text; status "considering") and `tool_conversations` (the browser's chat as JSON, id made in the browser). Only the MOS, JD and resume chats; VA and SBP never. Kept 90 days after last use: lists filter to 90 days and the daily retention job deletes older rows; members delete sooner from the AI Tools page. Both tables are cleared with the other transition records. The Privacy page says so.
+- The browser copy is the working copy. Opening a tool picks the newest of this device's chat and the account's (used in the last 7 days, and not from before New chat was tapped here); a chat this device never sent is sent once; a chat gone from the account is dropped here. `?c=<id>` opens a saved chat. New chat keeps the old one on the account, so it no longer warns. Before 0050 every call answers "not available" and everything works from the browser as before.
 
 #### Phase 3c: One job across the tools
 
