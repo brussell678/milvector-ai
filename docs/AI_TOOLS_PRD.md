@@ -97,7 +97,7 @@ Gate: Brandon walks the preview on his phone (the scroll trap he hit) and merges
 - The document panel (desktop) and full-screen document view (phone), with Resume, Fit, Posting and Files tabs, for the Targeted Resume Builder.
 - The compress transition when the build starts.
 - Line checks: highlighted in the resume on desktop; swipe cards on the phone; the lock and its count in the panel.
-- As built (Phase 2): one line deck for every width. A swipe or the arrows move between lines; Correct and Wrong stay buttons, because Correct says the line is true today and a flick should never say it. Tapping a highlighted line opens it in the deck. On a phone, Back closes the full-screen resume instead of leaving the tool.
+- As built (Phase 2): one line deck for every width. A swipe or the arrows move between lines; Correct and Wrong stay buttons, because Correct says the line is true today and a flick should never say it. Tapping a highlighted line opens it in the deck. On a phone, Back closes the full-screen resume instead of leaving the tool. On a phone or tablet the resume opens when the member taps (the status bar or the button in the conversation), not on its own when the build lands: it would cover the conversation (Brandon, at the gate).
 - Gate: the full Burtch Works flow on both, with a real master and posting.
 
 ### Phase 3: History on the account, and jobs

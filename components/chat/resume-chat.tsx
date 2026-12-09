@@ -112,7 +112,8 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   const [focusKey, setFocusKey] = useState(0);
   const seeded = useRef(false);
   // The resume panel: open beside the conversation on a wide screen when there
-  // is a resume, and over it on a phone when one arrives or is reopened.
+  // is a resume. On a phone it opens when tapped, or for a saved resume reopened
+  // at its review (?review=).
   const [docOpen, setDocOpen] = useState(() => !!initialReview || (isWideNow() && !!stored?.messages.some(isBuild)));
   const [docTab, setDocTab] = useState("resume");
   const [building, setBuilding] = useState(false);
@@ -253,7 +254,9 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
     chat.push({ id: newId(), role: "assistant", kind: "result", result: { type: "build", built: res.data, review: {} }, inputs: { job } });
     setPicked(null);
     setDocTab("resume");
-    setDocOpen(true);
+    // Beside the conversation it opens on its own; on a phone or tablet it
+    // would cover the conversation, so it waits for a tap (Brandon, 2026-12-08).
+    if (isWideNow()) setDocOpen(true);
   }
 
   // One marked line: its mark, and for a fix the line itself, swapped in place.
