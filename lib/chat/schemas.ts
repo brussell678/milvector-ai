@@ -4,6 +4,7 @@ import { TRANSCRIPT_LIMITS } from "@/lib/chat/transcript";
 import { POSTING_CONTEXT_CHARS } from "@/lib/chat/jd";
 import { RESUME_POSTING_CHARS } from "@/lib/chat/resume";
 import { SbpAdvisorInputSchema } from "@/lib/validators/advisors";
+import { INTERVIEW_POSTING_CHARS } from "@/lib/chat/interview";
 
 // What the chat endpoints accept. Everything here comes from the member's own
 // page, so it is checked and capped before it reaches the model or a file.
@@ -190,4 +191,33 @@ export const TranscriptRequestSchema = z.object({
     )
     .min(1)
     .max(TRANSCRIPT_LIMITS.blocks),
+});
+
+// The Interview Strategist (Phase 6a): the job, the role read, the member's
+// own answers, the package, the mock interview and the debrief.
+export const InterviewContextSchema = z.object({
+  job: z.object({ title: text(200), company: text(200).default(""), posting: text(INTERVIEW_POSTING_CHARS) }).nullable().default(null),
+  read: z
+    .object({ cares: textList(8, 300), competencies: textList(8, 200), format: text(400).default(""), strongest: textList(8, 300), thin: textList(8, 300) })
+    .nullable()
+    .default(null),
+  answers: z.array(z.object({ question: text(300), answer: text(1200) })).max(10).default([]),
+  pkg: z
+    .object({
+      priorities: textList(5, 300),
+      selling: textList(6, 300),
+      risk: text(400).default(""),
+      mitigation: text(600).default(""),
+      leadStory: text(800).default(""),
+      pitch: text(1500).default(""),
+      questions: z.array(z.object({ question: text(300), strong: text(700).default("") })).max(10).default([]),
+      askThem: textList(6, 300),
+    })
+    .nullable()
+    .default(null),
+  mock: z.array(z.object({ role: z.enum(["interviewer", "candidate"]), text: text(900) })).max(14).default([]),
+  review: z
+    .object({ scores: z.record(z.string().max(40), z.number().min(0).max(10)).default({}), summary: text(1200).default(""), improvements: textList(5, 400) })
+    .nullable()
+    .default(null),
 });

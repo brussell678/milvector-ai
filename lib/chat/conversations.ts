@@ -2,10 +2,12 @@ import { z } from "zod";
 import { isJobStatus, type JobStatus } from "@/lib/jobs/status";
 
 // Chats kept on the member's account (migration 0050, docs/AI_TOOLS_PRD.md
-// 3b). Only these three tools; the VA and SBP chats are never saved there.
+// 3b). Only these tools; the VA and SBP chats are never saved there. The
+// Interview Strategist joined in Phase 6a (migration 0051; before it runs its
+// chats stay in the browser).
 // A chat is kept 90 days after it was last used, then deleted.
 
-export const ACCOUNT_CHAT_TOOLS = ["mos_translator", "jd_decoder", "resume_targeter"] as const;
+export const ACCOUNT_CHAT_TOOLS = ["mos_translator", "jd_decoder", "resume_targeter", "interview_strategist"] as const;
 export type AccountChatTool = (typeof ACCOUNT_CHAT_TOOLS)[number];
 export const isAccountChatTool = (tool: string): tool is AccountChatTool => (ACCOUNT_CHAT_TOOLS as readonly string[]).includes(tool);
 
@@ -30,6 +32,7 @@ export const TOOL_PAGES: Record<AccountChatTool, { label: string; href: string }
   mos_translator: { label: "MOS Translator", href: "/app/tools/mos-translator" },
   jd_decoder: { label: "JD Decoder", href: "/app/tools/jd-decoder" },
   resume_targeter: { label: "Targeted Resume Builder", href: "/app/tools/resume-targeter" },
+  interview_strategist: { label: "Interview Strategist", href: "/app/tools/interview-strategist" },
 };
 
 /** A ?c= value that can name a saved chat, else null. */
@@ -77,7 +80,7 @@ export function conversationTitle(messages: readonly unknown[], given?: string |
     if (m?.role !== "user" || typeof m.text !== "string" || m.paste) continue;
     const text = clean(m.text);
     if (!text) continue;
-    const plain = m.action ? text.replace(/^(translate|decode|check my fit for|build a resume for)\s*:?\s*/i, "") : text;
+    const plain = m.action ? text.replace(/^(translate|decode|check my fit for|build a resume for|get ready for)\s*:?\s*/i, "") : text;
     return (plain || text).slice(0, TITLE_MAX);
   }
   return "Untitled chat";

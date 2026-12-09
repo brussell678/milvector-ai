@@ -6,14 +6,18 @@ import { ACCOUNT_CHAT_TOOLS, conversationHref, conversationTitle, CONVERSATION_K
 const ID = "3f2a9c1e-8b7d-4e6f-9a5b-1c2d3e4f5a6b";
 
 describe("saved chats", () => {
-  it("are only the MOS, JD and resume chats; never VA or SBP", () => {
-    expect([...ACCOUNT_CHAT_TOOLS].sort()).toEqual(["jd_decoder", "mos_translator", "resume_targeter"]);
+  it("are only the MOS, JD, resume and interview chats; never VA or SBP", () => {
+    expect([...ACCOUNT_CHAT_TOOLS].sort()).toEqual(["interview_strategist", "jd_decoder", "mos_translator", "resume_targeter"]);
     expect(isAccountChatTool("va_rating_navigator")).toBe(false);
     expect(isAccountChatTool("sbp_advisor")).toBe(false);
     expect(SaveConversationSchema.safeParse({ id: ID, tool: "va_rating_navigator", chat: { v: 1, messages: [{}], extra: {} } }).success).toBe(false);
     // The table refuses them too.
     const sql = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0050_jobs_and_conversations.sql"), "utf8");
     expect(sql).toContain("check (tool in ('mos_translator', 'jd_decoder', 'resume_targeter'))");
+    // 0051 adds the Phase 6 tools, still never VA or SBP.
+    const later = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0051_phase6_chat_tools.sql"), "utf8");
+    expect(later).toContain("check (tool in ('mos_translator', 'jd_decoder', 'resume_targeter', 'interview_strategist', 'fitrep_bullets', 'linkedin_builder'))");
+    expect(later).not.toMatch(/va_rating_navigator|sbp_advisor/);
   });
 
   it("are kept 90 days after last use", () => {

@@ -57,6 +57,9 @@ async function handlePOST(req: Request) {
   if (error?.code === "23503") ({ error } = await supabase.from("tool_conversations").upsert({ ...row, job_id: null }, { onConflict: "id" }));
   if (error) {
     if (isMissingTable(error)) return unavailable({ ok: false });
+    // 23514: a tool the table does not take yet (the Interview Strategist
+    // before migration 0051): its chats stay in the browser.
+    if (error.code === "23514") return unavailable({ ok: false });
     console.error("[conversations] save failed:", error.message);
     return NextResponse.json({ error: "Your chat did not save to your account. It is still on this device." }, { status: 500 });
   }

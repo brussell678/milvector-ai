@@ -227,17 +227,22 @@ describe("who sees the chat", () => {
     expect(chatOpenFor("mos", null, ["mos"])).toBe(true);
   });
 
-  it("has a switch for every chat tool, by the names migration 0044 allows", () => {
-    const sql = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0044_chat_tool_access.sql"), "utf8");
+  it("has a switch for every chat tool, by the names migrations 0044 and 0051 allow", () => {
+    const first = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0044_chat_tool_access.sql"), "utf8");
+    const later = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0051_phase6_chat_tools.sql"), "utf8");
     const keys = Object.values(CHAT_TOOLS).map((tool) => tool.key);
-    expect(keys).toEqual(["mos", "jd", "resume", "va", "sbp"]);
-    for (const key of keys) expect(sql).toContain(`('${key}')`);
+    expect(keys).toEqual(["mos", "jd", "resume", "va", "sbp", "interview"]);
+    for (const key of keys.slice(0, 5)) expect(first).toContain(`('${key}')`);
+    // 0051 widens the check to every key and adds the new rows.
+    for (const key of keys) expect(later).toContain(`'${key}'`);
+    expect(later).toContain("values ('interview'), ('master'), ('linkedin')");
   });
 
   it("knows only the tools that have a chat", () => {
     expect(chatToolFor("mos_translator")?.toolName).toBe("mos_translator");
     expect(chatToolFor("constructor")).toBeNull();
-    expect(chatToolFor("interview_strategist")).toBeNull();
+    expect(chatToolFor("interview_strategist")?.key).toBe("interview");
+    expect(chatToolFor("linkedin_builder")).toBeNull();
   });
 });
 
