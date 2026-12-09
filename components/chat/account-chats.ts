@@ -63,12 +63,12 @@ const fetchNewest = (tool: AccountChatTool) =>
   getJson<ConversationSummary>(`/api/conversations?tool=${tool}&limit=1`, (data) => ((data.conversations as ConversationSummary[] | undefined) ?? [])[0] ?? null);
 
 /** Save a chat to the account. "unavailable" until 0050 runs. */
-export async function uploadChat(args: { id: string; tool: AccountChatTool; title: string; chat: { v: 1; messages: unknown[]; extra: unknown }; keepalive?: boolean }): Promise<"ok" | "unavailable" | "failed"> {
+export async function uploadChat(args: { id: string; tool: AccountChatTool; title: string; jobId?: string | null; chat: { v: 1; messages: unknown[]; extra: unknown }; keepalive?: boolean }): Promise<"ok" | "unavailable" | "failed"> {
   try {
     const res = await fetch("/api/conversations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: args.id, tool: args.tool, title: args.title, chat: args.chat }),
+      body: JSON.stringify({ id: args.id, tool: args.tool, title: args.title, jobId: args.jobId ?? null, chat: args.chat }),
       keepalive: args.keepalive,
     });
     const data = (await res.json().catch(() => ({}))) as { available?: boolean; ok?: boolean };

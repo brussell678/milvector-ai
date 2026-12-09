@@ -4,7 +4,7 @@ import { toolVisible } from "@/lib/tools/preview";
 import { toolGroups, toolLabels, type ChecksState, type ToolCard } from "@/lib/tools/registry";
 import { PageHeader } from "@/components/layout/page-header";
 import { SavedChatList } from "@/components/chat/saved-chats";
-import { ACCOUNT_CHAT_TOOLS, isAccountChatTool, keptSince, RECENT_LIST, type ConversationSummary } from "@/lib/chat/conversations";
+import { ACCOUNT_CHAT_TOOLS, keptSince, RECENT_LIST, SUMMARY_COLUMNS, toSummary, type ConversationSummary } from "@/lib/chat/conversations";
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -137,16 +137,14 @@ export default async function ToolsPage() {
     // Chats saved on the account (migration 0050; none until it runs)
     supabase
       .from("tool_conversations")
-      .select("id, tool, title, updated_at")
+      .select(SUMMARY_COLUMNS)
       .eq("user_id", user.id)
       .in("tool", [...ACCOUNT_CHAT_TOOLS])
       .gte("updated_at", keptSince())
       .order("updated_at", { ascending: false })
       .limit(RECENT_LIST),
   ]);
-  const savedChats: ConversationSummary[] = (chatsRes.data ?? [])
-    .filter((row) => isAccountChatTool(row.tool))
-    .map((row) => ({ id: row.id, tool: row.tool, title: row.title, updatedAt: row.updated_at }));
+  const savedChats: ConversationSummary[] = (chatsRes.data ?? []).flatMap((row) => toSummary(row) ?? []);
 
   const artifacts: ArtifactRow[] = artifactsRes.data ?? [];
   const recentRuns: RunRow[] = recentRunsRes.data ?? [];

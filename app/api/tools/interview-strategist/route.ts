@@ -1,3 +1,4 @@
+import { advanceJob } from "@/lib/jobs/save-job";
 import { NextResponse } from "next/server";
 import { authReplies, requireUser } from "@/lib/auth";
 import { enforceAiUsageLimit } from "@/lib/usage-limit";
@@ -71,6 +72,7 @@ async function handlePOST(req: Request) {
         temperature: 0.2,
       });
       if (!run.ok) return NextResponse.json({ error: run.error }, { status: 500 });
+      await advanceJob(supabase, userId, input.jobId, "interviewing");
       return NextResponse.json({ stage: input.stage, ...run.data });
     }
 

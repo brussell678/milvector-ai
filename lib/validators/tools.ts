@@ -12,6 +12,8 @@ export const JdDecoderInputSchema = z.object({
   // The link the posting was read from, kept with the job (Phase 3b).
   // Never fails the run: a link that is not one is ignored.
   link: z.string().trim().max(2000).optional().nullable(),
+  // The job this is about (Phase 3c), kept on the member's account.
+  jobId: z.string().uuid().optional().nullable(),
 });
 
 export const LinkedinBuilderInputSchema = z.object({

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isJobStatus, type JobStatus } from "@/lib/jobs/status";
 
 // Chats kept on the member's account (migration 0050, docs/AI_TOOLS_PRD.md
 // 3b). Only these three tools; the VA and SBP chats are never saved there.
@@ -39,11 +40,24 @@ export const SaveConversationSchema = z.object({
   id: z.string().uuid(),
   tool: z.enum(ACCOUNT_CHAT_TOOLS),
   title: z.string().max(400).default(""),
+  // The job the chat is about (Phase 3c).
+  jobId: z.string().uuid().optional().nullable(),
   chat: z.object({ v: z.literal(1), messages: z.array(z.unknown()).min(1), extra: z.unknown() }),
 });
 export type SaveConversation = z.infer<typeof SaveConversationSchema>;
 
-export type ConversationSummary = { id: string; tool: AccountChatTool; title: string; updatedAt: string };
+// jobStatus: where the chat's job stands (Phase 3c), when it is about one.
+export type ConversationSummary = { id: string; tool: AccountChatTool; title: string; updatedAt: string; jobStatus?: JobStatus | null };
+
+/** The list's columns, with the chat's job status. */
+export const SUMMARY_COLUMNS = "id, tool, title, updated_at, job:jobs(status)";
+type SummaryRow = { id: string; tool: string; title: string; updated_at: string; job?: { status?: unknown } | { status?: unknown }[] | null };
+/** A list row as the lists show it; null for a tool that is not kept. */
+export function toSummary(row: SummaryRow): ConversationSummary | null {
+  if (!isAccountChatTool(row.tool)) return null;
+  const job = Array.isArray(row.job) ? row.job[0] : row.job;
+  return { id: row.id, tool: row.tool, title: row.title, updatedAt: row.updated_at, jobStatus: isJobStatus(job?.status) ? job.status : null };
+}
 
 type Titled = { role: string; text?: string; action?: boolean; paste?: boolean };
 

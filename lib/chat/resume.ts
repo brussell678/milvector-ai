@@ -17,6 +17,8 @@ export type ResumeJob = {
   posting: string;
   // The link the posting was read from, if any: shown, and kept with the job.
   link?: string;
+  // The job kept on the account for this posting (Phase 3c).
+  jobId?: string | null;
 };
 
 /** The body /api/tools/targeted-resume takes, for a fit check or a build. */
@@ -30,6 +32,7 @@ export function resumeBody(stage: "fit" | "build", job: ResumeJob, fitMap?: unkn
     company: job.company || null,
     jobDescriptionText: job.posting,
     ...(job.link ? { link: job.link } : {}),
+    ...(job.jobId ? { jobId: job.jobId } : {}),
     ...(stage === "build" ? { fitMap } : {}),
   };
 }

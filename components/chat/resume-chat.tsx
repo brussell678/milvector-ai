@@ -2,9 +2,11 @@
 
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
 import { ChatKept, ContinueChat } from "@/components/chat/chat-kept";
+import { ApplyCard, JobLine } from "@/components/chat/job-parts";
+import { interviewHref } from "@/lib/jobs/status";
 import { FormEvent, Fragment, useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, ClipboardPaste, Download, ExternalLink, FileText, Hammer, Lock, PanelRight, Search } from "lucide-react";
+import { Check, ClipboardPaste, Download, ExternalLink, FileText, Hammer, Lock, MessagesSquare, PanelRight, Search } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatShell } from "@/components/chat/chat-shell";
 import { ChatPage, type ChatStatus } from "@/components/chat/chat-page";
@@ -69,7 +71,7 @@ function Fold({ title, count, children }: { title: string; count?: number; child
   );
 }
 
-type Props = { userId: string; initialTitle: string; initialPosting: string; initialFit: SavedFit | null; initialReview: SavedBuild | null; open: string | null };
+type Props = { userId: string; initialTitle: string; initialPosting: string; initialFit: SavedFit | null; initialReview: SavedBuild | null; initialJob: { id: string; company: string; link: string } | null; open: string | null };
 
 // The chat is kept in the browser, so it renders once the browser is ready and
 // knows which chat to open (this device's, or one saved on the account).
@@ -88,7 +90,7 @@ export function ResumeChat(props: Props) {
   );
 }
 
-function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, initialReview }: Props) {
+function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, initialReview, initialJob }: Props) {
   // The chat on this device, plus a saved resume reopened at its review
   // (?review=) when the chat does not hold it already.
   const [stored] = useState<StoredChat<ResumeResult, ResumeRun, Extra> | null>(() => {
@@ -107,7 +109,15 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   });
   const linked = !!(initialTitle || initialPosting);
   const [form, setForm] = useState<Form>(() =>
-    linked ? { ...(stored?.extra.form ?? EMPTY_FORM), jobTitle: initialTitle || stored?.extra.form.jobTitle || "", posting: initialPosting || stored?.extra.form.posting || "", link: initialPosting ? "" : (stored?.extra.form.link ?? "") } : (stored?.extra.form ?? EMPTY_FORM),
+    linked
+      ? {
+          ...(stored?.extra.form ?? EMPTY_FORM),
+          jobTitle: initialTitle || stored?.extra.form.jobTitle || "",
+          company: initialJob?.company || (initialJob ? "" : (stored?.extra.form.company ?? "")),
+          posting: initialPosting || stored?.extra.form.posting || "",
+          link: initialJob?.link || (initialPosting ? "" : (stored?.extra.form.link ?? "")),
+        }
+      : (stored?.extra.form ?? EMPTY_FORM),
   );
   const [collapsed, setCollapsed] = useState(() => !linked && !!stored?.extra.collapsed);
   const [savedCorrections, setSavedCorrections] = useState<Correction[]>(() => stored?.extra.savedCorrections ?? []);
@@ -129,12 +139,18 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   const [picked, setPicked] = useState<{ build: string; index: number } | null>(null);
   // Getting the job in, when a link fails or is not the job (Phase 3a).
   const [intake, setIntake] = useState<{ id: number; start: IntakeStart } | null>(null);
+  // "Did you apply?", under the build whose Word file was just downloaded (Phase 3c).
+  const [applyFor, setApplyFor] = useState<string | null>(null);
 
   const extra = useMemo<Extra>(() => ({ form, collapsed, savedCorrections }), [form, collapsed, savedCorrections]);
   const latest = useCallback(<T extends Msg>(messages: Msg[], test: (m: Msg) => m is T): T | null => {
     for (let i = messages.length - 1; i >= 0; i--) if (test(messages[i])) return messages[i] as T;
     return null;
   }, []);
+
+  // The job this chat is about: the latest fit's or build's, else the one the
+  // page opened with (?job=).
+  const currentJobId = (all: Msg[]): string | null => (latest(all, isBuild)?.inputs.job ?? latest(all, isFit)?.inputs.job)?.jobId ?? (linked ? (initialJob?.id ?? null) : null);
 
   const chat = useChatSession<ResumeResult, ResumeRun, Extra>({
     tool: "resume_targeter",
@@ -152,6 +168,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
       const job = latest(all, isBuild)?.inputs.job ?? latest(all, isFit)?.inputs.job;
       return job ? jobHeadline(job) : "";
     },
+    jobOf: (all) => currentJobId(all),
   });
   const { messages, busy } = chat;
   const working = !!busy;
@@ -163,7 +180,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
     if (seeded.current) return;
     seeded.current = true;
     if (initialFit && option?.ref === initialFit.sourceRef && initialPosting && !chat.messages.some(isFit)) {
-      const job: ResumeJob = { source: "master", masterRef: option.ref, pastedText: "", jobTitle: initialTitle, company: "", posting: initialPosting };
+      const job: ResumeJob = { source: "master", masterRef: option.ref, pastedText: "", jobTitle: initialTitle, company: initialJob?.company ?? "", posting: initialPosting, jobId: initialJob?.id ?? null };
       chat.push({ id: newId(), role: "assistant", kind: "result", result: { type: "fit", fit: initialFit, fromDecoder: true }, inputs: { job } });
       setCollapsed(true);
     }
@@ -245,7 +262,8 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
         return fail("We read the posting but not its job title. Type the job title above, then tap Check My Fit.");
       }
     }
-    const job: ResumeJob = { source, masterRef: master?.ref, pastedText: next.pastedText, ...fresh, link: next.link.trim() || undefined };
+    // The chat's job goes along; the server keeps it only for the same posting.
+    const job: ResumeJob = { source, masterRef: master?.ref, pastedText: next.pastedText, ...fresh, link: next.link.trim() || undefined, jobId: currentJobId(chat.messages) };
     chat.push({ id: newId(), role: "user", text: `Check my fit: ${jobHeadline(job)}`, action: true });
     chat.setBusy({ kind: "run", label: "Reading your master and mapping the posting against it", detail: "Usually under a minute. Keep this page open." });
     setFocusKey((k) => k + 1);
@@ -256,7 +274,8 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
       chat.push({ id: newId(), role: "assistant", kind: "notice", tone: signal.aborted ? "info" : "error", text: res.error });
       return;
     }
-    chat.push({ id: newId(), role: "assistant", kind: "result", result: { type: "fit", fit: res.data }, inputs: { job } });
+    const { jobId, ...fit } = res.data as FitResult & { jobId?: string | null };
+    chat.push({ id: newId(), role: "assistant", kind: "result", result: { type: "fit", fit }, inputs: { job: { ...job, jobId: jobId ?? job.jobId ?? null } } });
     setCollapsed(true);
   }
 
@@ -347,6 +366,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
 
   // The inputs and panels back to a fresh start (New chat, Delete this chat).
   function clearPage() {
+    setApplyFor(null);
     setIntake(null);
     setDocOpen(false);
     setPicked(null);
@@ -483,7 +503,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
           action:
             buildMsg && !building ? (
               left === 0 ? (
-                <a className="btn btn-primary" href={`/api/documents/${buildMsg.result.built.documentId}/download`}>
+                <a className="btn btn-primary" href={`/api/documents/${buildMsg.result.built.documentId}/download`} onClick={() => setApplyFor(buildMsg.id)}>
                   <FileText size={13} aria-hidden="true" />
                   Download Word File
                 </a>
@@ -677,20 +697,27 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
           )}
           {done === total && (
             <>
-              <a className="btn btn-secondary !min-h-9 w-fit !px-3 !py-1 text-xs" href={`/api/documents/${built.documentId}/download`}>
+              <a className="btn btn-secondary !min-h-9 w-fit !px-3 !py-1 text-xs" href={`/api/documents/${built.documentId}/download`} onClick={() => setApplyFor(msg.id)}>
                 <FileText size={13} aria-hidden="true" />
                 Download Word File
               </a>
               <p className="text-xs text-[var(--muted)]">Saved to My Files as {built.fileName}.</p>
+              {msg.inputs.job?.jobId ? (
+                <Link className="btn btn-secondary !min-h-9 w-fit !px-3 !py-1 text-xs" href={interviewHref(msg.inputs.job.jobId, built.artifactId)}>
+                  <MessagesSquare size={13} aria-hidden="true" />
+                  Prepare for the interview
+                </Link>
+              ) : null}
             </>
           )}
         </BotMessage>
+        {applyFor === msg.id && msg.inputs.job?.jobId ? <ApplyCard jobId={msg.inputs.job.jobId} onClose={() => setApplyFor(null)} /> : null}
       </>
     );
   }
 
   return (
-    <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master." classicHref="/app/tools/resume-targeter?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} status={status} doc={doc}>
+    <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master." classicHref="/app/tools/resume-targeter?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} status={status} doc={doc} notice={<JobLine jobId={currentJobId(messages)} />}>
 
       {/* ── Inputs ─────────────────────────────────────────────── */}
       <section className="chat-inputs" aria-label="Your inputs">

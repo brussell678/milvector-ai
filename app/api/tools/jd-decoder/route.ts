@@ -136,7 +136,7 @@ async function handlePOST(req: Request) {
     .single();
 
   // A real posting: kept with the member's jobs (Phase 3b).
-  const jobId = await saveJob(supabase, userId, { title: normalized.job_title, link: parsed.data.link, posting: jobDescriptionText });
+  const jobId = await saveJob(supabase, userId, { id: parsed.data.jobId, title: normalized.job_title, link: parsed.data.link, posting: jobDescriptionText });
 
   return NextResponse.json({ ...normalized, fit: outcome.fit, fitNote: outcome.note, runId: runData?.id ?? null, jobId });
 }

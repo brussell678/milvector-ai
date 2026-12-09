@@ -10,13 +10,14 @@ import { MasterResumePicker } from "@/components/tools/master-resume-picker";
 import { JobLinkField, postingSummary, readPostingFromLink, type LoadedPosting } from "@/components/tools/job-link-field";
 import { FitMapView } from "@/components/tools/fit-map-view";
 import type { FitResult } from "@/lib/resume/fit-check";
-import { jdPayload } from "@/lib/chat/jd";
+import { jdPayload, resumeHandoff } from "@/lib/chat/jd";
 import { PageHeader } from "@/components/layout/page-header";
 
 // ─── Types ────────────────────────────────────────────────────────────
 
 type Output = {
   runId: string | null;
+  jobId?: string | null;
   job_title?: string;
   plain_english_summary: string;
   role_mission_summary: string;
@@ -174,9 +175,7 @@ export function JdDecoderClassic({ chatAvailable = false }: { chatAvailable?: bo
     }
   }
 
-  const targeterHref = result?.runId
-    ? `/app/tools/resume-targeter?jd=${result.runId}`
-    : "/app/tools/resume-targeter";
+  const targeterHref = result ? resumeHandoff(result) : "/app/tools/resume-targeter";
 
   return (
     <main className="page-shell">

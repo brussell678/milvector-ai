@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, Trash2 } from "lucide-react";
 import { CHATS_CHANGED, deleteChat } from "@/components/chat/account-chats";
+import { JOB_STATUS_LABEL } from "@/lib/jobs/status";
 import { conversationHref, RECENT_SIDEBAR, TOOL_PAGES, whenUsed, type ConversationSummary } from "@/lib/chat/conversations";
 
 // Saved chats (docs/AI_TOOLS_PRD.md 3b): the list on the AI Tools page, with
@@ -48,6 +49,7 @@ export function SavedChatList({ userId, initial }: { userId: string; initial: Co
               <span className="saved-chat-title">{chat.title}</span>
               <span className="saved-chat-meta">
                 {TOOL_PAGES[chat.tool].label} · {whenUsed(chat.updatedAt)}
+                {chat.jobStatus ? ` · ${JOB_STATUS_LABEL[chat.jobStatus]}` : ""}
               </span>
               <span className="saved-chat-continue" aria-hidden="true">
                 Continue

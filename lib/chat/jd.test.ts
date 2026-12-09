@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import mammoth from "mammoth";
-import { EMPTY_JD_CONTEXT, jdContext, jdHeadline, jdPayload, jdSuggestions, NO_MASTER, POSTING_CONTEXT_CHARS, spotPosting, type JdInput, type JdResult } from "@/lib/chat/jd";
+import { EMPTY_JD_CONTEXT, jdContext, jdHeadline, jdPayload, jdSuggestions, NO_MASTER, POSTING_CONTEXT_CHARS, resumeHandoff, spotPosting, type JdInput, type JdResult } from "@/lib/chat/jd";
 import { jdTranscript } from "@/lib/chat/jd-transcript";
 import { JdContextSchema } from "@/lib/chat/schemas";
 import { transcriptText } from "@/lib/chat/transcript";
@@ -51,6 +51,14 @@ describe("JD Decoder request", () => {
     expect(jdPayload("A posting")).toEqual({ jobDescriptionText: "A posting" });
     expect(jdPayload("A posting", "https://jobs.example.com/123")).toEqual({ jobDescriptionText: "A posting", link: "https://jobs.example.com/123" });
     expect(jdPayload("A posting", null)).toEqual({ jobDescriptionText: "A posting" });
+    // The chat's job goes along, so a second decode of the same posting stays one job (Phase 3c).
+    expect(jdPayload("A posting", null, "3f2a9c1e-8b7d-4e6f-9a5b-1c2d3e4f5a6b")).toEqual({ jobDescriptionText: "A posting", jobId: "3f2a9c1e-8b7d-4e6f-9a5b-1c2d3e4f5a6b" });
+  });
+
+  it("hands the posting, its fit and its job to the resume builder", () => {
+    expect(resumeHandoff({ runId: "run-1", jobId: "job-1" })).toBe("/app/tools/resume-targeter?jd=run-1&job=job-1");
+    expect(resumeHandoff({ runId: "run-1", jobId: null })).toBe("/app/tools/resume-targeter?jd=run-1");
+    expect(resumeHandoff({ runId: null })).toBe("/app/tools/resume-targeter");
   });
 
   it("is a tool with a chat", () => {
