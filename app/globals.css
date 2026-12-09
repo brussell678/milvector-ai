@@ -1801,7 +1801,10 @@ summary:focus-visible,
   top: 1rem;
   flex: 1;
   min-width: 0;
-  height: calc(100dvh - 2rem);
+  /* A sticky box cannot reach past the end of its column, and at the end of
+     the conversation that is above the page's 2rem bottom padding. Sized to
+     fit, the panel keeps 1rem above it there instead of being pushed up. */
+  height: calc(100dvh - 3rem);
   display: flex;
   flex-direction: column;
   overflow: hidden;
