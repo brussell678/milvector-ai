@@ -8,7 +8,7 @@ import { chatEnabled } from "@/lib/chat/access";
 import { ackReply } from "@/lib/legal/acknowledgments";
 import { enforceChatLimit } from "@/lib/chat/limit";
 import { MosRunSchema, parseMeta, SbpRunSchema, VaRunSchema } from "@/lib/chat/meta";
-import { FollowUpSchema, JdContextSchema, MosContextSchema, ResumeContextSchema, SbpContextSchema, VaContextSchema } from "@/lib/chat/schemas";
+import { FollowUpSchema, InterviewContextSchema, JdContextSchema, MosContextSchema, ResumeContextSchema, SbpContextSchema, VaContextSchema } from "@/lib/chat/schemas";
 import { AnswerSplitter, encodeEvent, type ChatEvent } from "@/lib/chat/stream";
 import { chatToolFor, type ChatToolId } from "@/lib/chat/tools";
 import { AI_MESSAGES, ChatStreamError, streamChat, type ChatTurn } from "@/lib/llm/client";
@@ -35,6 +35,7 @@ const SPECS = {
   resume_targeter: { context: ResumeContextSchema, run: null },
   va_rating_navigator: { context: VaContextSchema, run: VaRunSchema },
   sbp_advisor: { context: SbpContextSchema, run: SbpRunSchema },
+  interview_strategist: { context: InterviewContextSchema, run: null },
 } satisfies Record<ChatToolId, { context: unknown; run: unknown }>;
 
 async function handlePOST(req: Request, ctx: Ctx) {
@@ -78,6 +79,8 @@ async function handlePOST(req: Request, ctx: Ctx) {
           ? promptChatSystem("va_rating_navigator", context.data as ChatContext["va_rating_navigator"])
           : tool === "sbp_advisor"
             ? promptChatSystem("sbp_advisor", context.data as ChatContext["sbp_advisor"])
+            : tool === "interview_strategist"
+              ? promptChatSystem("interview_strategist", context.data as ChatContext["interview_strategist"])
             : promptChatSystem("mos_translator", context.data as ChatContext["mos_translator"]);
 
   const upstream = new AbortController();

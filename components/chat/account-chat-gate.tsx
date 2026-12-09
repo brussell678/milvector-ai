@@ -11,12 +11,14 @@ import type { AccountChatTool } from "@/lib/chat/conversations";
 // from the AI Tools page), then shows it. Until then the
 // page's empty frame shows. The ?c= leaves the address once the chat is open,
 // so a reload or New chat does not bring it back.
-export function AccountChatGate({ tool, userId, open, placeholder, children }: { tool: AccountChatTool; userId: string; open: string | null; placeholder: ReactNode; children: ReactNode }) {
+// startNew: the page itself asks for a new chat (the Interview Strategist
+// opened on a job the chat on this device is not about).
+export function AccountChatGate({ tool, userId, open, placeholder, children, startNew = false }: { tool: AccountChatTool; userId: string; open: string | null; placeholder: ReactNode; children: ReactNode; startNew?: boolean }) {
   const [state, setState] = useState<{ ready: boolean; note: string | null }>({ ready: false, note: null });
 
   useEffect(() => {
     let live = true;
-    void chooseStartingChat(tool, userId, open, handoffWaiting(tool)).then(({ note }) => {
+    void chooseStartingChat(tool, userId, open, startNew || handoffWaiting(tool)).then(({ note }) => {
       if (!live) return;
       setState({ ready: true, note });
       if (open) {
@@ -28,7 +30,7 @@ export function AccountChatGate({ tool, userId, open, placeholder, children }: {
     return () => {
       live = false;
     };
-  }, [tool, userId, open]);
+  }, [tool, userId, open, startNew]);
 
   if (!state.ready) return <>{placeholder}</>;
   return (

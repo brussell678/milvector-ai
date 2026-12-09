@@ -28,6 +28,10 @@ type Props = {
   startAtEnd?: boolean;
   // After the last message: where the chat is kept, and Delete (saved chats, Phase 3b).
   footer?: ReactNode;
+  // Beside the send button, such as a microphone (the Interview Strategist,
+  // Phase 6a), and words it adds to the box: each new id is added once.
+  composerTool?: ReactNode;
+  insert?: { id: number; text: string } | null;
 };
 
 const NEAR_BOTTOM_PX = 120;
@@ -139,6 +143,21 @@ export function ChatShell(props: Props) {
     el.style.height = `${Math.min(el.scrollHeight, 144)}px`;
   }
 
+  // Words from the microphone go into the box, to check before sending.
+  const [inserted, setInserted] = useState(0);
+  const insert = props.insert;
+  if (insert && insert.id !== inserted) {
+    setInserted(insert.id);
+    const words = insert.text.trim();
+    if (words) setDraft((prev) => `${prev} ${words}`.replace(/\s+/g, " ").trimStart());
+  }
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 144)}px`;
+  }, [inserted]);
+
   function send() {
     const text = draft.trim();
     if (!text || props.working) return;
@@ -213,6 +232,7 @@ export function ChatShell(props: Props) {
               }
             }}
           />
+          {!props.working ? props.composerTool : null}
           {props.working ? (
             <button type="button" className="chat-send" data-stop="true" onClick={props.onStop} aria-label="Stop">
               <Square size={14} fill="currentColor" aria-hidden="true" />

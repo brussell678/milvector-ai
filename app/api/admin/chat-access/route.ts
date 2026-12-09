@@ -29,7 +29,8 @@ async function handlePATCH(req: Request) {
     const missing = error.code === "42P01" || error.code === "PGRST205" || /chat_tool_access/.test(error.message);
     return NextResponse.json({ error: missing ? NOT_READY : error.message }, { status: missing ? 503 : 500 });
   }
-  if (!data) return NextResponse.json({ error: NOT_READY }, { status: 503 });
+  // No row: a tool added after 0044 whose migration has not run (0051 for the Interview Strategist).
+  if (!data) return NextResponse.json({ error: `This switch needs the newest chat migration run in Supabase first (${parsed.data.tool === "interview" ? "0051" : "0044"}).` }, { status: 503 });
   return NextResponse.json({ ok: true, open: data.open_to_members, updatedAt: data.updated_at });
 }
 

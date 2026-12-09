@@ -18,6 +18,8 @@ export const InterviewStrategistInputSchema = z.discriminatedUnion("stage", [
     stage: z.literal("prepare"),
     // The job this is for (Phase 3c): preparing for it marks it Interviewing.
     jobId: z.string().uuid().optional().nullable(),
+    // The posting's link, when it was read from one (the chat, Phase 6a).
+    link: z.string().max(2000).optional().nullable(),
     jobTitle: z.string().min(2).max(200),
     company: z.string().max(200).optional().nullable(),
     jobDescriptionText: z.string().min(100).max(30000),
