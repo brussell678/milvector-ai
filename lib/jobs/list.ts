@@ -4,7 +4,6 @@
 import { conversationHref, isAccountChatTool } from "@/lib/chat/conversations";
 import { isJobStatus, jobName, type JobStatus } from "@/lib/jobs/status";
 
-export const JOBS_LIST = 12;
 export const JOB_COLUMNS = "id, title, company, status, last_seen_at";
 
 type JobRow = { id: string; title: string | null; company: string | null; status: string; last_seen_at: string };

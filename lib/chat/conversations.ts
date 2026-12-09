@@ -16,6 +16,9 @@ export const keptSince = (now = Date.now()) => new Date(now - CONVERSATION_KEEP_
 
 /** How many saved chats the lists show. */
 export const RECENT_LIST = 12;
+/** The most jobs or chats the AI Tools page loads; it shows LIST_SHOWN until Show all. */
+export const LIST_MAX = 50;
+export const LIST_SHOWN = 6;
 export const RECENT_SIDEBAR = 3;
 
 // A saved chat as JSON, at most this long. A resume chat with two builds is
