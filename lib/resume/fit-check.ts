@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { notPostingMessage, postingProblem } from "@/lib/jobs/posting-check";
 import { getEnv } from "@/lib/env";
 import { promptFitMap } from "@/lib/llm/prompts-resume";
 import { redactPII } from "@/lib/redact";
@@ -67,7 +68,7 @@ export async function runFitCheck(args: {
   company?: string | null;
   jobDescriptionText: string;
   step?: boolean;
-}): Promise<{ ok: true; fitMap: FitMap } | { ok: false; error: string }> {
+}): Promise<{ ok: true; fitMap: FitMap } | { ok: false; error: string; notPosting?: { problem: string; refunded: boolean } }> {
   const env = getEnv();
   const run = await runLoggedJson<Record<string, unknown>>({
     supabase: args.supabase,
@@ -80,7 +81,12 @@ export async function runFitCheck(args: {
     reasoningEffort: env.FIT_CHECK_EFFORT ?? env.TARGETED_RESUME_EFFORT,
     timeoutMs: 120000,
     temperature: 0.1,
+    // A member's own fit on text that is not a posting is given back; one
+    // inside another action (the JD Decoder's) goes with that action.
+    refundIf: args.step ? undefined : (data) => postingProblem(data) !== null,
   });
   if (!run.ok) return { ok: false, error: run.error };
+  const problem = postingProblem(run.data);
+  if (problem) return { ok: false, error: notPostingMessage(problem, run.refunded), notPosting: { problem, refunded: run.refunded } };
   return { ok: true, fitMap: buildFitMap(run.data, args.record) };
 }

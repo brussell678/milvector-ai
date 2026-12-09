@@ -1,3 +1,5 @@
+import { POSTING_CHECK_FIELDS, POSTING_CHECK_RULE } from "@/lib/jobs/posting-check";
+
 // Prompts for the Targeted Resume Builder, plus the record batch reader kept
 // from the retired Resume Studio (docs/TARGETED_RESUME_PLAN.md 4.3).
 //
@@ -109,6 +111,7 @@ export function promptFitMap(args: { jobTitle: string; company?: string | null; 
 You are a hiring analyst mapping one job posting against one candidate's verified career record. The candidate is a transitioning U.S. service member deciding whether this job is worth applying to.
 
 Rules:
+${POSTING_CHECK_RULE}
 - List the posting's requirements: 10 to 18 items, the ones that will decide screening. Mark each "mandatory" (stated as required, must have, minimum) or "preferred" (preferred, nice to have, a plus, or implied by the duties).
 - Mark as "condition" any term of the job the candidate accepts rather than proves from a record: travel (any percentage), relocation, schedule, shifts, nights, weekends, on-call, on-site or in-office presence, physical demands, passing a background check or drug test, work authorization or sponsorship, and the ability to obtain a clearance. A condition is never a gap and never a reason to pass, even when the posting calls it required. Give it assessment "confirm" and no evidence. A license, degree, or clearance the candidate must already hold is a requirement, not a condition.
 - For each requirement, cite the evidence ids from the record that support it. Use only ids that appear in the record, copied exactly. Cite the strongest 1 to 4.
@@ -122,6 +125,7 @@ Rules:
 
 Return strict JSON:
 {
+  ${POSTING_CHECK_FIELDS},
   "requirements": [
     { "requirement": "", "type": "mandatory|preferred|condition", "assessment": "strong|met|partial|gap|confirm", "evidence": [], "bridge": "" }
   ],

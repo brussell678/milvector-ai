@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { enforceAiUsageLimit } from "@/lib/usage-limit";
+import { NOT_A_POSTING, notPostingMessage, postingProblem } from "@/lib/jobs/posting-check";
+import { enforceAiUsageLimit, mayRefund } from "@/lib/usage-limit";
 import { authReplies, requireUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { JdDecoderInputSchema } from "@/lib/validators/tools";
@@ -103,6 +104,21 @@ async function handlePOST(req: Request) {
   if (!llm.ok) {
     await supabase.from("tool_runs").insert({ ...baseRun, status: "error", error_message: llm.detail ?? llm.error });
     return NextResponse.json({ error: llm.error }, { status: 500 });
+  }
+
+  // Text that is not a posting: say what it is, and give the run back (Phase 3a).
+  const problem = postingProblem(llm.data);
+  if (problem) {
+    const refunded = await mayRefund(supabase, userId);
+    await supabase.from("tool_runs").insert({
+      ...baseRun,
+      input_json: { ...baseRun.input_json, ...(refunded ? { _refunded: true } : {}) },
+      status: "success",
+      output_json: { is_job_posting: false, posting_problem: problem },
+      tokens_in: llm.tokensIn ?? null,
+      tokens_out: llm.tokensOut ?? null,
+    });
+    return NextResponse.json({ error: notPostingMessage(problem, refunded), code: NOT_A_POSTING, refunded }, { status: 422 });
   }
 
   const normalized = normalizeOutput(llm.data);

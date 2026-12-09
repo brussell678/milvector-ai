@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { generateJson, type ReasoningEffort } from "@/lib/llm/client";
+import { mayRefund } from "@/lib/usage-limit";
 
 type RunArgs<T> = {
   supabase: SupabaseClient;
@@ -19,9 +20,13 @@ type RunArgs<T> = {
   // What to keep in tool_runs.output_json. Defaults to the full model output;
   // pass a reducer to store less (or null to store nothing).
   storeOutput?: (data: T) => Record<string, unknown> | null;
+  // When this says the run is to be given back (the text was not a job
+  // posting), it is logged with _refunded and the daily limit skips it, up to
+  // REFUNDS_PER_DAY (lib/usage-limit.ts).
+  refundIf?: (data: T) => boolean;
 };
 
-export type RunResult<T> = { ok: true; data: T; runId: string | null } | { ok: false; error: string };
+export type RunResult<T> = { ok: true; data: T; runId: string | null; refunded: boolean } | { ok: false; error: string };
 
 /**
  * One AI call, logged to tool_runs whether it succeeds or fails. tool_runs is
@@ -50,10 +55,12 @@ export async function runLoggedJson<T>(args: RunArgs<T>): Promise<RunResult<T>> 
   }
 
   const stored = args.storeOutput ? args.storeOutput(llm.data) : (llm.data as unknown as Record<string, unknown>);
+  const refunded = !!args.refundIf?.(llm.data) && (await mayRefund(args.supabase, args.userId));
   const { data: run } = await args.supabase
     .from("tool_runs")
     .insert({
       ...baseRun,
+      ...(refunded ? { input_json: { ...baseRun.input_json, _refunded: true } } : {}),
       status: "success",
       output_json: stored,
       tokens_in: llm.tokensIn ?? null,
@@ -62,5 +69,5 @@ export async function runLoggedJson<T>(args: RunArgs<T>): Promise<RunResult<T>> 
     .select("id")
     .single();
 
-  return { ok: true, data: llm.data, runId: run?.id ?? null };
+  return { ok: true, data: llm.data, runId: run?.id ?? null, refunded };
 }

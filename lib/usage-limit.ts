@@ -10,6 +10,10 @@ import { getEnv } from "@/lib/env";
 // calls inside it (logged with _step, such as the Targeted Resume Builder's
 // rewrite batches) are not counted again. Follow-up questions in the chat
 // tools (logged with _chat) have their own budget in lib/chat/limit.ts.
+// A run given back (logged with _refunded: it stopped on text that was not a
+// job posting) is not counted, up to REFUNDS_PER_DAY. Reading a posting from
+// screenshots (logged with _intake) is not a run either; it has its own small
+// cap, SCREENSHOT_READS_PER_DAY.
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -73,7 +77,9 @@ export async function enforceAiUsageLimit(args: {
     .eq("user_id", args.userId)
     .gte("created_at", since)
     .is("input_json->>_step", null)
-    .is("input_json->>_chat", null);
+    .is("input_json->>_chat", null)
+    .is("input_json->>_refunded", null)
+    .is("input_json->>_intake", null);
   if (budget.tool) query = query.eq("tool_name", budget.tool);
   for (const excluded of budget.excluded) query = query.neq("tool_name", excluded);
   const { count, error } = await query;
@@ -84,4 +90,40 @@ export async function enforceAiUsageLimit(args: {
   if (decision.allowed) return null;
 
   return NextResponse.json({ error: budget.tool ? vaLimitMessage(limit) : usageLimitMessage(limit), code: "usage_limit" }, { status: 429 });
+}
+
+// ─── Job intake (docs/AI_TOOLS_PRD.md, Phase 3a) ─────────────────────
+
+/** Runs given back in 24 hours. The AI was still paid for, so a loop of junk cannot drain it. */
+export const REFUNDS_PER_DAY = 3;
+/** Screenshot reads in 24 hours: each is one image call. */
+export const SCREENSHOT_READS_PER_DAY = 8;
+
+async function countMarked(supabase: SupabaseClient, userId: string, marker: "_refunded" | "_intake"): Promise<number | null> {
+  const since = new Date(Date.now() - WINDOW_MS).toISOString();
+  const { count, error } = await supabase
+    .from("tool_runs")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .gte("created_at", since)
+    .not(`input_json->>${marker}`, "is", null);
+  return error ? null : (count ?? 0);
+}
+
+/** Whether a run that stopped on text that was not a posting may be given back. */
+export async function mayRefund(supabase: SupabaseClient, userId: string): Promise<boolean> {
+  const used = await countMarked(supabase, userId, "_refunded");
+  // Fails closed here: the member keeps the message, the run simply counts.
+  return used !== null && used < REFUNDS_PER_DAY;
+}
+
+/** A 429 when the member has read screenshots too often today, otherwise null. Admins are not capped. */
+export async function enforceScreenshotLimit(args: { supabase: SupabaseClient; userId: string; email?: string | null }): Promise<NextResponse | null> {
+  if (isAdminEmail(args.email)) return null;
+  const used = await countMarked(args.supabase, args.userId, "_intake");
+  if (used === null || used < SCREENSHOT_READS_PER_DAY) return null;
+  return NextResponse.json(
+    { error: `You've read screenshots ${SCREENSHOT_READS_PER_DAY} times today. Paste the posting's text instead; screenshots free up over the next 24 hours.`, code: "usage_limit" },
+    { status: 429 },
+  );
 }

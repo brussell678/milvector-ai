@@ -40,6 +40,8 @@ const ServerEnvSchema = PublicEnvSchema.extend({
   // The lighter tools: JD Decoder, MOS Translator, LinkedIn, interview prep,
   // SBP and VA advisors. gpt-6-luna won 6 of 9 blind picks against gpt-4.1.
   TOOLS_MODEL: z.string().min(1).default("gpt-6-luna"),
+  // Reading a job posting from screenshots (Phase 3a). Falls back to TOOLS_MODEL.
+  POSTING_IMAGE_MODEL: z.string().min(1).optional(),
   // Image generation (the LinkedIn banner). gpt-image-1 was retired; on
   // 2026-12-06 gpt-image-2.6-flare matched sunburst on a banner test in 5s
   // against 13s, which keeps it well inside LLM_TIMEOUT_MS.

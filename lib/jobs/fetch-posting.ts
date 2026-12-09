@@ -12,6 +12,7 @@ import https from "node:https";
 import type { LookupFunction } from "node:net";
 import zlib from "node:zlib";
 import { extractTextFromPdfBuffer } from "@/lib/pdf";
+import { postingSignals, type PostingSignals } from "@/lib/jobs/posting-check";
 import { POSTING_LIMIT } from "@/lib/resume/limits";
 import { checkPostingLink, checkUrl, isEnoughPosting, isPublicAddress, LINK_MESSAGES, POSTING_MIN_CHARS, postingFromHtml, postingFromWorkday, postingPageUrl, workdayJsonUrl, type Posting } from "@/lib/jobs/posting";
 
@@ -20,7 +21,8 @@ const MAX_BYTES = 3_000_000;
 const MAX_REDIRECTS = 5;
 const TIMEOUT_MS = 12_000;
 
-export type PostingResult = { ok: true; posting: Posting; url: string } | { ok: false; message: string };
+// check: whether the read looks like the job, by plain rules (lib/jobs/posting-check.ts).
+export type PostingResult = { ok: true; posting: Posting; url: string; check: PostingSignals } | { ok: false; message: string };
 
 class BlockedAddress extends Error {
   code = "EBLOCKED";
@@ -130,7 +132,7 @@ function statusMessage(status: number) {
 function done(posting: Posting & { fromPageText?: true }, url: URL): PostingResult {
   if (!isEnoughPosting(posting)) return { ok: false, message: LINK_MESSAGES.thin };
   const { title, company, location, text } = posting;
-  return { ok: true, posting: { title, company, location, text: text.slice(0, POSTING_LIMIT) }, url: url.href };
+  return { ok: true, posting: { title, company, location, text: text.slice(0, POSTING_LIMIT) }, url: url.href, check: postingSignals(posting) };
 }
 
 export async function readJobPosting(link: string): Promise<PostingResult> {
