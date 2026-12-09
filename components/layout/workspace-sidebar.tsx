@@ -21,7 +21,9 @@ export type WorkspaceNavProps = {
   initials: string;
 };
 
-const TOOLS_OPEN_KEY = "mv-nav-tools-open";
+// v2: the list now starts closed. A new key so a list opened under the old
+// rule (clicking the label opened it) starts closed again.
+const TOOLS_OPEN_KEY = "mv-nav-tools-open-v2";
 
 export function BoardBadge({ count }: { count: number }) {
   if (count <= 0) return null;
@@ -35,9 +37,10 @@ export function BoardBadge({ count }: { count: number }) {
 
 export function WorkspaceSidebar({ isAdmin, unreadBoardNotifications, tools, displayName, initials }: WorkspaceNavProps) {
   const pathname = usePathname();
-  // Open by default; the member's choice is remembered on this device.
+  // Closed by default. Only the arrow opens it; the member's choice is
+  // remembered on this device.
   const stored = useStoredValue(TOOLS_OPEN_KEY);
-  const toolsOpen = stored !== "0";
+  const toolsOpen = stored === "1";
   const items = visibleNavItems(isAdmin);
   const toolsItem = navItem("tools");
   const ToolsIcon = toolsItem.icon;
@@ -91,14 +94,13 @@ export function WorkspaceSidebar({ isAdmin, unreadBoardNotifications, tools, dis
       <nav aria-label="Workspace" className="ws-nav">
         {link(main[0])}
 
-        {/* AI Tools: two controls. The label opens the AI Tools page and opens
-            the list; the chevron only opens or closes the list. */}
+        {/* AI Tools: two controls. The label opens the AI Tools page and leaves
+            the list as it is; only the chevron opens or closes the list. */}
         <div className="ws-nav-split">
           <Link
             href={ALL_TOOLS_HREF}
             className="ws-nav-link ws-nav-group"
             aria-current={pathname === ALL_TOOLS_HREF ? "page" : undefined}
-            onClick={() => setStoredValue(TOOLS_OPEN_KEY, "1")}
           >
             <ToolsIcon size={18} strokeWidth={2} aria-hidden="true" className="text-[var(--accent)]" />
             <span className="flex-1">{toolsItem.label}</span>
