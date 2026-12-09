@@ -5281,3 +5281,111 @@ button.plan-check::after {
     margin-left: 0;
   }
 }
+
+/* AI Tools page (AI Tools Phase 4): the box that routes a job or an MOS. */
+.start-box {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--panel);
+}
+
+.start-box-form {
+  display: grid;
+  gap: 8px;
+}
+
+.start-box-label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.start-box-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.start-box-input {
+  min-height: 48px;
+  max-height: 160px;
+  resize: none;
+  field-sizing: content;
+  font-size: 16px;
+}
+
+.start-box-go {
+  flex: none;
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+}
+
+.start-box-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.start-box-choices {
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .start-box-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .start-box-choices > .start-box-note {
+    grid-column: 1 / -1;
+  }
+}
+
+.start-box-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  text-align: left;
+}
+
+.start-box-choice:hover {
+  border-color: var(--accent);
+}
+
+.start-box-choice:disabled {
+  opacity: 0.6;
+}
+
+.start-box-choice > span {
+  display: grid;
+  gap: 2px;
+}
+
+.start-box-choice-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.start-box-choice-line {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* A job row has no delete button, so it keeps all four corners. */
+.saved-chat-open-solo {
+  border-radius: 10px;
+}
+
+.saved-chat-meta .chat-job-status {
+  margin-right: 4px;
+}

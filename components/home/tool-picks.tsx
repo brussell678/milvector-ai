@@ -31,17 +31,19 @@ const ICONS: Record<string, LucideIcon> = {
   "/app/tools/business-card": IdCard,
 };
 
-export function ToolPicks({ picks, toolCount }: { picks: ToolPick[]; toolCount: number }) {
+// Home and the AI Tools page show the same picks (lib/tools/member-plan.ts);
+// each page names the section and where "All tools" goes.
+export function ToolPicks({ picks, toolCount, title = "AI tools for where you are", allHref = "/app/tools" }: { picks: ToolPick[]; toolCount: number; title?: string; allHref?: string }) {
   if (!picks.length) return null;
   return (
     <section aria-labelledby="home-picks-title" className="home-picks">
       <div className="home-section-head">
         <h2 id="home-picks-title" className="home-h2">
           <Sparkles size={18} className="home-sparkle" aria-hidden />
-          AI tools for where you are
+          {title}
           <span className="home-h2-note">Picked from your plan; they change as your date gets closer.</span>
         </h2>
-        <Link href="/app/tools" className="home-more-link">
+        <Link href={allHref} className="home-more-link">
           All {toolCount} tools
         </Link>
       </div>

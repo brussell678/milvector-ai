@@ -3,18 +3,14 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { FITREP_SNOOZE_COOKIE, homeStep } from "@/lib/next-step";
-import { careerLine, greetingLine, monthYear } from "@/lib/career-line";
-import { upcomingTasks } from "@/lib/plan-upcoming";
+import { greetingLine, monthYear } from "@/lib/career-line";
 import { signedDaysUntil } from "@/lib/timeline";
-import { getTransitionTaskFallbacks, mergeDashboardTasks } from "@/lib/transition-data";
+import { getTransitionTaskFallbacks } from "@/lib/transition-data";
 import { toolLinkVisible, toolVisible } from "@/lib/tools/preview";
-import { pickTools } from "@/lib/tools/picks";
+import { memberPicks, memberPlan } from "@/lib/tools/member-plan";
 import { aiToolsNav } from "@/lib/nav";
 import { isAdminEmail } from "@/lib/auth";
 import { readSignoffs } from "@/lib/content-signoff";
-import { planVisibility, visiblePlanTasks } from "@/lib/plan";
-import { reportWordFor } from "@/lib/eval-schedule";
-import type { CareerStage, SeparationType } from "@/lib/career-stage";
 import type { DashboardTask } from "@/components/dashboard/types";
 import { HomeGreeting } from "@/components/home/home-greeting";
 import { CareerLineCard } from "@/components/home/career-line";
@@ -108,29 +104,22 @@ export default async function DashboardPage() {
     ]);
 
   const profile = profileRes.data;
-  const easDate: string | null = profile?.eas_date ?? profile?.separation_date ?? null;
-  const daysUntilEas = signedDaysUntil(easDate);
-  const separationType = (profile?.separation_type ?? null) as SeparationType | null;
-  const line = careerLine(easDate, (profile?.career_stage ?? null) as CareerStage | null, now);
-  const firstName = firstNameOf(profile?.full_name);
-  const evalWord = reportWordFor(profile?.branch ?? "USMC", profile?.rank);
-  const evalPlural = evalWord === "evaluation" ? "Evaluations" : `${evalWord}s`;
-  const wys = signoffs?.find((row) => row.content_key === "while_you_serve");
-  const visibility = planVisibility({
+  const canOpen = (href: string) => toolLinkVisible(href, user.email);
+  const plan = memberPlan({
+    profile,
     isAdmin: isAdminEmail(user.email),
-    wysLive: wys?.live === true,
-    wysSignedOffAt: wys?.signed_off_at,
-    joinedAt: profile?.created_at ?? user.created_at,
-    easDate,
+    wys: signoffs?.find((row) => row.content_key === "while_you_serve"),
+    userCreatedAt: user.created_at,
+    tasks: (tasksRes.data ?? []) as DashboardTask[],
+    fallbacks: taskFallbacks,
+    completedTaskIds: (completedRes.data ?? []).map((x) => x.task_id as string),
+    canOpen,
     now,
   });
-
-  const allMilestoneTasks = visiblePlanTasks(
-    mergeDashboardTasks((tasksRes.data ?? []) as DashboardTask[], taskFallbacks, (href) => toolLinkVisible(href, user.email)),
-    visibility.showWhileYouServe
-  );
-  const completedIds = new Set((completedRes.data ?? []).map((x) => x.task_id as string));
-  const upcoming = upcomingTasks(allMilestoneTasks, completedIds, { easDate, planStart: visibility.planStart }, now);
+  const { easDate, separationType, line, evalWord, allMilestoneTasks, completedIds, upcoming } = plan;
+  const daysUntilEas = signedDaysUntil(easDate);
+  const firstName = firstNameOf(profile?.full_name);
+  const evalPlural = evalWord === "evaluation" ? "Evaluations" : `${evalWord}s`;
   const doneExternalIds = new Set(
     allMilestoneTasks.filter((task) => completedIds.has(task.id) && task.external_id).map((task) => task.external_id as string)
   );
@@ -161,13 +150,7 @@ export default async function DashboardPage() {
   });
 
   const toolNav = aiToolsNav((tool) => toolVisible(tool, user.email));
-  const picks = pickTools({
-    stageIndex: line.current,
-    separationType,
-    upcoming,
-    canOpen: (href) => toolLinkVisible(href, user.email),
-    context: { evalCount, evalWord },
-  });
+  const picks = memberPicks(plan, evalCount, canOpen);
 
   const comingUp = upcoming.slice(0, COMING_UP_COUNT).map((task) => ({
     id: task.id,

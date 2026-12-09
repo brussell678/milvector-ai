@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## A simpler AI Tools page {improvement} {draft}
+Paste a job link or posting at the top of AI Tools and pick what to do with it, or type your MOS to see where you fit. Below it: the three tools for where you are in your transition, every job you are going after with its status, and every tool sorted by the moment you need it.
+
 ## One job, carried from tool to tool {new} {draft}
 Decode a job posting, and the Targeted Resume Builder opens with that job already filled in. Build your resume, and the Interview Strategist opens with the posting and that resume. When you download your resume, one tap marks the job Applied and can check off "Submit resume to interested companies" on My Plan, and either can be undone. Each tool shows where the job stands.
 

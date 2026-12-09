@@ -108,11 +108,29 @@ export type StartingChat = { note: string | null };
  * - A chat on this device never sent to the account: it stays, and is sent.
  * - Otherwise the newest of this device's chat and the account's (used in the
  *   last 7 days); a chat deleted on another device or past 90 days is dropped.
+ * - startNew (a job handed over from the AI Tools page): a new chat, once this
+ *   device's chat is safe on the account. If it cannot be sent, it stays and
+ *   the job is added to it, so nothing is lost.
  * Any failure, or no answer within a few seconds, keeps this device's chat.
  */
-export async function chooseStartingChat(tool: AccountChatTool, userId: string, open: string | null): Promise<StartingChat> {
+export async function chooseStartingChat(tool: AccountChatTool, userId: string, open: string | null, startNew = false): Promise<StartingChat> {
   const local = readChat(tool, userId);
   const keep = (chat: StoredChat<unknown, unknown, unknown> | null) => writeChat(tool, userId, chat);
+
+  if (startNew && !open) {
+    if (local?.messages.length && !local.synced) {
+      const cid = local.cid ?? newConversationId();
+      const sent = await uploadChat({ id: cid, tool, title: conversationTitle(local.messages, local.title), chat: { v: 1, messages: local.messages, extra: local.extra } });
+      if (sent !== "ok") {
+        keep({ ...local, cid });
+        return { note: null };
+      }
+      announceChatsChanged();
+    }
+    keep(null);
+    markNewChat(tool, userId);
+    return { note: null };
+  }
 
   if (open) {
     if (local?.cid === open) return { note: null };

@@ -3,8 +3,9 @@
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
 import { ChatKept, ContinueChat } from "@/components/chat/chat-kept";
 import { ApplyCard, JobLine } from "@/components/chat/job-parts";
+import { peekHandoff, takeHandoff } from "@/components/chat/handoff";
 import { interviewHref } from "@/lib/jobs/status";
-import { FormEvent, Fragment, useCallback, useMemo, useRef, useState } from "react";
+import { FormEvent, Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ClipboardPaste, Download, ExternalLink, FileText, Hammer, Lock, MessagesSquare, PanelRight, Search } from "lucide-react";
 import { BotMessage } from "@/components/chat/bot-message";
@@ -107,9 +108,17 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
       extra: kept?.extra ?? { form: { ...EMPTY_FORM, jobTitle: initialReview.jobTitle, company: initialReview.company, posting: initialReview.posting }, collapsed: true, savedCorrections: [] },
     };
   });
+  // A job from the box on the AI Tools page fills in the job, once; the
+  // member checks the title and taps Check my fit.
+  const [handed] = useState(() => peekHandoff("resume_targeter"));
+  useEffect(() => {
+    if (handed) takeHandoff("resume_targeter");
+  }, [handed]);
   const linked = !!(initialTitle || initialPosting);
   const [form, setForm] = useState<Form>(() =>
-    linked
+    handed
+      ? { ...(stored?.extra.form ?? EMPTY_FORM), jobTitle: "", company: "", posting: handed.posting ?? "", link: handed.link ?? "" }
+      : linked
       ? {
           ...(stored?.extra.form ?? EMPTY_FORM),
           jobTitle: initialTitle || stored?.extra.form.jobTitle || "",
@@ -119,7 +128,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
         }
       : (stored?.extra.form ?? EMPTY_FORM),
   );
-  const [collapsed, setCollapsed] = useState(() => !linked && !!stored?.extra.collapsed);
+  const [collapsed, setCollapsed] = useState(() => !handed && !linked && !!stored?.extra.collapsed);
   const [savedCorrections, setSavedCorrections] = useState<Correction[]>(() => stored?.extra.savedCorrections ?? []);
   const [fromLink, setFromLink] = useState<LoadedPosting | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
