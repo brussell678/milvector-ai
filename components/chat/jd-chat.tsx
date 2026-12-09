@@ -1,7 +1,7 @@
 "use client";
 
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
-import { ChatKept } from "@/components/chat/chat-kept";
+import { ChatKept, ContinueChat } from "@/components/chat/chat-kept";
 import { FormEvent, useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { ClipboardPaste, Copy, FileSearch } from "lucide-react";
@@ -511,7 +511,13 @@ function JdChatSession({ userId }: Props) {
         placeholder={result ? "Ask about this job..." : "Paste a job link here, or ask a question..."}
         focusKey={focusKey}
         startAtEnd={messages.length > 0}
-        footer={messages.length > 0 && chat.onAccount && !working ? <ChatKept onDelete={deleteThisChat} /> : null}
+        footer={
+          messages.length === 0 ? (
+            <ContinueChat tool="jd_decoder" />
+          ) : chat.onAccount && !working ? (
+            <ChatKept savedAt={chat.accountSavedAt} onNew={newChat} onSaveCopy={() => void exportChat("save")} saving={exporting === "save"} onDelete={deleteThisChat} />
+          ) : null
+        }
       >
         <BotMessage>
           <p>
