@@ -29,7 +29,8 @@ export type Busy = { kind: "run" | "reply"; label: string; detail?: string } | n
 
 // savedAt: when the chat last changed. cid: its id on the account. synced: the
 // account has had it at least once, so its absence there means it was deleted.
-export type StoredChat<Result, Run, Extra> = { v: 1; savedAt: number; messages: ChatMessage<Result, Run>[]; extra: Extra; cid?: string; synced?: boolean; title?: string };
+// accountAt: when the account last took a copy.
+export type StoredChat<Result, Run, Extra> = { v: 1; savedAt: number; messages: ChatMessage<Result, Run>[]; extra: Extra; cid?: string; synced?: boolean; title?: string; accountAt?: number };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // How long the chat sits unchanged before it is sent to the account.
@@ -114,6 +115,8 @@ export function useChatSession<Result, Run, Extra>(args: {
   const accountOff = useRef(!account);
   // Whether New chat keeps this chat (on the account): known once a save answers.
   const [onAccount, setOnAccount] = useState(account && !!args.initial?.synced);
+  // When the account last took a copy, for "Saved to your account just now".
+  const [accountSavedAt, setAccountSavedAt] = useState<number | null>(() => (account && args.initial?.synced ? (args.initial.accountAt ?? args.initial.savedAt) : null));
   const pending = useRef<{ timer: ReturnType<typeof setTimeout>; send: (keepalive?: boolean) => void } | null>(null);
   // A save on its way, so a delete waits for it and is not undone by it.
   const inflight = useRef<Promise<unknown> | null>(null);
@@ -140,7 +143,7 @@ export function useChatSession<Result, Run, Extra>(args: {
     try {
       otherStore(storage).removeItem(key);
       if (messages.length === 0) storeFor(storage).removeItem(key);
-      else storeFor(storage).setItem(key, JSON.stringify({ v: 1, savedAt: savedAt.current, messages: kept, extra: args.extra, cid, synced: synced.current, title }));
+      else storeFor(storage).setItem(key, JSON.stringify({ v: 1, savedAt: savedAt.current, messages: kept, extra: args.extra, cid, synced: synced.current, title, accountAt: accountSavedAt ?? undefined }));
     } catch {
       // Private browsing or a full store: the chat still works, it just is not kept.
     }
@@ -160,11 +163,12 @@ export function useChatSession<Result, Run, Extra>(args: {
         }
         if (sent !== "ok") return;
         setOnAccount(true);
+        setAccountSavedAt(Date.now());
         synced.current = true;
         try {
           const now = storeFor(storage).getItem(key);
           const value = now ? (JSON.parse(now) as StoredChat<Result, Run, Extra>) : null;
-          if (value?.cid === id) storeFor(storage).setItem(key, JSON.stringify({ ...value, synced: true }));
+          if (value?.cid === id) storeFor(storage).setItem(key, JSON.stringify({ ...value, synced: true, accountAt: Date.now() }));
         } catch {
           // The flag only saves a request next time.
         }
@@ -173,7 +177,7 @@ export function useChatSession<Result, Run, Extra>(args: {
     };
     if (pending.current) clearTimeout(pending.current.timer);
     pending.current = { timer: setTimeout(() => send(), SAVE_AFTER_MS), send };
-  }, [key, messages, args.extra, storage, cid, tool]);
+  }, [key, messages, args.extra, storage, cid, tool, accountSavedAt]);
 
   // A copy not yet sent goes when the page is hidden or left.
   useEffect(() => {
@@ -223,6 +227,7 @@ export function useChatSession<Result, Run, Extra>(args: {
     setBusy(null);
     setMessages([]);
     synced.current = false;
+    setAccountSavedAt(null);
     setCid(newConversationId());
     if (isAccountChatTool(tool)) markNewChat(tool, args.userId);
   }, [tool, args.userId]);
@@ -345,7 +350,7 @@ export function useChatSession<Result, Run, Extra>(args: {
     }
   }, [args.tool]);
 
-  return { messages, setMessages, push, patch, busy, setBusy, begin, stop, reset, remove, ask, exportChat, onAccount };
+  return { messages, setMessages, push, patch, busy, setBusy, begin, stop, reset, remove, ask, exportChat, onAccount, accountSavedAt };
 }
 
 export const CHAT_ERRORS = { friendly: FRIENDLY, offline: OFFLINE };

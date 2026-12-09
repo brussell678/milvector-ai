@@ -1,7 +1,7 @@
 "use client";
 
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
-import { ChatKept } from "@/components/chat/chat-kept";
+import { ChatKept, ContinueChat } from "@/components/chat/chat-kept";
 import { FormEvent, useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { MessageCircleQuestion, Play } from "lucide-react";
@@ -317,7 +317,13 @@ function MosChatSession({ userId, initialMos, welcome }: Props) {
         placeholder={result ? "Ask about these jobs..." : "Ask about civilian jobs for your MOS..."}
         focusKey={focusKey}
         startAtEnd={messages.length > 0}
-        footer={messages.length > 0 && chat.onAccount && !working ? <ChatKept onDelete={deleteThisChat} /> : null}
+        footer={
+          messages.length === 0 ? (
+            <ContinueChat tool="mos_translator" />
+          ) : chat.onAccount && !working ? (
+            <ChatKept savedAt={chat.accountSavedAt} onNew={newChat} onSaveCopy={() => void exportChat("save")} saving={exporting === "save"} onDelete={deleteThisChat} />
+          ) : null
+        }
       >
         <BotMessage>
           {welcome && form.mos.trim() && messages.length === 0 ? (

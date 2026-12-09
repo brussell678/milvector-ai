@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { ArrowRight, Trash2 } from "lucide-react";
 import { CHATS_CHANGED, deleteChat } from "@/components/chat/account-chats";
 import { conversationHref, RECENT_SIDEBAR, TOOL_PAGES, whenUsed, type ConversationSummary } from "@/lib/chat/conversations";
 
@@ -28,7 +28,7 @@ export function SavedChatList({ userId, initial }: { userId: string; initial: Co
 
   if (!chats.length) return null;
   return (
-    <section className="tool-section" aria-labelledby="saved-chats-title">
+    <section id="saved-chats" className="tool-section scroll-mt-20" aria-labelledby="saved-chats-title">
       <div>
         <p className="tool-kicker">YOUR CHATS</p>
         <h2 id="saved-chats-title" className="section-title mt-1">
@@ -48,6 +48,10 @@ export function SavedChatList({ userId, initial }: { userId: string; initial: Co
               <span className="saved-chat-title">{chat.title}</span>
               <span className="saved-chat-meta">
                 {TOOL_PAGES[chat.tool].label} · {whenUsed(chat.updatedAt)}
+              </span>
+              <span className="saved-chat-continue" aria-hidden="true">
+                Continue
+                <ArrowRight size={14} strokeWidth={2.2} />
               </span>
             </Link>
             <button type="button" className="saved-chat-delete" aria-label={`Delete ${chat.title}`} title="Delete" disabled={deleting === chat.id} onClick={() => void remove(chat)}>

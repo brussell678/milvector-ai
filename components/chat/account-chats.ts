@@ -1,7 +1,7 @@
 "use client";
 
 import { readChat, writeChat, type StoredChat } from "@/components/chat/use-chat-session";
-import type { AccountChatTool, ConversationSummary } from "@/lib/chat/conversations";
+import { conversationTitle, type AccountChatTool, type ConversationSummary } from "@/lib/chat/conversations";
 
 // Chats kept on the member's account (docs/AI_TOOLS_PRD.md 3b), from the
 // browser's side. The browser copy is the one the page works from; the
@@ -96,7 +96,7 @@ export async function deleteChat(tool: AccountChatTool, userId: string, id: stri
 // Taken from the account now, so this device counts it from now: an older
 // chat opened from the list is not dropped by the 7-day rule for this device.
 function asStored<Result, Run, Extra>(saved: Saved): StoredChat<Result, Run, Extra> {
-  return { v: 1, savedAt: Math.max(Date.now(), new Date(saved.updatedAt).getTime()), messages: saved.chat.messages as StoredChat<Result, Run, Extra>["messages"], extra: saved.chat.extra as Extra, cid: saved.id, synced: true };
+  return { v: 1, savedAt: Math.max(Date.now(), new Date(saved.updatedAt).getTime()), messages: saved.chat.messages as StoredChat<Result, Run, Extra>["messages"], extra: saved.chat.extra as Extra, cid: saved.id, synced: true, accountAt: new Date(saved.updatedAt).getTime() };
 }
 
 export type StartingChat = { note: string | null };
@@ -129,8 +129,8 @@ export async function chooseStartingChat(tool: AccountChatTool, userId: string, 
   // Not yet on the account: send it now (the one-time upload after 0050 runs).
   if (local && local.messages.length && !local.synced) {
     const cid = local.cid ?? newConversationId();
-    const sent = await uploadChat({ id: cid, tool, title: local.title ?? "", chat: { v: 1, messages: local.messages, extra: local.extra } });
-    keep({ ...local, cid, synced: sent === "ok" });
+    const sent = await uploadChat({ id: cid, tool, title: conversationTitle(local.messages, local.title), chat: { v: 1, messages: local.messages, extra: local.extra } });
+    keep({ ...local, cid, synced: sent === "ok", ...(sent === "ok" ? { accountAt: Date.now() } : {}) });
     if (sent === "ok") announceChatsChanged();
     return { note: null };
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
-import { ChatKept } from "@/components/chat/chat-kept";
+import { ChatKept, ContinueChat } from "@/components/chat/chat-kept";
 import { FormEvent, Fragment, useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ClipboardPaste, Download, ExternalLink, FileText, Hammer, Lock, PanelRight, Search } from "lucide-react";
@@ -804,7 +804,13 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
         placeholder={buildMsg ? "Ask about your resume..." : fitMsg ? "Ask about your fit..." : "Paste a job link here, or ask a question..."}
         focusKey={focusKey}
         startAtEnd={messages.length > 0}
-        footer={messages.length > 0 && chat.onAccount && !working ? <ChatKept onDelete={deleteThisChat} /> : null}
+        footer={
+          messages.length === 0 ? (
+            <ContinueChat tool="resume_targeter" />
+          ) : chat.onAccount && !working ? (
+            <ChatKept savedAt={chat.accountSavedAt} onNew={newChat} onSaveCopy={() => void exportChat("save")} saving={exporting === "save"} onDelete={deleteThisChat} />
+          ) : null
+        }
       >
         <BotMessage>
           <p>
