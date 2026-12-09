@@ -5,7 +5,7 @@ import { readEvents, type ChatEvent } from "@/lib/chat/stream";
 import { CHAT_TURN_CHARS, CHAT_TURNS_SENT, type ChatToolId } from "@/lib/chat/tools";
 import type { Transcript } from "@/lib/chat/transcript";
 import { conversationTitle, fitForSaving, isAccountChatTool } from "@/lib/chat/conversations";
-import { announceChatsChanged, markNewChat, newConversationId, uploadChat } from "@/components/chat/account-chats";
+import { announceChatsChanged, deleteChat, markNewChat, newConversationId, uploadChat } from "@/components/chat/account-chats";
 
 // One chat's state, shared by every chat tool: the messages, what is working
 // right now, the follow-up stream, and the copy kept in the member's browser
@@ -115,6 +115,8 @@ export function useChatSession<Result, Run, Extra>(args: {
   // Whether New chat keeps this chat (on the account): known once a save answers.
   const [onAccount, setOnAccount] = useState(account && !!args.initial?.synced);
   const pending = useRef<{ timer: ReturnType<typeof setTimeout>; send: (keepalive?: boolean) => void } | null>(null);
+  // A save on its way, so a delete waits for it and is not undone by it.
+  const inflight = useRef<Promise<unknown> | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const controller = useRef<AbortController | null>(null);
   const latest = useRef(messages);
@@ -149,7 +151,9 @@ export function useChatSession<Result, Run, Extra>(args: {
     const send = (keepalive?: boolean) => {
       pending.current = null;
       const chat = { v: 1 as const, messages: fitForSaving(kept, args.extra), extra: args.extra };
-      void uploadChat({ id, tool, title: conversationTitle(chat.messages, title), chat, keepalive }).then((sent) => {
+      const upload = uploadChat({ id, tool, title: conversationTitle(chat.messages, title), chat, keepalive });
+      inflight.current = upload;
+      void upload.then((sent) => {
         if (sent === "unavailable") {
           accountOff.current = true;
           setOnAccount(false);
@@ -207,12 +211,14 @@ export function useChatSession<Result, Run, Extra>(args: {
   const stop = useCallback(() => controller.current?.abort(), []);
 
   // New chat: the old one stays on the account; this one gets a new id.
-  const reset = useCallback(() => {
+  // discard: drop a save not yet sent (the chat is being deleted).
+  const reset = useCallback((discard = false) => {
     controller.current?.abort();
     const next = pending.current;
     if (next) {
       clearTimeout(next.timer);
-      next.send();
+      pending.current = null;
+      if (!discard) next.send();
     }
     setBusy(null);
     setMessages([]);
@@ -220,6 +226,18 @@ export function useChatSession<Result, Run, Extra>(args: {
     setCid(newConversationId());
     if (isAccountChatTool(tool)) markNewChat(tool, args.userId);
   }, [tool, args.userId]);
+
+  /** Delete this chat from the account and this device, then start a new one. False: it was not deleted. */
+  const remove = useCallback(async (): Promise<boolean> => {
+    if (!isAccountChatTool(tool)) return false;
+    const next = pending.current;
+    if (next) clearTimeout(next.timer);
+    pending.current = null;
+    await inflight.current?.catch(() => null);
+    const ok = await deleteChat(tool, args.userId, cid);
+    if (ok) reset(true);
+    return ok;
+  }, [tool, args.userId, cid, reset]);
 
   /**
    * Ask a follow-up question; the answer streams into a new message. between:
@@ -327,7 +345,7 @@ export function useChatSession<Result, Run, Extra>(args: {
     }
   }, [args.tool]);
 
-  return { messages, setMessages, push, patch, busy, setBusy, begin, stop, reset, ask, exportChat, onAccount };
+  return { messages, setMessages, push, patch, busy, setBusy, begin, stop, reset, remove, ask, exportChat, onAccount };
 }
 
 export const CHAT_ERRORS = { friendly: FRIENDLY, offline: OFFLINE };

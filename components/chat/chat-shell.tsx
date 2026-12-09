@@ -26,6 +26,8 @@ type Props = {
   focusKey?: number;
   // A conversation already under way opens at its latest message; a new one opens at the top.
   startAtEnd?: boolean;
+  // After the last message: where the chat is kept, and Delete (saved chats, Phase 3b).
+  footer?: ReactNode;
 };
 
 const NEAR_BOTTOM_PX = 120;
@@ -154,6 +156,7 @@ export function ChatShell(props: Props) {
       <div className="chat-thread" role="log" aria-live="polite" aria-busy={props.working}>
         <div ref={inner} className="chat-thread-inner">
           {props.children}
+          {props.footer}
         </div>
       </div>
 

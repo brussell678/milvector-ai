@@ -1,6 +1,7 @@
 "use client";
 
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
+import { ChatKept } from "@/components/chat/chat-kept";
 import { FormEvent, useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { MessageCircleQuestion, Play } from "lucide-react";
@@ -218,9 +219,21 @@ function MosChatSession({ userId, initialMos, welcome }: Props) {
   function newChat() {
     if (messages.length > 0 && !chat.onAccount && !window.confirm("Start a new chat? This one is cleared from this device. Download or save it first if you want to keep it.")) return;
     chat.reset();
+    clearPage();
+  }
+
+  // The inputs and panels back to a fresh start (New chat, Delete this chat).
+  function clearPage() {
     setLastInputs(null);
     setCollapsed(false);
     setInputError(null);
+  }
+
+  // Delete this chat everywhere, then start fresh.
+  async function deleteThisChat() {
+    const ok = await chat.remove();
+    if (ok) clearPage();
+    return ok;
   }
 
   // Always three to tap once there is a translation: the latest answer's own
@@ -304,6 +317,7 @@ function MosChatSession({ userId, initialMos, welcome }: Props) {
         placeholder={result ? "Ask about these jobs..." : "Ask about civilian jobs for your MOS..."}
         focusKey={focusKey}
         startAtEnd={messages.length > 0}
+        footer={messages.length > 0 && chat.onAccount && !working ? <ChatKept onDelete={deleteThisChat} /> : null}
       >
         <BotMessage>
           {welcome && form.mos.trim() && messages.length === 0 ? (

@@ -1,6 +1,7 @@
 "use client";
 
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
+import { ChatKept } from "@/components/chat/chat-kept";
 import { FormEvent, useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { ClipboardPaste, Copy, FileSearch } from "lucide-react";
@@ -396,12 +397,24 @@ function JdChatSession({ userId }: Props) {
   function newChat() {
     if (messages.length > 0 && !chat.onAccount && !window.confirm("Start a new chat? This one is cleared from this device. Download or save it first if you want to keep it.")) return;
     chat.reset();
+    clearPage();
+  }
+
+  // The inputs and panels back to a fresh start (New chat, Delete this chat).
+  function clearPage() {
     setIntake(null);
     setForm(EMPTY_FORM);
     setFromLink(null);
     setCollapsed(false);
     setInputError(null);
     setLinkError(null);
+  }
+
+  // Delete this chat everywhere, then start fresh.
+  async function deleteThisChat() {
+    const ok = await chat.remove();
+    if (ok) clearPage();
+    return ok;
   }
 
   // Three to tap once there is a decode: the latest answer's own first.
@@ -498,6 +511,7 @@ function JdChatSession({ userId }: Props) {
         placeholder={result ? "Ask about this job..." : "Paste a job link here, or ask a question..."}
         focusKey={focusKey}
         startAtEnd={messages.length > 0}
+        footer={messages.length > 0 && chat.onAccount && !working ? <ChatKept onDelete={deleteThisChat} /> : null}
       >
         <BotMessage>
           <p>
