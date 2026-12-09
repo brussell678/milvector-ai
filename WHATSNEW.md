@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Can't link the job? Send screenshots {new} {draft}
+In the Targeted Resume Builder and the JD Decoder, a LinkedIn link or a page we can't read no longer stops you: paste the posting or add a few screenshots of it, and we read them for you. If what a link gives us doesn't look like the job, we show you first, and a run spent on text that turns out not to be a posting doesn't count toward your day.
+
 ## Job links read the whole posting, even from the apply page {fix} {draft}
 If you paste the link to a job's application page, we now read the posting it belongs to, so your fit and your resume are built from the full job description. If a link does not give us the posting, we ask you to paste it instead of guessing.
 
