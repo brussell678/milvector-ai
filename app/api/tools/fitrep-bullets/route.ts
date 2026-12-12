@@ -269,7 +269,7 @@ async function handlePOST(req: Request) {
     return NextResponse.json({ error: "Some of the text you added is too short or too long to use. Check it and try again.", details: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { mode, documentId, pastedText, vmetText, jstText, fitrepsText, awardsText, targetRole } = parsed.data;
+  const { mode, documentId, pastedText, vmetText, jstText, fitrepsText, awardsText, targetRole, memberAnswers } = parsed.data;
 
   // Load profile (optional)
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
@@ -410,8 +410,13 @@ async function handlePOST(req: Request) {
       );
     }
 
+    // Answers the member gave to an earlier build's gap questions, scrubbed like every other source.
+    const answered = (memberAnswers ?? []).filter((a) => a.answer.trim());
+    const memberAnswersText = redactPII(answered.map((a) => `Q: ${a.question.trim()}\nA: ${a.answer.trim()}`).join("\n\n")).text;
+
     const prompt = promptMasterResumeFromMilitaryDocs({
       ...profileContext,
+      memberAnswersText,
       vmetText: resolvedVmetText,
       jstText: resolvedJstText,
       fitrepsText: resolvedFitrepsText,
@@ -441,6 +446,7 @@ async function handlePOST(req: Request) {
         fitrepsLen: resolvedFitrepsText.length,
         awardsLen: resolvedAwardsText.length,
         targetRole: targetRole ?? null,
+        memberAnswers: answered.length,
       },
       latency_ms: latency,
     };

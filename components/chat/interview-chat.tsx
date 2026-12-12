@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ClipboardPaste, Copy, Mic, PanelRight, Play, Settings2, Volume2 } from "lucide-react";
+import { ClipboardPaste, Copy, PanelRight, Play, Settings2, Volume2 } from "lucide-react";
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatKept, ContinueChat } from "@/components/chat/chat-kept";
@@ -13,7 +13,8 @@ import { isWideNow, type ChatDoc } from "@/components/chat/doc-panel";
 import { fetchJob, JobLine } from "@/components/chat/job-parts";
 import { PostingIntake, type IntakeStart } from "@/components/chat/posting-intake";
 import { CHAT_ERRORS, newId, readChat, useBrowserReady, useChatSession, type ChatMessage } from "@/components/chat/use-chat-session";
-import { getRecognition, speak, speechOut, stopSpeaking, unlockSpeech, useVoices, useVoiceSettings, type Recognition } from "@/components/chat/voice";
+import { getRecognition, speak, speechOut, stopSpeaking, unlockSpeech, useVoices, useVoiceSettings } from "@/components/chat/voice";
+import { MicButton } from "@/components/chat/mic-button";
 import { JobLinkField, postingSummary, readPostingFromLink, type LoadedPosting } from "@/components/tools/job-link-field";
 import { LoadingBlock } from "@/components/tools/loading-block";
 import { MasterResumePicker, originLine } from "@/components/tools/master-resume-picker";
@@ -148,42 +149,6 @@ function VoicePanel({ settings, onChange }: { settings: VoiceSettings; onChange:
         <span className="text-xs text-[var(--muted)]">Voices come from your phone or computer. Phones often have better ones to download in their settings.</span>
       </div>
     </div>
-  );
-}
-
-// The microphone beside the send button: the browser turns speech into text
-// on the device, and the words land in the reply box to check before sending.
-function MicButton({ append }: { append: (text: string) => void }) {
-  const [listening, setListening] = useState(false);
-  const recognition = useRef<Recognition | null>(null);
-  useEffect(() => () => recognition.current?.stop(), []);
-  function toggle() {
-    if (listening) {
-      recognition.current?.stop();
-      return;
-    }
-    const Ctor = getRecognition();
-    if (!Ctor) return;
-    stopSpeaking();
-    const r = new Ctor();
-    r.lang = "en-US";
-    r.continuous = true;
-    r.interimResults = false;
-    r.onresult = (event) => {
-      let heard = "";
-      for (let i = event.resultIndex; i < event.results.length; i += 1) if (event.results[i].isFinal) heard += event.results[i][0].transcript;
-      if (heard) append(heard);
-    };
-    r.onend = () => setListening(false);
-    r.onerror = () => setListening(false);
-    recognition.current = r;
-    r.start();
-    setListening(true);
-  }
-  return (
-    <button type="button" className="chat-mic" data-on={listening ? "true" : undefined} aria-pressed={listening} aria-label={listening ? "Stop listening" : "Answer out loud"} title={listening ? "Stop listening" : "Answer out loud"} onClick={toggle}>
-      <Mic size={18} aria-hidden="true" />
-    </button>
   );
 }
 

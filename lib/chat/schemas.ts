@@ -5,6 +5,7 @@ import { POSTING_CONTEXT_CHARS } from "@/lib/chat/jd";
 import { RESUME_POSTING_CHARS } from "@/lib/chat/resume";
 import { SbpAdvisorInputSchema } from "@/lib/validators/advisors";
 import { INTERVIEW_POSTING_CHARS } from "@/lib/chat/interview";
+import { MASTER_DRAFT_CHARS } from "@/lib/chat/master";
 
 // What the chat endpoints accept. Everything here comes from the member's own
 // page, so it is checked and capped before it reaches the model or a file.
@@ -220,4 +221,14 @@ export const InterviewContextSchema = z.object({
     .object({ scores: z.record(z.string().max(40), z.number().min(0).max(10)).default({}), summary: text(1200).default(""), improvements: textList(5, 400) })
     .nullable()
     .default(null),
+});
+
+// The Master Resume Builder (Phase 6b): the draft, its timeline, the
+// questions the records left open, and the member's answers.
+export const MasterContextSchema = z.object({
+  role: text(200).default(""),
+  draft: text(MASTER_DRAFT_CHARS).nullable().default(null),
+  timeline: z.array(z.object({ role: text(200).default(""), organization: text(200).default(""), dates: text(80).default("") })).max(20).default([]),
+  questions: textList(12, 400),
+  answers: z.array(z.object({ question: text(400), answer: text(1500) })).max(20).default([]),
 });

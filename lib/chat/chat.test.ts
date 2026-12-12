@@ -231,7 +231,7 @@ describe("who sees the chat", () => {
     const first = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0044_chat_tool_access.sql"), "utf8");
     const later = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0051_phase6_chat_tools.sql"), "utf8");
     const keys = Object.values(CHAT_TOOLS).map((tool) => tool.key);
-    expect(keys).toEqual(["mos", "jd", "resume", "va", "sbp", "interview"]);
+    expect(keys).toEqual(["mos", "jd", "resume", "va", "sbp", "interview", "master"]);
     for (const key of keys.slice(0, 5)) expect(first).toContain(`('${key}')`);
     // 0051 widens the check to every key and adds the new rows.
     for (const key of keys) expect(later).toContain(`'${key}'`);
@@ -242,6 +242,7 @@ describe("who sees the chat", () => {
     expect(chatToolFor("mos_translator")?.toolName).toBe("mos_translator");
     expect(chatToolFor("constructor")).toBeNull();
     expect(chatToolFor("interview_strategist")?.key).toBe("interview");
+    expect(chatToolFor("fitrep_bullets")?.key).toBe("master");
     expect(chatToolFor("linkedin_builder")).toBeNull();
   });
 });

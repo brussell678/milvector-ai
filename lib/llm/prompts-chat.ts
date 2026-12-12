@@ -9,6 +9,7 @@ import { allowedRatings, getCode, isValidCode } from "@/lib/va/schedule";
 import { figureLines, type SbpChatContext } from "@/lib/chat/sbp";
 import { sbpAnalysisFor, type SbpFigureInput } from "@/lib/sbp/inputs";
 import { SCORE_LABELS, type InterviewChatContext } from "@/lib/chat/interview";
+import type { MasterChatContext } from "@/lib/chat/master";
 
 // Follow-up questions in the chat tools (docs/CHAT_TOOLS_PLAN.md). The shared
 // guardrail first, then how a chat answer reads, then each tool's own rules,
@@ -80,6 +81,13 @@ const INTERVIEW_RULES = `THIS TOOL: the Interview Strategist. The member is gett
 - The mock interview runs in this chat: the member taps Start the mock interview on the package card, or Run it again after the debrief. They answer by typing or with the microphone in the reply box.
 - run: always null in this tool.`;
 
+const MASTER_RULES = `THIS TOOL: the Master Resume Builder. It built a draft master resume from the member's own records (FITREPs or EVALs, VMET, JST, award write-ups, a LinkedIn profile) and any answers they gave to the questions the records left open. The master is the base every other MilVector resume tool builds from. The member polishes it in Word, uploads the final version to My Files, and chooses it as their master; or taps "Use this draft as my master" for now.
+- Talk about the draft, the career timeline, and the open questions below.
+- You may suggest wording for a line or the summary, for the member to paste into their own copy in Word. Build it only from what the draft, the timeline, and the member's answers below already say. Never add a number, a duty, a team size, a budget, a result, a credential, a title, or a date they do not state. When a line needs a figure the member has not given, say so and ask them for it; do not invent one. Say plainly that it is a suggestion for their Word copy: the chat does not change the draft.
+- Civilian wording: plain words in place of military jargon and acronyms, strong verbs, and a result where the record states one.
+- To change the draft itself, the member answers the open questions in this chat and taps Rebuild with your answers, or edits it in Word and uploads it to My Files.
+- run: always null in this tool.`;
+
 const TOOL_RULES: Record<ChatToolId, string> = {
   mos_translator: MOS_RULES,
   jd_decoder: JD_RULES,
@@ -87,6 +95,7 @@ const TOOL_RULES: Record<ChatToolId, string> = {
   va_rating_navigator: VA_RULES,
   sbp_advisor: SBP_RULES,
   interview_strategist: INTERVIEW_RULES,
+  fitrep_bullets: MASTER_RULES,
 };
 
 export type MosChatContext = { inputs: MosPayload; result: Omit<MosResult, "runId"> | null };
@@ -316,7 +325,27 @@ function interviewContextText(context: InterviewChatContext): string {
   return lines.join("\n");
 }
 
-export type ChatContext = { mos_translator: MosChatContext; jd_decoder: JdChatContext; resume_targeter: ResumeChatContext; va_rating_navigator: VaChatContext; sbp_advisor: SbpChatContext; interview_strategist: InterviewChatContext };
+function masterContextText(context: MasterChatContext): string {
+  if (!context.draft) {
+    return "No draft has been built yet. The member uploads their records (FITREPs or EVALs, VMET, JST, awards) in My Files, then taps Build My Master Resume at the top of the page. It takes two to four minutes.";
+  }
+  const lines = [
+    ...(context.role ? [`The role the member is aiming at (data): ${context.role}`, ""] : []),
+    "THE DRAFT MASTER RESUME (data):",
+    context.draft,
+  ];
+  if (context.timeline.length) {
+    lines.push("", "CAREER TIMELINE FROM THE RECORDS (data):", ...context.timeline.map((t) => `- ${t.role}${t.organization ? `, ${t.organization}` : ""}${t.dates ? ` (${t.dates})` : ""}`));
+  }
+  if (context.questions.length) lines.push("", ...list("QUESTIONS THE RECORDS LEFT OPEN (data)", context.questions));
+  if (context.answers.length) {
+    lines.push("", "THE MEMBER'S OWN ANSWERS (data):");
+    for (const a of context.answers) lines.push(`Q: ${a.question}`, `A: ${a.answer}`);
+  }
+  return lines.join("\n");
+}
+
+export type ChatContext = { mos_translator: MosChatContext; jd_decoder: JdChatContext; resume_targeter: ResumeChatContext; va_rating_navigator: VaChatContext; sbp_advisor: SbpChatContext; interview_strategist: InterviewChatContext; fitrep_bullets: MasterChatContext };
 
 export function promptChatSystem<T extends ChatToolId>(tool: T, context: ChatContext[T]): string {
   const contextText =
@@ -330,6 +359,8 @@ export function promptChatSystem<T extends ChatToolId>(tool: T, context: ChatCon
             ? vaContextText(context as VaChatContext)
             : tool === "interview_strategist"
               ? interviewContextText(context as InterviewChatContext)
-              : sbpContextText(context as SbpChatContext);
+              : tool === "fitrep_bullets"
+                ? masterContextText(context as MasterChatContext)
+                : sbpContextText(context as SbpChatContext);
   return [MILVECTOR_SYSTEM_PROMPT, CHAT_RULES, TOOL_RULES[tool], contextText].join("\n\n");
 }

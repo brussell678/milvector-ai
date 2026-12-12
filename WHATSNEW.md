@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Your master resume asks what your records leave out {improvement} {draft}
+The Master Resume Builder is now a conversation. It shows which of your records it found, builds your draft, then asks the few things your records leave unclear, like the size of a budget you ran. Answer in a sentence or out loud, and one tap rebuilds the draft with your answers. Ask it how to word any line for your own copy in Word.
+
 ## Practice your interview out loud, in a voice you pick {improvement} {draft}
 The Interview Strategist is now a conversation. Start from one of your jobs and it already has the posting and the resume you built for it. It asks its questions one at a time, puts your interview package beside the chat, and runs a mock interview you can answer out loud, with the interviewer reading each question in the voice and speed you choose. Your prep is kept with the job for 90 days.
 
