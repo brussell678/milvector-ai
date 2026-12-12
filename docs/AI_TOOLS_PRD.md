@@ -157,6 +157,7 @@ As built (2026-12-12, branch `ai-tools-phase7`): all eight classic pages retired
 - Master Resume Builder: Legacy Bullets and building from pasted records are dropped. The route builds a master resume from records uploaded to My Files only; old `master_bullets` artifacts still open.
 - LinkedIn and Interview: the small extras are dropped (industry tuning, free-typed also-open-to roles, free-text banner tone, editable banner style notes, the Interview Print button).
 - MOS, JD, Targeted Resume, VA and SBP had full parity; their pages are now the chat only. `?title`, `?jd`, `?review`, `?job` and `?c` still work on the Targeted Resume page; `?view=classic` is ignored.
+- Not in scope: the other three AI tools (Business Card, Retirement Calculator, Retirement Invitation Builder) are forms that do not fit a conversation; they keep their pages unchanged.
 - The switches: `lib/chat/access.ts`, the admin Chat access panel and its route are gone, and every chat is open to every member. The `chat_tool_access` table (0044) stays, unused, so no migration is needed.
 - Shared pieces the classic pages used and the chats still need moved to `components/tools/paste-check.tsx`; dead components and CSS went with each page.
 
