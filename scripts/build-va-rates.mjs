@@ -74,6 +74,50 @@ for (const rating of [30, 40, 50, 60, 70, 80, 90, 100]) {
 }
 if (!rates[10]?.alone || !rates[20]?.alone) throw new Error("10 or 20 percent rate missing");
 
+// Cells VA printed wrong, reviewed by Brandon. Each is applied only when the
+// page still shows the printed figure, and is recorded in the output.
+const CORRECTIONS = {
+  "2026-12-01": [
+    {
+      rating: 80,
+      key: "parent1",
+      printed: 2383.83,
+      used: 2323.83,
+      why: "Every other 80 percent row on VA's page adds 146.00 per dependent parent (alone 2,177.83; with 2 parents 2,469.83; spouse 2,359.83 and spouse with 1 parent 2,505.83), so with 1 parent is 2,323.83. The printed 2,383.83 differs by one digit.",
+    },
+  ],
+};
+const corrections = [];
+for (const fix of CORRECTIONS[effective] ?? []) {
+  const cell = rates[fix.rating]?.[fix.key];
+  if (cell === fix.printed) {
+    rates[fix.rating][fix.key] = fix.used;
+    corrections.push(fix);
+  } else {
+    console.warn(`correction for ${fix.rating} ${fix.key} not applied: the page shows ${cell}, not ${fix.printed}`);
+  }
+}
+
+// VA's table is built from one amount per dependent parent at each rating, so
+// a parent must add the same amount in every row. A row that disagrees is a
+// misprint (or a misread): stop until it is reviewed and listed above.
+const cents = (value) => Math.round(value * 100);
+const PARENT_STEPS = [
+  ["alone", "parent1"], ["parent1", "parents2"],
+  ["spouse", "spouse_1parent"], ["spouse_1parent", "spouse_2parents"],
+  ["child", "child_1parent"], ["child_1parent", "child_2parents"],
+  ["child_spouse", "child_spouse_1parent"], ["child_spouse_1parent", "child_spouse_2parents"],
+];
+for (const rating of [30, 40, 50, 60, 70, 80, 90, 100]) {
+  const row = rates[rating];
+  const steps = PARENT_STEPS.map(([from, to]) => [`${from} to ${to}`, cents(row[to]) - cents(row[from])]);
+  const counts = new Map();
+  for (const [, step] of steps) counts.set(step, (counts.get(step) ?? 0) + 1);
+  const usual = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  const odd = steps.filter(([, step]) => step !== usual);
+  if (odd.length) throw new Error(`rating ${rating}: a parent adds ${usual / 100} in most rows but not in ${odd.map(([name, step]) => `${name} (${step / 100})`).join(", ")}`);
+}
+
 const dir = path.resolve("data/va");
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(
@@ -85,6 +129,7 @@ fs.writeFileSync(
       unit: "USD per month",
       source: "https://www.va.gov/disability/compensation-rates/veteran-rates/",
       retrieved: new Date().toISOString().slice(0, 10),
+      ...(corrections.length ? { corrections } : {}),
       rates,
     },
     null,

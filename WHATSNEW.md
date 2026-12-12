@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## 2027 VA disability rates in the calculator {improvement} {draft}
+The Retirement Pay Calculator now uses VA's 2027 compensation rates, effective December 1, 2026, so your VA pay is VA's real figure instead of an estimate.
+
 ## Eight AI tools now work as a conversation {improvement} {draft}
 The MOS Translator, Job Description Decoder, Targeted Resume, Master Resume, LinkedIn, Interview, VA Rating and SBP tools now open as a chat, on your phone and on a computer. Their old form pages are gone, so there is one way to use each one. You can download any chat, and most can be saved to My Files and picked up later (VA and SBP chats are never kept, because they hold your health and money details). The Master Resume Builder now builds from the records you upload to My Files.
 
