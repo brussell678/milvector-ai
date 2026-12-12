@@ -163,6 +163,19 @@ As built (2026-12-12, branch `ai-tools-phase7`): all eight classic pages retired
 
 Then shell Phase 6 (hardening) runs over all of it.
 
+### Phase 8 (added 2026-12-12): Appendix J Request tool, before hardening
+
+A new chat tool that prepares the Marine's Retirement Preapplication Checklist (MCO 1900.16, Appendix J). Order: after the VA 2027 rates and the plan project (pick fix, plan dates review, MMSR timeline mirror), because the MMSR guides in `docs/sources` and the plan's "Submit Appendix J" item (mv-0009) feed it. Decided with Brandon:
+
+- **Source form:** `docs/sources/Appendix_J_Retirement_Form.pdf`, downloaded by Brandon from the USMC Manpower page on 2026-12-12 (current version; it prints "MCO 1900.16, 26 Nov 2013"). Content still goes through the sign-off sheet in `docs/content-review/`.
+- **Who sees it:** Marines retiring or transferring to the FMCR only (like the other retirement-only tools).
+- **Where it sits:** "Make the big decisions". The Retirement Pay Calculator moves to "Go after a job", with its card line rewritten for the job search (your retired pay sets the salary you negotiate from).
+- **What the chat does:** the requested date is the real decision. The chat walks the rules on the form (full years plus one day for a longevity step, at least 4 months of lead time for terminal leave, the 90-day promotion board rule for officers, no extending the date later just to raise pay), explains each acknowledgment in plain words, and flags the ones that apply to this Marine (education payback, a name on a promotion list, no civilian job on PTAD). It writes the reason paragraph in professional language.
+- **Links to the calculator:** each candidate date opens the calculator with that date filled in, so the date and its pay effect stay together.
+- **Autofill from what MilVector already knows:** rank and name (the form's "SNM Name", for example "GySgt First Last"), the proposed retirement date from the member's EAS, and anything else on the profile. The member can change any of it.
+- **No PII:** the tool never asks for, sends or stores the EDIPI. The member types it on the final PDF.
+- **Output: the official PDF, still fillable.** Fill `SNM Name`, `MonthYear` (the effective date) and `Reason to request retirement`. Leave `SNM EDIPI`, both date fields and both signature fields empty. Do not flatten the form, so the member can type the EDIPI, edit any filled field, and digitally sign (`Marine Signature` and `CO Signature` are real signature fields, so a CAC signature works in Acrobat). The reason box is multiline and does not scroll (453 by 47 points), so the reason must fit it: the chat keeps it short and checks it fits before the download. Filling needs `pdf-lib` (new dependency).
+
 ## 7. Engineering rules
 
 As in the shell PRD section 7, plus:
