@@ -4,9 +4,8 @@ import { ToolAlert } from "@/components/tools/tool-alert";
 import type { Limb, Side } from "@/lib/va/bilateral";
 import type { Analysis } from "@/lib/chat/va";
 
-// The VA Rating Navigator's analysis card and its small helpers, shared by the
-// classic page and the chat (docs/CHAT_TOOLS_PLAN.md, Phase 4). Moved here
-// from the classic page unchanged.
+// The VA Rating Navigator's analysis card and its small helpers, used by the
+// chat (docs/CHAT_TOOLS_PLAN.md, Phase 4).
 
 // ─── Helpers ──────────────────────────────────────────────────────────
 

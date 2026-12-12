@@ -4,9 +4,8 @@ import type { SbpAnalysis, SbpScenario } from "@/lib/sbp/math";
 import { usd, type SbpAssessment } from "@/lib/sbp/inputs";
 import { sbpAlternativesText } from "@/lib/chat/sbp-text";
 
-// The SBP Decision Advisor's figures and assessment, shared by the classic
-// page and the chat (docs/CHAT_TOOLS_PLAN.md, Phase 5). Moved here from the
-// classic page unchanged.
+// The SBP Decision Advisor's figures and assessment, used by the
+// chat (docs/CHAT_TOOLS_PLAN.md, Phase 5).
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (

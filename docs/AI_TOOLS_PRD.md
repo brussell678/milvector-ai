@@ -152,6 +152,14 @@ No run is spent on text that is not the job. Decided 2026-12-08, after a Lever a
 - When a tool's chat is open to members and its classic page has nothing the chat lacks, remove the classic page and its `?view=classic` link, one tool at a time. The admin switches (D20) go when the last one is retired.
 - Gate: Brandon confirms each retirement.
 
+As built (2026-12-12, branch `ai-tools-phase7`): all eight classic pages retired, one commit per tool, then the switches. Decided with Brandon before coding:
+
+- Master Resume Builder: Legacy Bullets and building from pasted records are dropped. The route builds a master resume from records uploaded to My Files only; old `master_bullets` artifacts still open.
+- LinkedIn and Interview: the small extras are dropped (industry tuning, free-typed also-open-to roles, free-text banner tone, editable banner style notes, the Interview Print button).
+- MOS, JD, Targeted Resume, VA and SBP had full parity; their pages are now the chat only. `?title`, `?jd`, `?review`, `?job` and `?c` still work on the Targeted Resume page; `?view=classic` is ignored.
+- The switches: `lib/chat/access.ts`, the admin Chat access panel and its route are gone, and every chat is open to every member. The `chat_tool_access` table (0044) stays, unused, so no migration is needed.
+- Shared pieces the classic pages used and the chats still need moved to `components/tools/paste-check.tsx`; dead components and CSS went with each page.
+
 Then shell Phase 6 (hardening) runs over all of it.
 
 ## 7. Engineering rules

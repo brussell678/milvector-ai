@@ -154,7 +154,7 @@ function VaChatSession({ userId }: Props) {
       prev.map((m) => (m.id === listId && isList(m) ? { ...m, result: { ...m.result, rows: m.result.rows.map((row, i) => (i === index ? { ...row, ...change } : row)) } } : m)),
     );
 
-  // Find the codes, in batches of 20 as the classic page does. With append,
+  // Find the codes, in batches of 20. With append,
   // the conditions join the current list (a lookup the chat proposed).
   async function identify(conditions: string[], append: boolean) {
     if (working) return;
@@ -234,7 +234,7 @@ function VaChatSession({ userId }: Props) {
         return;
       }
       const analysis = data.analysis as Analysis;
-      // As on the classic page: with no rating picked yet, start from the low end of the range.
+      // With no rating picked yet, start from the low end of the range.
       patchRow(listId, index, { analysis, rating: row.rating !== "" ? row.rating : analysis.likelyRange.low !== null ? String(analysis.likelyRange.low) : "" });
       chat.push({ id: newId(), role: "assistant", kind: "result", result: { type: "analysis", listId, index, condition: row.input, code: row.code, analysis }, inputs: {} });
       setDescribing(null);

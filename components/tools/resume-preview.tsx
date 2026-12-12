@@ -3,8 +3,7 @@ import type { TargetedRole } from "@/lib/resume/build";
 import type { BuildResult } from "@/lib/resume/build-result";
 import { markSegments, type LineMark } from "@/lib/resume/line-marks";
 
-// A built targeted resume as text on screen, shared by the classic builder
-// and the chat. The Word file is the real thing; this is for reading it over.
+// A built targeted resume as text on screen, in the chat. The Word file is the real thing; this is for reading it over.
 // In the chat's resume panel the lines to check are highlighted, and tapping
 // one opens it in the line check (docs/AI_TOOLS_PRD.md, Phase 2).
 

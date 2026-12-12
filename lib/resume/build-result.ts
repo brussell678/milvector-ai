@@ -2,8 +2,8 @@ import type { TargetedResume, TargetedRole } from "@/lib/resume/build";
 import type { Finding } from "@/lib/resume/gates";
 import type { FigureCheck } from "@/lib/resume/targeting";
 
-// A built targeted resume as the page holds it, shared by the classic
-// builder, the chat, and the review reopened from a saved resume (?review=).
+// A built targeted resume as the page holds it, shared by the chat
+// and the review reopened from a saved resume (?review=).
 // Types and pure helpers only, so pages can use it.
 
 export type MasterInfo = { name: string; origin: string; roles: number; lines: number; dropped: number; notes: string[] };

@@ -7,8 +7,6 @@ import { aiToolsNav } from "@/lib/nav";
 import { isAdminEmail } from "@/lib/auth";
 import { readSignoffs } from "@/lib/content-signoff";
 import { getTransitionTaskFallbacks } from "@/lib/transition-data";
-import { chatEnabled } from "@/lib/chat/access";
-import { CHAT_TOOLS } from "@/lib/chat/tools";
 import { ACCOUNT_CHAT_TOOLS, keptSince, LIST_MAX, SUMMARY_COLUMNS, toSummary, type ConversationSummary } from "@/lib/chat/conversations";
 import { JOB_COLUMNS, jobList } from "@/lib/jobs/list";
 import type { DashboardTask } from "@/components/dashboard/types";
@@ -34,7 +32,7 @@ export default async function ToolsPage() {
   if (!user) return null;
   const now = new Date();
 
-  const [artifactsRes, docsRes, profileRes, uploadedMasterRes, chatsRes, jobsRes, evalsRes, tasksRes, completedRes, taskFallbacks, signoffs, jdChat, resumeChat] = await Promise.all([
+  const [artifactsRes, docsRes, profileRes, uploadedMasterRes, chatsRes, jobsRes, evalsRes, tasksRes, completedRes, taskFallbacks, signoffs] = await Promise.all([
     supabase.from("resume_artifacts").select("artifact_type").eq("user_id", user.id),
     supabase
       .from("documents")
@@ -77,8 +75,6 @@ export default async function ToolsPage() {
     supabase.from("transition_task_completions").select("task_id").eq("user_id", user.id),
     getTransitionTaskFallbacks(),
     readSignoffs(),
-    chatEnabled(CHAT_TOOLS.jd_decoder.key, user.email),
-    chatEnabled(CHAT_TOOLS.resume_targeter.key, user.email),
   ]);
 
   const savedChats: ConversationSummary[] = (chatsRes.data ?? []).flatMap((row) => toSummary(row) ?? []);
@@ -115,8 +111,8 @@ export default async function ToolsPage() {
       <PageHeader title="AI Tools" line="Every tool works from your own record. Build your master resume first; the rest build on it." actions={[{ href: "/app/tools/fitrep-bullets", label: "Build Master Resume" }, { href: "/app/documents", label: "Upload Records" }]} />
 
       <StartBox
-        jd={jdChat && canOpen("/app/tools/jd-decoder")}
-        resume={resumeChat && canOpen("/app/tools/resume-targeter")}
+        jd={canOpen("/app/tools/jd-decoder")}
+        resume={canOpen("/app/tools/resume-targeter")}
         mos={canOpen("/app/tools/mos-translator")}
       />
 

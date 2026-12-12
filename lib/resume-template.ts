@@ -17,7 +17,7 @@ export type StructuredExperience = {
 
 export type StructuredTargetedResume = {
   target_title: string;
-  // Themes under the title, "A | B | C". Optional: the classic builder has none.
+  // Themes under the title, "A | B | C". Optional: older saved resumes have none.
   tagline?: string;
   executive_summary: string;
   core_skills: string[];

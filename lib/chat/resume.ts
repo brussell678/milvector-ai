@@ -2,8 +2,8 @@ import type { FitResult } from "@/lib/resume/fit-check";
 import type { BuildResult, ReviewState } from "@/lib/resume/build-result";
 import { reviewCount } from "@/lib/resume/build-result";
 
-// The Targeted Resume Builder's shapes, shared by the classic page, the chat,
-// and the follow-up endpoint (docs/CHAT_TOOLS_PLAN.md, Phase 3). The request
+// The Targeted Resume Builder's shapes, shared by the chat and the
+// follow-up endpoint (docs/CHAT_TOOLS_PLAN.md, Phase 3). The request
 // body comes from one function, so the chat sends what the form sends.
 
 /** What a fit check or a build runs on. */

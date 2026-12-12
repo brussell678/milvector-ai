@@ -36,8 +36,8 @@ import type { SavedBuild } from "@/lib/resume/saved-build";
 import type { MasterOption } from "@/lib/master-resume";
 
 // The Targeted Resume Builder as a chat (docs/CHAT_TOOLS_PLAN.md, Phase 3).
-// Check my fit and Build post the same bodies to the same route as the
-// classic page; every check is untouched. The line review runs one line at a
+// Check my fit and Build post to the targeted resume route, and every
+// check there runs. The line review runs one line at a
 // time (D14) and is saved, so the Word file downloads only once every line is
 // marked (D15). The chat never changes resume wording (D8). The newest resume
 // opens in the document panel with its line check (docs/AI_TOOLS_PRD.md,

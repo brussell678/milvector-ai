@@ -47,7 +47,7 @@ const RESULT: JdResult = { ...DECODE, runId: "run-1", fit: FIT, fitNote: null };
 const INPUT: JdInput = { posting: POSTING, link: "https://jobs.example.com/1", title: null, company: "Acme" };
 
 describe("JD Decoder request", () => {
-  it("is the body the classic page sends", () => {
+  it("is the body the decode route takes", () => {
     expect(jdPayload("A posting")).toEqual({ jobDescriptionText: "A posting" });
     expect(jdPayload("A posting", "https://jobs.example.com/123")).toEqual({ jobDescriptionText: "A posting", link: "https://jobs.example.com/123" });
     expect(jdPayload("A posting", null)).toEqual({ jobDescriptionText: "A posting" });

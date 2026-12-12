@@ -1,8 +1,8 @@
 import { combineRatings, type CombinedResult } from "@/lib/va/combined";
 import { withBilateralFlags, type Limb, type Side } from "@/lib/va/bilateral";
 
-// The VA Rating Navigator's shapes, shared by the classic page, the chat, and
-// the follow-up endpoint (docs/CHAT_TOOLS_PLAN.md, Phase 4). The request
+// The VA Rating Navigator's shapes, shared by the chat and the
+// follow-up endpoint (docs/CHAT_TOOLS_PLAN.md, Phase 4). The request
 // bodies come from these functions, so the chat sends what the page sends.
 
 // Kept in step with lib/validators/advisors.ts
