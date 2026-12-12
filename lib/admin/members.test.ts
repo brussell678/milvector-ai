@@ -15,7 +15,7 @@ describe("what clearing covers", () => {
 
   it("clears the approved tables and never the card, Community, or account tables", () => {
     expect([...CLEARED_TABLES].sort()).toEqual(
-      ["documents", "jobs", "linkedin_profiles", "master_corrections", "master_resume_structures", "resume_artifacts", "retirement_invites", "tool_conversations", "tool_runs", "transition_task_completions"].sort(),
+      ["documents", "jobs", "linkedin_profiles", "master_corrections", "master_resume_structures", "resume_artifacts", "retirement_invites", "tool_conversations", "tool_runs", "transition_task_completions", "plan_auto_check_dismissals"].sort(),
     );
     for (const kept of ["business_cards", "business_card_leads", "message_board_posts", "profiles", "feedback", "library_submissions", "tool_acknowledgments"]) {
       expect(CLEARED_TABLES as readonly string[]).not.toContain(kept);

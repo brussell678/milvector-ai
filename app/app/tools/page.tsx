@@ -1,3 +1,4 @@
+import { loadPlanInputs } from "@/lib/plan-load";
 import { supabaseServer } from "@/lib/supabase/server";
 import { toolLinkVisible, toolVisible } from "@/lib/tools/preview";
 import { toolGroups, type ChecksState } from "@/lib/tools/registry";
@@ -5,11 +6,8 @@ import { ToolMoments } from "@/components/tools/tool-moments";
 import { memberPicks, memberPlan } from "@/lib/tools/member-plan";
 import { aiToolsNav } from "@/lib/nav";
 import { isAdminEmail } from "@/lib/auth";
-import { readSignoffs } from "@/lib/content-signoff";
-import { getTransitionTaskFallbacks } from "@/lib/transition-data";
 import { ACCOUNT_CHAT_TOOLS, keptSince, LIST_MAX, SUMMARY_COLUMNS, toSummary, type ConversationSummary } from "@/lib/chat/conversations";
 import { JOB_COLUMNS, jobList } from "@/lib/jobs/list";
-import type { DashboardTask } from "@/components/dashboard/types";
 import { PageHeader } from "@/components/layout/page-header";
 import { SavedChatList } from "@/components/chat/saved-chats";
 import { ToolPicks } from "@/components/home/tool-picks";
@@ -32,7 +30,7 @@ export default async function ToolsPage() {
   if (!user) return null;
   const now = new Date();
 
-  const [artifactsRes, docsRes, profileRes, uploadedMasterRes, chatsRes, jobsRes, evalsRes, tasksRes, completedRes, taskFallbacks, signoffs] = await Promise.all([
+  const [artifactsRes, docsRes, profileRes, uploadedMasterRes, chatsRes, jobsRes, evalsRes, planInputs] = await Promise.all([
     supabase.from("resume_artifacts").select("artifact_type").eq("user_id", user.id),
     supabase
       .from("documents")
@@ -41,7 +39,7 @@ export default async function ToolsPage() {
       .eq("text_extracted", true)
       // A chat saved to My Files is not a record
       .neq("doc_type", "CHAT_TRANSCRIPT"),
-    supabase.from("profiles").select("id, eas_date, separation_date, separation_type, career_stage, branch, rank, created_at").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("id, eas_date, separation_date, separation_type, terminal_leave_start, ptad_start, retirement_ceremony_date, career_stage, branch, rank, created_at").eq("id", user.id).maybeSingle(),
     // An uploaded master resume counts the same as one MilVector built
     supabase
       .from("documents")
@@ -67,14 +65,7 @@ export default async function ToolsPage() {
       .order("last_seen_at", { ascending: false })
       .limit(LIST_MAX),
     supabase.from("documents").select("id", { count: "exact", head: true }).eq("user_id", user.id).in("doc_type", ["FITREP", "EVAL"]),
-    supabase
-      .from("transition_tasks")
-      .select("id,external_id,title,description,category,phase_month,days_before_event,tool_link,knowledge_article,assistance_type,assistance_ref,assistance_notes,transition_supporting_tasks(id,title,description,order_index)")
-      .eq("task_type", "milestone")
-      .order("days_before_event", { ascending: false, nullsFirst: false }),
-    supabase.from("transition_task_completions").select("task_id").eq("user_id", user.id),
-    getTransitionTaskFallbacks(),
-    readSignoffs(),
+    loadPlanInputs(supabase, user.id),
   ]);
 
   const savedChats: ConversationSummary[] = (chatsRes.data ?? []).flatMap((row) => toSummary(row) ?? []);
@@ -86,11 +77,13 @@ export default async function ToolsPage() {
   const plan = memberPlan({
     profile: profileRes.data,
     isAdmin: isAdminEmail(user.email),
-    wys: signoffs?.find((row) => row.content_key === "while_you_serve"),
+    wys: planInputs.wys,
     userCreatedAt: user.created_at,
-    tasks: (tasksRes.data ?? []) as DashboardTask[],
-    fallbacks: taskFallbacks,
-    completedTaskIds: (completedRes.data ?? []).map((x) => x.task_id as string),
+    tasks: planInputs.tasks,
+    fallbacks: planInputs.fallbacks,
+    completedTaskIds: planInputs.completedTaskIds,
+    signals: planInputs.signals,
+    dismissed: planInputs.dismissed,
     canOpen,
     now,
   });

@@ -126,6 +126,8 @@ function planExtras(task: FallbackTask): PlanExtras {
   return {
     days_after_start: task.days_after_start ?? null,
     window_days: task.window_days ?? null,
+    anchor_event: task.anchor_event ?? null,
+    comes_after: task.comes_after ?? [],
     content_key: task.content_key ?? null,
     short: task.short ?? null,
     action_href: task.action_href ?? null,

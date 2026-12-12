@@ -1,11 +1,13 @@
-// The member's place in their plan, worked out the same way for Home and the
-// AI Tools page so both pick the same start tools (lib/tools/picks.ts).
-// Pure: the pages run the queries and pass the rows in.
+// The member's place in their plan, worked out the same way for Home, My Plan
+// and the AI Tools page, so all three date and check off the same items and
+// pick the same start tools (lib/tools/picks.ts). Pure: the pages run the
+// queries and pass the rows in.
 
 import { careerLine, type CareerLine } from "@/lib/career-line";
 import { upcomingTasks, type DatedTask } from "@/lib/plan-upcoming";
 import { mergeDashboardTasks } from "@/lib/transition-data";
-import { planVisibility, visiblePlanTasks } from "@/lib/plan";
+import { planContextFor, planVisibility, visiblePlanTasks, WHILE_YOU_SERVE, type PlanContext } from "@/lib/plan";
+import { autoChecked, effectiveCompleted, NO_SIGNALS, type ToolSignals } from "@/lib/plan-auto";
 import { reportWordFor } from "@/lib/eval-schedule";
 import { pickTools, type ToolPick } from "@/lib/tools/picks";
 import type { CareerStage, SeparationType } from "@/lib/career-stage";
@@ -15,6 +17,9 @@ export type MemberProfile = {
   eas_date?: string | null;
   separation_date?: string | null;
   separation_type?: string | null;
+  terminal_leave_start?: string | null;
+  ptad_start?: string | null;
+  retirement_ceremony_date?: string | null;
   career_stage?: string | null;
   branch?: string | null;
   rank?: string | null;
@@ -30,6 +35,10 @@ export type MemberPlanInput = {
   tasks: DashboardTask[];
   fallbacks: Parameters<typeof mergeDashboardTasks>[1];
   completedTaskIds: string[];
+  /** What the member has done in the tools (lib/plan-signals.ts). */
+  signals?: ToolSignals;
+  /** Items marked not done after a tool checked them; null before migration 0052. */
+  dismissed?: ReadonlySet<string> | null;
   canOpen: (href: string) => boolean;
   now: Date;
 };
@@ -41,8 +50,14 @@ export type MemberPlan = {
   evalWord: string;
   visibility: ReturnType<typeof planVisibility>;
   allMilestoneTasks: DashboardTask[];
+  ctx: PlanContext;
+  /** Checked by hand, at sign-up, or by a tool. */
   completedIds: Set<string>;
+  /** Task id to why a tool checked it off. */
+  autoChecked: Map<string, string>;
   upcoming: DatedTask<DashboardTask>[];
+  /** Upcoming items for the tool picks: an admin's preview of content that is not live never picks a tool. */
+  pickable: DatedTask<DashboardTask>[];
 };
 
 export function memberPlan(input: MemberPlanInput): MemberPlan {
@@ -63,9 +78,12 @@ export function memberPlan(input: MemberPlanInput): MemberPlan {
     mergeDashboardTasks(input.tasks, input.fallbacks, input.canOpen),
     visibility.showWhileYouServe
   );
-  const completedIds = new Set(input.completedTaskIds);
-  const upcoming = upcomingTasks(allMilestoneTasks, completedIds, { easDate, planStart: visibility.planStart }, now);
-  return { easDate, separationType, line, evalWord, visibility, allMilestoneTasks, completedIds, upcoming };
+  const ctx = planContextFor(profile, visibility.planStart);
+  const auto = autoChecked(allMilestoneTasks, input.signals ?? NO_SIGNALS, input.dismissed ?? null);
+  const completedIds = effectiveCompleted(input.completedTaskIds, auto);
+  const upcoming = upcomingTasks(allMilestoneTasks, completedIds, ctx, now);
+  const pickable = visibility.preview ? upcoming.filter((task) => task.content_key !== WHILE_YOU_SERVE) : upcoming;
+  return { easDate, separationType, line, evalWord, visibility, allMilestoneTasks, ctx, completedIds, autoChecked: auto, upcoming, pickable };
 }
 
 /** The start tools for this member: the same three on Home and the AI Tools page. */
@@ -73,7 +91,7 @@ export function memberPicks(plan: MemberPlan, evalCount: number, canOpen: (href:
   return pickTools({
     stageIndex: plan.line.current,
     separationType: plan.separationType,
-    upcoming: plan.upcoming,
+    upcoming: plan.pickable,
     canOpen,
     context: { evalCount, evalWord: plan.evalWord },
   });

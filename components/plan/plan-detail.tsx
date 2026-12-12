@@ -64,6 +64,11 @@ export function PlanDetail({
         </p>
         {item.detail ? <p className="plan-detail-text">{item.detail}</p> : null}
         {item.note ? <p className="plan-detail-note">{item.note}</p> : null}
+        {item.autoNote && status === "done" ? (
+          <p className="plan-detail-note">
+            Checked off for you. {item.autoNote} If it is not done yet, tap Mark not done.
+          </p>
+        ) : null}
 
         {item.children?.length ? (
           <ul className="plan-cluster-list">

@@ -1,3 +1,4 @@
+import { loadPlanInputs } from "@/lib/plan-load";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -5,13 +6,10 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { FITREP_SNOOZE_COOKIE, homeStep } from "@/lib/next-step";
 import { greetingLine, monthYear } from "@/lib/career-line";
 import { signedDaysUntil } from "@/lib/timeline";
-import { getTransitionTaskFallbacks } from "@/lib/transition-data";
 import { toolLinkVisible, toolVisible } from "@/lib/tools/preview";
 import { memberPicks, memberPlan } from "@/lib/tools/member-plan";
 import { aiToolsNav } from "@/lib/nav";
 import { isAdminEmail } from "@/lib/auth";
-import { readSignoffs } from "@/lib/content-signoff";
-import type { DashboardTask } from "@/components/dashboard/types";
 import { HomeGreeting } from "@/components/home/home-greeting";
 import { CareerLineCard } from "@/components/home/career-line";
 import { ToolPicks } from "@/components/home/tool-picks";
@@ -56,7 +54,7 @@ export default async function DashboardPage() {
   const cookieStore = await cookies();
   const snoozed = cookieStore.has(FITREP_SNOOZE_COOKIE);
 
-  const [profileRes, artifactsRes, docsCountRes, sourceDocsCountRes, toolRunsCountRes, uploadedMasterRes, evalsRes, tasksRes, completedRes, taskFallbacks, threadsRes, signoffs] =
+  const [profileRes, artifactsRes, docsCountRes, sourceDocsCountRes, toolRunsCountRes, uploadedMasterRes, evalsRes, planInputs, threadsRes] =
     await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
       supabase.from("resume_artifacts").select("artifact_type,updated_at").eq("user_id", user.id),
@@ -84,15 +82,7 @@ export default async function DashboardPage() {
         .in("doc_type", ["FITREP", "EVAL"])
         .order("created_at", { ascending: false })
         .limit(1),
-      supabase
-        .from("transition_tasks")
-        .select(
-          "id,external_id,title,description,category,phase_month,days_before_event,tool_link,knowledge_article,assistance_type,assistance_ref,assistance_notes,transition_supporting_tasks(id,title,description,order_index)"
-        )
-        .eq("task_type", "milestone")
-        .order("days_before_event", { ascending: false, nullsFirst: false }),
-      supabase.from("transition_task_completions").select("task_id").eq("user_id", user.id),
-      getTransitionTaskFallbacks(),
+      loadPlanInputs(supabase, user.id),
       supabase
         .from("message_board_posts")
         .select("id,title,last_activity_at")
@@ -100,7 +90,6 @@ export default async function DashboardPage() {
         .eq("status", "active")
         .order("last_activity_at", { ascending: false })
         .limit(2),
-      readSignoffs(),
     ]);
 
   const profile = profileRes.data;
@@ -108,11 +97,13 @@ export default async function DashboardPage() {
   const plan = memberPlan({
     profile,
     isAdmin: isAdminEmail(user.email),
-    wys: signoffs?.find((row) => row.content_key === "while_you_serve"),
+    wys: planInputs.wys,
     userCreatedAt: user.created_at,
-    tasks: (tasksRes.data ?? []) as DashboardTask[],
-    fallbacks: taskFallbacks,
-    completedTaskIds: (completedRes.data ?? []).map((x) => x.task_id as string),
+    tasks: planInputs.tasks,
+    fallbacks: planInputs.fallbacks,
+    completedTaskIds: planInputs.completedTaskIds,
+    signals: planInputs.signals,
+    dismissed: planInputs.dismissed,
     canOpen,
     now,
   });

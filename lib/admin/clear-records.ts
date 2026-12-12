@@ -22,6 +22,8 @@ export const CLEARED_TABLES = [
   "documents",
   "tool_runs",
   "transition_task_completions",
+  // Plan items marked not done after a tool checked them off (migration 0052).
+  "plan_auto_check_dismissals",
   "linkedin_profiles",
   "retirement_invites",
   // Saved chats and the jobs they were about (migration 0050). Before 0050
@@ -29,7 +31,8 @@ export const CLEARED_TABLES = [
   "tool_conversations",
   "jobs",
 ] as const;
-const MADE_BY_0050: readonly string[] = ["tool_conversations", "jobs"];
+// Tables a later migration makes; before it runs they are not there, which is not a failure.
+const NOT_YET_THERE_IS_FINE: readonly string[] = ["tool_conversations", "jobs", "plan_auto_check_dismissals"];
 
 // Storage that holds only transition records, in folders named for the member.
 const CLEARED_BUCKETS = ["documents", "linkedin-banners"] as const;
@@ -60,7 +63,7 @@ export async function clearTransitionRecords(admin: SupabaseClient, userId: stri
 
   for (const table of CLEARED_TABLES) {
     const { error } = await admin.from(table).delete().eq("user_id", userId);
-    if (error && !(MADE_BY_0050.includes(table) && isMissingTable(error))) return { ok: false, stage: "records", error: `${table}: ${error.message}` };
+    if (error && !(NOT_YET_THERE_IS_FINE.includes(table) && isMissingTable(error))) return { ok: false, stage: "records", error: `${table}: ${error.message}` };
   }
 
   const { error } = await admin.from("profiles").update({ records_cleared_at: new Date().toISOString() }).eq("id", userId);

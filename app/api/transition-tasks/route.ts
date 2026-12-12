@@ -39,8 +39,15 @@ async function handlePOST(req: Request) {
       .single();
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    // Checked by hand: a tool may check it off again (lib/plan-auto.ts).
+    await supabase.from("plan_auto_check_dismissals").delete().eq("user_id", userId).eq("task_id", parsed.data.taskId);
     return NextResponse.json({ ok: true });
   }
+
+  // Marked not done: remembered, so a tool that checked it off does not check
+  // it again. Before migration 0052 this fails quietly; no tool checks
+  // anything off until it runs.
+  await supabase.from("plan_auto_check_dismissals").upsert({ user_id: userId, task_id: parsed.data.taskId }, { onConflict: "user_id,task_id", ignoreDuplicates: true });
 
   const { error } = await supabase
     .from("transition_task_completions")

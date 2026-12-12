@@ -4,7 +4,7 @@
 
 import { monthYear, parseDay } from "@/lib/career-line";
 import { annualSchedule, reportWordFor } from "@/lib/eval-schedule";
-import { LANES, WHILE_YOU_SERVE, laneOf, taskDates, type LaneId, type PlanContext, type PlanExtras } from "@/lib/plan";
+import { LANES, WHILE_YOU_SERVE, laneOf, planDates, type LaneId, type PlanContext, type PlanExtras } from "@/lib/plan";
 import { toolTitleFor } from "@/lib/tools/registry";
 
 const DAY = 86_400_000;
@@ -34,6 +34,8 @@ export type PlanItem = {
   steps: { title: string; description: string | null }[];
   /** Shown to the admin only, before sign-off. */
   preview: boolean;
+  /** Why a MilVector tool checked this off (lib/plan-auto.ts), when one did. */
+  autoNote?: string | null;
   /** A cluster's items: several on the same day in one lane. */
   children?: PlanItem[];
 };
@@ -97,7 +99,7 @@ function actionFor(task: PlanTaskInput): PlanAction | null {
   return null;
 }
 
-function taskItem(task: PlanTaskInput, done: boolean, dates: { start: Date; end: Date | null } | null, preview: boolean): PlanItem {
+function taskItem(task: PlanTaskInput, done: boolean, dates: { start: Date; end: Date | null } | null, preview: boolean, autoNote: string | null): PlanItem {
   const start = dates ? startOfDay(dates.start) : 0;
   const end = dates?.end ? startOfDay(dates.end) : null;
   return {
@@ -117,6 +119,7 @@ function taskItem(task: PlanTaskInput, done: boolean, dates: { start: Date; end:
     note: task.assistance_notes ?? null,
     steps: [...(task.transition_supporting_tasks ?? [])].sort((a, b) => a.order_index - b.order_index).map((s) => ({ title: s.title, description: s.description })),
     preview: preview && task.content_key === WHILE_YOU_SERVE,
+    autoNote,
   };
 }
 
@@ -163,6 +166,8 @@ function clusterSameDay(items: PlanItem[]): PlanItem[] {
 export function buildPlan(input: {
   tasks: PlanTaskInput[];
   completedIds: ReadonlySet<string>;
+  /** Task id to why a tool checked it off. */
+  autoChecked?: ReadonlyMap<string, string>;
   ctx: PlanContext;
   reports: ReportInput[];
   profile: { branch: string | null; rank: string | null; component: string | null };
@@ -182,11 +187,12 @@ export function buildPlan(input: {
   const undated: PlanItem[] = [];
   let done = 0;
   let due90 = 0;
+  const allDates = planDates(input.tasks, input.ctx);
   for (const task of input.tasks) {
     const isDone = input.completedIds.has(task.id);
     if (isDone) done++;
-    const dates = taskDates(task, input.ctx);
-    const item = taskItem(task, isDone, dates, input.preview);
+    const dates = allDates.get(task.id) ?? null;
+    const item = taskItem(task, isDone, dates, input.preview, input.autoChecked?.get(task.id) ?? null);
     if (!dates) {
       undated.push(item);
       continue;
