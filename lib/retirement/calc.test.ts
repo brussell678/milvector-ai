@@ -166,30 +166,32 @@ describe("grossRetiredPay", () => {
   });
 });
 
-describe("VA compensation table (2026 rates, effective 1 December 2025)", () => {
+describe("VA compensation table (2027 rates, effective 1 December 2026)", () => {
   it("matches VA's published amounts", () => {
-    expect(monthlyCompensation(10)).toBe(180.42);
-    expect(monthlyCompensation(20)).toBe(356.66);
-    expect(monthlyCompensation(50)).toBe(1132.9);
-    expect(monthlyCompensation(100)).toBe(3938.58);
-    expect(monthlyCompensation(70, { ...NO_DEPENDENTS, spouse: true })).toBe(1961.45);
-    expect(monthlyCompensation(100, { ...NO_DEPENDENTS, spouse: true, childrenUnder18: 1 })).toBe(4318.99);
+    expect(monthlyCompensation(10)).toBe(186.92);
+    expect(monthlyCompensation(20)).toBe(369.5);
+    expect(monthlyCompensation(50)).toBe(1173.68);
+    expect(monthlyCompensation(100)).toBe(4080.37);
+    // VA printed 2,383.83 here; every other row adds 146.00 a parent (scripts/build-va-rates.mjs).
+    expect(monthlyCompensation(80, { ...NO_DEPENDENTS, dependentParents: 1 })).toBe(2323.83);
+    expect(monthlyCompensation(70, { ...NO_DEPENDENTS, spouse: true })).toBe(2032.55);
+    expect(monthlyCompensation(100, { ...NO_DEPENDENTS, spouse: true, childrenUnder18: 1 })).toBe(4474.47);
   });
 
   it("adds each child after the first, and school-age children at their own rate", () => {
-    // 70 percent, spouse, 3 children under 18: 2,074.45 + 2 x 76.00
-    expect(monthlyCompensation(70, { ...NO_DEPENDENTS, spouse: true, childrenUnder18: 3 })).toBe(2226.45);
-    // 70 percent, spouse, 1 under 18 and 1 in school: 2,074.45 + 246.00
-    expect(monthlyCompensation(70, { ...NO_DEPENDENTS, spouse: true, childrenUnder18: 1, childrenInSchool: 1 })).toBe(2320.45);
+    // 70 percent, spouse, 3 children under 18: 2,148.55 + 2 x 79.00
+    expect(monthlyCompensation(70, { ...NO_DEPENDENTS, spouse: true, childrenUnder18: 3 })).toBe(2306.55);
+    // 70 percent, spouse, 1 under 18 and 1 in school: 2,148.55 + 255.00
+    expect(monthlyCompensation(70, { ...NO_DEPENDENTS, spouse: true, childrenUnder18: 1, childrenInSchool: 1 })).toBe(2403.55);
   });
 
   it("ignores dependents below 30 percent and pays nothing at 0", () => {
-    expect(monthlyCompensation(20, { ...NO_DEPENDENTS, spouse: true, childrenUnder18: 2 })).toBe(356.66);
+    expect(monthlyCompensation(20, { ...NO_DEPENDENTS, spouse: true, childrenUnder18: 2 })).toBe(369.5);
     expect(monthlyCompensation(0)).toBe(0);
   });
 
   it("projects a cost-of-living increase", () => {
-    expect(monthlyCompensation(100, NO_DEPENDENTS, 3.6)).toBe(4080.37);
+    expect(monthlyCompensation(100, NO_DEPENDENTS, 3.6)).toBe(4227.26);
   });
 });
 
@@ -233,24 +235,24 @@ describe("calculateIncome", () => {
 
   it("below 50 percent, VA pay replaces retired pay dollar for dollar", () => {
     const r = calculateIncome({ ...base, vaRating: 30 });
-    expect(r.vaWaiver).toBe(552.47);
-    expect(r.retiredPayAfterWaiver).toBe(2447.53);
-    // Before tax the total is unchanged: the gain is that 552.47 is now tax free
+    expect(r.vaWaiver).toBe(572.36);
+    expect(r.retiredPayAfterWaiver).toBe(2427.64);
+    // Before tax the total is unchanged: the gain is that 572.36 is now tax free
     expect(r.retiredPayAfterWaiver + r.vaCompensation).toBe(3000);
-    expect(r.taxFreeIncome).toBe(552.47);
+    expect(r.taxFreeIncome).toBe(572.36);
   });
 
   it("at 50 percent with 20 years, both are paid in full (CRDP)", () => {
     const r = calculateIncome({ ...base, vaRating: 50 });
     expect(r.concurrentReceipt).toBe("CRDP");
     expect(r.vaWaiver).toBe(0);
-    expect(r.retiredPayAfterWaiver + r.vaCompensation).toBe(3000 + 1132.9);
+    expect(r.retiredPayAfterWaiver + r.vaCompensation).toBe(3000 + 1173.68);
   });
 
   it("does not grant CRDP without a regular retirement", () => {
     const r = calculateIncome({ ...base, yearsOfService: 15, vaRating: 70 });
     expect(r.concurrentReceipt).toBe("none");
-    expect(r.vaWaiver).toBe(1808.45);
+    expect(r.vaWaiver).toBe(1873.55);
   });
 
   it("grants CRDP to a reserve retiree with 20 good years even though pay uses points", () => {
@@ -261,9 +263,9 @@ describe("calculateIncome", () => {
   it("pays CRSC up to the combat-related rate when CRDP does not apply", () => {
     const r = calculateIncome({ ...base, vaRating: 40, combatRelatedRating: 30 });
     expect(r.concurrentReceipt).toBe("CRSC");
-    expect(r.vaWaiver).toBe(795.84);
-    expect(r.crscPayment).toBe(552.47);
-    expect(r.taxFreeIncome).toBe(795.84 + 552.47);
+    expect(r.vaWaiver).toBe(824.49);
+    expect(r.crscPayment).toBe(572.36);
+    expect(r.taxFreeIncome).toBe(824.49 + 572.36);
   });
 
   it("waives no more than the retired pay there is", () => {
