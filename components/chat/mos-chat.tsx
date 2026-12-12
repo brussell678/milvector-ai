@@ -113,7 +113,7 @@ type Props = { userId: string; initialMos: string; welcome: boolean; open: strin
 export function MosChat(props: Props) {
   const ready = useBrowserReady();
   const frame = (
-    <ChatPage title="MOS Translator" line="Your military experience, in civilian jobs." classicHref="/app/tools/mos-translator?view=classic">
+    <ChatPage title="MOS Translator" line="Your military experience, in civilian jobs.">
       <section className="chat-inputs min-h-24" aria-hidden="true" />
     </ChatPage>
   );
@@ -253,7 +253,7 @@ function MosChatSession({ userId, initialMos, welcome }: Props) {
   const ask = (q: string) => void chat.ask(q);
 
   return (
-    <ChatPage title="MOS Translator" line="Your military experience, in civilian jobs." classicHref="/app/tools/mos-translator?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }}>
+    <ChatPage title="MOS Translator" line="Your military experience, in civilian jobs." actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }}>
 
       {/* ── Inputs ─────────────────────────────────────────────── */}
       <section className="chat-inputs" aria-label="Your inputs">
