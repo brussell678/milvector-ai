@@ -1168,79 +1168,6 @@ details[open] .details-chevron {
     border-color var(--duration-base) var(--ease-default);
 }
 
-/* Step progress bar */
-.tool-stage-bar {
-  display: flex;
-  align-items: stretch;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  overflow-x: auto;
-  overflow-y: hidden;
-  background: var(--surface);
-  /* prevent clipping the active-step background on very narrow screens */
-  min-width: 0;
-  scrollbar-width: none;
-}
-
-.tool-stage-bar::-webkit-scrollbar {
-  display: none;
-}
-
-.tool-stage-step {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0.6rem 0.5rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--muted);
-  text-align: center;
-  border-right: 1px solid var(--line);
-  transition:
-    background-color var(--duration-fast) var(--ease-default),
-    color var(--duration-fast) var(--ease-default);
-}
-
-.tool-stage-step:last-child {
-  border-right: none;
-}
-
-.tool-stage-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: var(--radius-full);
-  background: var(--line);
-  font-size: 0.7rem;
-  font-weight: 700;
-  flex-shrink: 0;
-  transition: background-color var(--duration-fast) var(--ease-default);
-}
-
-.tool-stage-step[data-state="complete"] {
-  background: color-mix(in oklab, var(--accent-soft) 55%, var(--surface) 45%);
-  color: var(--accent);
-}
-
-.tool-stage-step[data-state="complete"] .tool-stage-num {
-  background: var(--accent);
-  color: #fff;
-}
-
-.tool-stage-step[data-state="active"] {
-  background: var(--accent);
-  color: #fff;
-}
-
-.tool-stage-step[data-state="active"] .tool-stage-num {
-  background: rgba(255, 255, 255, 0.25);
-  color: #fff;
-}
-
 /* Output display card */
 .tool-output-card {
   background: var(--panel);
@@ -1415,52 +1342,6 @@ details[open] .details-chevron {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent);
-}
-
-/* Glossary term tooltip */
-.term-wrap {
-  position: relative;
-  display: inline-block;
-}
-
-.term-trigger {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: help;
-  text-decoration: underline dotted color-mix(in oklab, var(--accent) 70%, transparent 30%);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
-}
-
-.term-trigger:focus-visible {
-  outline: 2px solid var(--accent-focus);
-  outline-offset: 2px;
-  border-radius: 3px;
-}
-
-.term-pop {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 40;
-  width: max-content;
-  max-width: min(280px, 80vw);
-  padding: 0.65rem 0.85rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--foreground);
-  font-size: 0.85rem;
-  font-weight: 400;
-  line-height: 1.5;
-  text-align: left;
-  text-transform: none;
-  letter-spacing: normal;
-  box-shadow: var(--shadow-md);
 }
 
 /* Keyboard focus for links and disclosure summaries */
