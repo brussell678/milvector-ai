@@ -268,6 +268,26 @@ export function profileText(profile: LinkedinProfile): string {
 export const IMAGE_FRESH_MS = 50 * 60 * 1000;
 export const imageFresh = (image: LinkedinImage | null, now = Date.now()) => !!image && now - image.at < IMAGE_FRESH_MS;
 
+/** The banner's file name, by the type the route saved it as. */
+export function bannerFileName(url: string): string {
+  const ext = /^data:image\/jpe?g/i.test(url) || /\.jpe?g(?:[?#]|$)/i.test(url) ? "jpg" : "png";
+  return `LinkedIn-banner.${ext}`;
+}
+
+/**
+ * A link that saves the banner instead of opening it. The banner lives on the
+ * storage host, where a page's download attribute is ignored, so the signed
+ * link asks for it as a download (storage reads download=, which the signature
+ * does not cover). A data: link downloads by the attribute alone.
+ */
+export function bannerDownloadHref(url: string): string {
+  if (url.startsWith("data:")) return url;
+  const hash = url.indexOf("#");
+  const base = hash < 0 ? url : url.slice(0, hash);
+  if (/[?&]download=/.test(base)) return base;
+  return `${base}${base.includes("?") ? "&" : "?"}download=${encodeURIComponent(bannerFileName(base))}`;
+}
+
 export function linkedinSuggestions(args: { hasMatches: boolean; hasProfile: boolean; asked: readonly string[] }): string[] {
   const asked = new Set(args.asked.map((q) => q.toLowerCase()));
   const options = args.hasProfile

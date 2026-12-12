@@ -3,6 +3,8 @@ import {
   EMPTY_LINKEDIN,
   IMAGE_FRESH_MS,
   imageFresh,
+  bannerDownloadHref,
+  bannerFileName,
   industriesFor,
   linkedinContext,
   linkedinSuggestions,
@@ -128,6 +130,16 @@ describe("saved versions", () => {
     expect(s.tone).toBe("Bold and energetic");
     expect(s.collapsed).toBe(true);
     expect(stateFromVersion({ ...version, generatedProfile: {} }, EMPTY_LINKEDIN)).toBeNull();
+  });
+
+  it("download the banner as a file, by the type it was saved as", () => {
+    const signed = "https://x.supabase.co/storage/v1/object/sign/linkedin-banners/u/1.png?token=abc";
+    expect(bannerDownloadHref(signed)).toBe(`${signed}&download=LinkedIn-banner.png`);
+    expect(bannerDownloadHref(`${signed}&download=LinkedIn-banner.png`)).toBe(`${signed}&download=LinkedIn-banner.png`);
+    expect(bannerFileName("https://x.supabase.co/storage/v1/object/sign/linkedin-banners/u/1.jpg?token=abc")).toBe("LinkedIn-banner.jpg");
+    expect(bannerDownloadHref("https://example.com/b.jpeg")).toBe("https://example.com/b.jpeg?download=LinkedIn-banner.jpg");
+    expect(bannerDownloadHref("data:image/png;base64,AAAA")).toBe("data:image/png;base64,AAAA");
+    expect(bannerFileName("data:image/jpeg;base64,AAAA")).toBe("LinkedIn-banner.jpg");
   });
 
   it("sign the banner link again after 50 minutes", () => {
