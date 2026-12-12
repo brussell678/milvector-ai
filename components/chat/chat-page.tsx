@@ -33,7 +33,8 @@ type Props = {
   title: string;
   /** One line under the title on a computer. */
   line: string;
-  classicHref: string;
+  /** Today's page for the tool, until Phase 7 retires it. */
+  classicHref?: string;
   /** Absent while the page is waiting for the browser. */
   actions?: ChatActions;
   status?: ChatStatus | null;
@@ -94,10 +95,12 @@ export function ChatPage({ title, line, classicHref, actions, status, notice, do
               </button>
             </>
           )}
-          <Link href={classicHref} className="ws-page-action chat-head-action">
-            <Rows3 size={16} aria-hidden="true" />
-            Classic view
-          </Link>
+          {classicHref && (
+            <Link href={classicHref} className="ws-page-action chat-head-action">
+              <Rows3 size={16} aria-hidden="true" />
+              Classic view
+            </Link>
+          )}
         </div>
       </header>
 
@@ -137,10 +140,12 @@ export function ChatPage({ title, line, classicHref, actions, status, notice, do
               </button>
             </>
           )}
-          <Link href={classicHref} className="ws-sheet-link" onClick={() => setMenuOpen(false)}>
-            <Rows3 size={20} strokeWidth={2} aria-hidden="true" />
-            Classic view
-          </Link>
+          {classicHref && (
+            <Link href={classicHref} className="ws-sheet-link" onClick={() => setMenuOpen(false)}>
+              <Rows3 size={20} strokeWidth={2} aria-hidden="true" />
+              Classic view
+            </Link>
+          )}
         </div>
         {/* The tabs are out of the way inside a tool, so the places they go are here. */}
         <nav aria-label="Workspace" className="chat-menu-places">
