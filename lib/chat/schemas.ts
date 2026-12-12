@@ -6,6 +6,7 @@ import { RESUME_POSTING_CHARS } from "@/lib/chat/resume";
 import { SbpAdvisorInputSchema } from "@/lib/validators/advisors";
 import { INTERVIEW_POSTING_CHARS } from "@/lib/chat/interview";
 import { MASTER_DRAFT_CHARS } from "@/lib/chat/master";
+import { LINKEDIN_LIMITS as LI } from "@/lib/chat/linkedin";
 
 // What the chat endpoints accept. Everything here comes from the member's own
 // page, so it is checked and capped before it reaches the model or a file.
@@ -231,4 +232,30 @@ export const MasterContextSchema = z.object({
   timeline: z.array(z.object({ role: text(200).default(""), organization: text(200).default(""), dates: text(80).default("") })).max(20).default([]),
   questions: textList(12, 400),
   answers: z.array(z.object({ question: text(400), answer: text(1500) })).max(20).default([]),
+});
+
+// The LinkedIn Profile Builder (Phase 6c): the target, the read of the
+// resume, the matched roles, the profile as the member has edited it, and its
+// score. Capped as linkedinContext caps them.
+export const LinkedinContextSchema = z.object({
+  target: z.object({ role: text(200).default(""), industry: text(200).default(""), also: textList(5, 150) }).nullable().default(null),
+  location: text(200).default(""),
+  analysis: z
+    .object({ summary: text(1500).default(""), strengths: textList(...LI.strengths), skills: textList(20, 80), families: textList(8, 120) })
+    .nullable()
+    .default(null),
+  roles: z.array(z.object({ title: text(150).default(""), why: text(500).default(""), industries: textList(4, 80) })).max(LI.roles).default([]),
+  profile: z
+    .object({
+      headlines: textList(...LI.headlines),
+      about: textList(...LI.about),
+      experience: z.array(z.object({ title: text(200).default(""), bullets: textList(...LI.bullets) })).max(LI.experience).default([]),
+      skills: textList(...LI.skills),
+      targets: textList(...LI.targets),
+      messages: textList(...LI.messages),
+      plan: textList(...LI.plan),
+    })
+    .nullable()
+    .default(null),
+  score: z.object({ overall: z.number().min(0).max(100), readiness: text(600).default(""), priorities: textList(6, 400) }).nullable().default(null),
 });

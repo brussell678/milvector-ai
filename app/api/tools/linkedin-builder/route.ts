@@ -14,6 +14,7 @@ import {
 import { LinkedinBuilderInputSchema } from "@/lib/validators/tools";
 import { redactPII } from "@/lib/redact";
 import { getEnv } from "@/lib/env";
+import { normalizeAnalysis, normalizeBanner, normalizeCareer, normalizeProfile, normalizeScore } from "@/lib/chat/linkedin";
 
 // Room for the slowest model call (tool timeouts run up to 150 s), as on the other tool routes.
 export const maxDuration = 300;
@@ -108,91 +109,6 @@ type SavedLinkedinProfileRow = {
   created_at: string;
   updated_at: string | null;
 };
-
-function toStringArray(value: unknown) {
-  if (!Array.isArray(value)) return [] as string[];
-  return value.map((item) => String(item ?? "").trim()).filter(Boolean);
-}
-
-function normalizeResumeAnalysis(data: Partial<ResumeAnalysisOutput>): ResumeAnalysisOutput {
-  return {
-    strengths: toStringArray(data.strengths),
-    functional_areas: toStringArray(data.functional_areas),
-    leadership_scope: toStringArray(data.leadership_scope),
-    role_families: toStringArray(data.role_families),
-    skills: toStringArray(data.skills),
-    civilian_translation_notes: toStringArray(data.civilian_translation_notes),
-    positioning_summary: String(data.positioning_summary ?? "").trim(),
-  };
-}
-
-function normalizeCareerSuggestions(data: Partial<CareerSuggestionOutput>): CareerSuggestionOutput {
-  return {
-    suggested_roles: Array.isArray(data.suggested_roles)
-      ? data.suggested_roles
-          .map((role) => ({
-            title: String(role?.title ?? "").trim(),
-            why_fit: String(role?.why_fit ?? "").trim(),
-            target_industries: toStringArray(role?.target_industries),
-            seniority: String(role?.seniority ?? "").trim(),
-          }))
-          .filter((role) => role.title)
-      : [],
-    suggested_industries: toStringArray(data.suggested_industries),
-    recommended_seniority: String(data.recommended_seniority ?? "").trim(),
-    positioning_advice: toStringArray(data.positioning_advice),
-    location_strategy: String(data.location_strategy ?? "").trim(),
-  };
-}
-
-function normalizeLinkedinProfile(data: Partial<LinkedinProfileOutput>): LinkedinProfileOutput {
-  return {
-    headlines: toStringArray(data.headlines),
-    about_versions: toStringArray(data.about_versions),
-    experience: Array.isArray(data.experience)
-      ? data.experience
-          .map((entry) => ({
-            title: String(entry?.title ?? "").trim(),
-            bullets: toStringArray(entry?.bullets),
-          }))
-          .filter((entry) => entry.title || entry.bullets.length > 0)
-      : [],
-    skills: toStringArray(data.skills),
-    networking_guidance: {
-      connection_targets: toStringArray(data.networking_guidance?.connection_targets),
-      outreach_messages: toStringArray(data.networking_guidance?.outreach_messages),
-      activation_plan: toStringArray(data.networking_guidance?.activation_plan),
-    },
-  };
-}
-
-function normalizeBanner(data: Partial<BannerOutput>): BannerOutput {
-  return {
-    banner_prompt: String(data.banner_prompt ?? "").trim(),
-    style_notes: toStringArray(data.style_notes),
-    visual_focus: toStringArray(data.visual_focus),
-  };
-}
-
-function normalizeProfileScore(data: Partial<ProfileScoreOutput>): ProfileScoreOutput {
-  return {
-    overall_score: Math.max(0, Math.min(100, Number(data.overall_score ?? 0) || 0)),
-    recruiter_readiness: String(data.recruiter_readiness ?? "").trim(),
-    strengths: toStringArray(data.strengths),
-    improvement_priorities: toStringArray(data.improvement_priorities),
-    section_scores: Array.isArray(data.section_scores)
-      ? data.section_scores
-          .map((section) => ({
-            section: String(section?.section ?? "").trim(),
-            score: Math.max(0, Number(section?.score ?? 0) || 0),
-            max_score: Math.max(1, Number(section?.max_score ?? 20) || 20),
-            rationale: String(section?.rationale ?? "").trim(),
-            actions: toStringArray(section?.actions),
-          }))
-          .filter((section) => section.section)
-      : [],
-  };
-}
 
 async function getMasterResumeText(args: {
   supabase: Awaited<ReturnType<typeof supabaseServer>>;
@@ -537,7 +453,7 @@ async function handlePOST(req: Request) {
         return NextResponse.json({ error: llm.error }, { status: 500 });
       }
 
-      const normalized = normalizeResumeAnalysis(llm.data);
+      const normalized = normalizeAnalysis(llm.data);
       await supabase.from("tool_runs").insert({
         ...baseRun,
         latency_ms: latency,
@@ -566,7 +482,7 @@ async function handlePOST(req: Request) {
         return NextResponse.json({ error: llm.error }, { status: 500 });
       }
 
-      const normalized = normalizeCareerSuggestions(llm.data);
+      const normalized = normalizeCareer(llm.data);
       await supabase.from("tool_runs").insert({
         ...baseRun,
         latency_ms: latency,
@@ -602,7 +518,7 @@ async function handlePOST(req: Request) {
       return NextResponse.json({ error: llm.error }, { status: 500 });
     }
 
-    const normalized = normalizeLinkedinProfile(llm.data);
+    const normalized = normalizeProfile(llm.data);
     await supabase.from("tool_runs").insert({
       ...baseRun,
       latency_ms: latency,
@@ -658,7 +574,7 @@ async function handlePOST(req: Request) {
       return NextResponse.json({ error: llm.error }, { status: 500 });
     }
 
-    const normalized = normalizeProfileScore(llm.data);
+    const normalized = normalizeScore(llm.data);
     await supabase.from("tool_runs").insert({
       ...baseRun,
       latency_ms: latency,
@@ -687,12 +603,12 @@ async function handlePOST(req: Request) {
       return NextResponse.json({ error: "Target role, industry, and profile data are required to save a LinkedIn draft document." }, { status: 400 });
     }
 
-    const normalizedProfile = normalizeLinkedinProfile(profileJson as Partial<LinkedinProfileOutput>);
+    const normalizedProfile = normalizeProfile(profileJson);
     const scorePayload = analysisContext && "profileScore" in analysisContext
-      ? normalizeProfileScore((analysisContext.profileScore ?? {}) as Partial<ProfileScoreOutput>)
+      ? normalizeScore(analysisContext.profileScore ?? {})
       : null;
     const bannerPayload = analysisContext && "bannerOutput" in analysisContext
-      ? normalizeBanner((analysisContext.bannerOutput ?? {}) as Partial<BannerOutput>)
+      ? normalizeBanner(analysisContext.bannerOutput ?? {})
       : null;
     const content = renderLinkedinProfileDocument({
       targetRole,
@@ -723,7 +639,7 @@ async function handlePOST(req: Request) {
     if (!profileId || !profileJson) {
       return NextResponse.json({ error: "profileId and profileJson are required." }, { status: 400 });
     }
-    const normalizedForUpdate = normalizeLinkedinProfile(profileJson as Partial<LinkedinProfileOutput>);
+    const normalizedForUpdate = normalizeProfile(profileJson);
     await supabase
       .from("linkedin_profiles")
       .update({

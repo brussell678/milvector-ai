@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Build your LinkedIn profile in a conversation {improvement} {draft}
+The LinkedIn Profile Builder is now a conversation. It reads your resume, suggests civilian roles you fit, and you tap the one to aim at. Your headlines, About section, experience, skills and networking plan open beside the chat, ready to copy into LinkedIn or edit first. It can also score your profile and make you a banner.
+
 ## Your master resume asks what your records leave out {improvement} {draft}
 The Master Resume Builder is now a conversation. It shows which of your records it found, builds your draft, then asks the few things your records leave unclear, like the size of a budget you ran. Answer in a sentence or out loud, and one tap rebuilds the draft with your answers. Ask it how to word any line for your own copy in Word.
 

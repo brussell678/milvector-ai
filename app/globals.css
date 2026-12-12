@@ -5722,3 +5722,86 @@ button.plan-check::after {
   line-height: 1.6;
   color: var(--foreground);
 }
+
+/* The LinkedIn Profile Builder chat (AI Tools Phase 6c). */
+/* Choices to tap (industry, also open to, banner tone): they wrap, never scroll sideways. */
+.chat-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chat-pick > button {
+  min-height: 2.25rem;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: var(--panel);
+  padding: 0.35rem 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--foreground);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.chat-pick > button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent-soft) 70%, var(--surface) 30%);
+  color: var(--accent);
+}
+
+.chat-pick > button:disabled {
+  opacity: 0.45;
+}
+
+/* One part of the profile in the panel, with Copy and Edit. */
+.chat-edit {
+  display: grid;
+  gap: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 0.75rem 0.85rem;
+  min-width: 0;
+}
+
+.chat-edit[data-editing="true"] {
+  border-color: var(--accent);
+}
+
+.chat-edit-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+/* An edit box grows with its text: the panel stays the one scroll region. */
+.chat-grow {
+  resize: none;
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+.chat-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chat-tags > li {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: var(--panel);
+  padding: 0.2rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+/* A long banner prompt in a chat card: four lines; the panel has it all. */
+.chat-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}

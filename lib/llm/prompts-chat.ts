@@ -10,6 +10,7 @@ import { figureLines, type SbpChatContext } from "@/lib/chat/sbp";
 import { sbpAnalysisFor, type SbpFigureInput } from "@/lib/sbp/inputs";
 import { SCORE_LABELS, type InterviewChatContext } from "@/lib/chat/interview";
 import type { MasterChatContext } from "@/lib/chat/master";
+import type { LinkedinChatContext } from "@/lib/chat/linkedin";
 
 // Follow-up questions in the chat tools (docs/CHAT_TOOLS_PLAN.md). The shared
 // guardrail first, then how a chat answer reads, then each tool's own rules,
@@ -88,6 +89,15 @@ const MASTER_RULES = `THIS TOOL: the Master Resume Builder. It built a draft mas
 - To change the draft itself, the member answers the open questions in this chat and taps Rebuild with your answers, or edits it in Word and uploads it to My Files.
 - run: always null in this tool.`;
 
+const LINKEDIN_RULES = `THIS TOOL: the LinkedIn Profile Builder. It read the member's resume (their master resume, or one they pasted), suggested civilian roles and industries, and built a LinkedIn profile for the role they chose: headline options, About versions, Experience entries, skills, and networking guidance (people to connect with, outreach messages, a plan for the first weeks). It can also score the profile and make a banner.
+- Talk about the read of their resume, the matched roles, the profile, and its score below.
+- You may suggest wording: a headline, an About paragraph, an Experience bullet, a skill to add, a post idea, or an outreach message. Build it only from what the profile, the read of their resume, and what the member tells you here already say. Never add an employer, a number, a team size, a budget, a result, a clearance, a degree, a certification, a title, or a date they do not state. When a line needs a figure the member has not given, say so and ask for it.
+- Say plainly that it is a suggestion: the chat does not change the profile. The member pastes it with Edit on that part of the panel, or straight into LinkedIn.
+- Outreach messages: short, specific, and polite, with [Name] and [Company] left as blanks for the member to fill. Never name or claim to know a real person; describe the kind of person to reach (a recruiter in the industry, a veteran at the company, a hiring manager for the role).
+- Advise; never promise. No guarantee of interviews, offers, or recruiter interest. MilVector never logs in to LinkedIn or reads it for the member.
+- Civilian wording: plain words in place of military jargon and acronyms, strong verbs, and a result where the profile states one. LinkedIn limits: a headline is 220 characters; About is 2,600.
+- run: always null in this tool.`;
+
 const TOOL_RULES: Record<ChatToolId, string> = {
   mos_translator: MOS_RULES,
   jd_decoder: JD_RULES,
@@ -96,6 +106,7 @@ const TOOL_RULES: Record<ChatToolId, string> = {
   sbp_advisor: SBP_RULES,
   interview_strategist: INTERVIEW_RULES,
   fitrep_bullets: MASTER_RULES,
+  linkedin_builder: LINKEDIN_RULES,
 };
 
 export type MosChatContext = { inputs: MosPayload; result: Omit<MosResult, "runId"> | null };
@@ -345,7 +356,38 @@ function masterContextText(context: MasterChatContext): string {
   return lines.join("\n");
 }
 
-export type ChatContext = { mos_translator: MosChatContext; jd_decoder: JdChatContext; resume_targeter: ResumeChatContext; va_rating_navigator: VaChatContext; sbp_advisor: SbpChatContext; interview_strategist: InterviewChatContext; fitrep_bullets: MasterChatContext };
+function linkedinContextText(context: LinkedinChatContext): string {
+  const { target, location, analysis, roles, profile, score } = context;
+  if (!analysis && !profile) {
+    return "Nothing has been read yet. The member chooses their master resume at the top of the page (or pastes one), adds a location if it matters, and taps Read My Resume. Then they pick a role to aim at and tap Build.";
+  }
+  const lines: string[] = [];
+  if (target?.role) {
+    lines.push(`THE PROFILE IS AIMED AT (data): ${target.role}${target.industry ? `, in ${target.industry}` : ""}${target.also.length ? `; also open to ${target.also.join(", ")}` : ""}`);
+  }
+  if (location) lines.push(`Location preference (data): ${location}`);
+  if (analysis) {
+    lines.push("", "THE READ OF THEIR RESUME (data):", analysis.summary, ...list("Strengths", analysis.strengths), ...list("Skills", analysis.skills), ...list("Role families", analysis.families));
+  }
+  if (roles.length) {
+    lines.push("", "MATCHED ROLES (data), best fit first:", ...roles.map((r, i) => `${i + 1}. ${r.title}${r.industries.length ? ` (${r.industries.join(", ")})` : ""}: ${r.why}`));
+  }
+  if (!profile) {
+    lines.push("", "No profile has been built yet. The member taps a role above, picks an industry, and taps Build.");
+    return lines.join("\n");
+  }
+  lines.push("", "THE PROFILE, AS THE MEMBER HAS EDITED IT (data):", ...list("Headline options", profile.headlines));
+  profile.about.forEach((about, i) => lines.push(`About, version ${i + 1}:`, about));
+  if (profile.experience.length) {
+    lines.push("Experience:");
+    for (const e of profile.experience) lines.push(`* ${e.title}`, ...e.bullets.map((b) => `  - ${b}`));
+  }
+  lines.push(...list("Skills", profile.skills), ...list("People to connect with", profile.targets), ...list("Outreach messages", profile.messages), ...list("Plan for the first weeks", profile.plan));
+  if (score) lines.push("", `THE PROFILE'S SCORE (data): ${score.overall} of 100. ${score.readiness}`, ...list("What to improve first", score.priorities));
+  return lines.join("\n");
+}
+
+export type ChatContext = { mos_translator: MosChatContext; jd_decoder: JdChatContext; resume_targeter: ResumeChatContext; va_rating_navigator: VaChatContext; sbp_advisor: SbpChatContext; interview_strategist: InterviewChatContext; fitrep_bullets: MasterChatContext; linkedin_builder: LinkedinChatContext };
 
 export function promptChatSystem<T extends ChatToolId>(tool: T, context: ChatContext[T]): string {
   const contextText =
@@ -361,6 +403,8 @@ export function promptChatSystem<T extends ChatToolId>(tool: T, context: ChatCon
               ? interviewContextText(context as InterviewChatContext)
               : tool === "fitrep_bullets"
                 ? masterContextText(context as MasterChatContext)
+                : tool === "linkedin_builder"
+                  ? linkedinContextText(context as LinkedinChatContext)
                 : sbpContextText(context as SbpChatContext);
   return [MILVECTOR_SYSTEM_PROMPT, CHAT_RULES, TOOL_RULES[tool], contextText].join("\n\n");
 }
