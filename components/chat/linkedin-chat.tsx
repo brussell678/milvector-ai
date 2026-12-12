@@ -59,7 +59,6 @@ type Session = LinkedinState & { source: Source };
 
 const TITLE = "LinkedIn Profile Builder";
 const LINE = "Build your whole LinkedIn profile from your master resume.";
-const CLASSIC = "/app/tools/linkedin-builder?view=classic";
 const API = "/api/tools/linkedin-builder";
 const ONE_RUN = "Uses one of today's runs.";
 
@@ -280,7 +279,7 @@ type Props = { userId: string; open: string | null };
 export function LinkedinChat(props: Props) {
   const ready = useBrowserReady();
   const frame = (
-    <ChatPage title={TITLE} line={LINE} classicHref={CLASSIC}>
+    <ChatPage title={TITLE} line={LINE}>
       <section className="chat-inputs min-h-24" aria-hidden="true" />
     </ChatPage>
   );
@@ -1065,7 +1064,7 @@ function LinkedinSession({ userId }: Props) {
     <ChatPage
       title={TITLE}
       line={LINE}
-      classicHref={CLASSIC}
+     
       actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }}
       status={status}
       doc={doc}
