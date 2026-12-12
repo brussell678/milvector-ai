@@ -17,7 +17,7 @@ import { sbpTranscript, type SbpChatResult } from "@/lib/chat/sbp-transcript";
 import { DEFAULT_SBP_FORM, num, sbpAnalysisForForm, sbpPayload, usd, type SbpForm, type SbpResult } from "@/lib/sbp/inputs";
 
 // The SBP Decision Advisor as a chat (docs/CHAT_TOOLS_PLAN.md, Phase 5).
-// Compare posts the same body to the same route as the classic page. The
+// Compare posts the advisor body to the advisor route. The
 // figures always come from code: what-ifs are recalculated in the page at
 // once, with no AI and no run. Quick questions are asked by the page (D19),
 // and the chat is kept like the VA chat: this tab, or this device by choice,

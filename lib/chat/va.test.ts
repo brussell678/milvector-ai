@@ -32,7 +32,7 @@ const row = (over: Partial<Row>): Row => ({
 });
 
 describe("VA Navigator requests", () => {
-  it("are the classic page's bodies", () => {
+  it("are the route bodies", () => {
     expect(vaIdentifyBody(["Tinnitus", "Left knee"])).toEqual({ stage: "identify", conditions: ["Tinnitus", "Left knee"] });
     expect(vaAnalyzeBody(row({ details: DESCRIPTION }))).toEqual({ stage: "analyze", condition: "Left knee", codes: ["5260"], dbqTitles: ["Knee and Lower Leg"], details: DESCRIPTION });
     expect(vaAnalyzeBody(row({ input: "x".repeat(200) })).condition).toHaveLength(160);
@@ -41,7 +41,7 @@ describe("VA Navigator requests", () => {
   });
 
   it("is a tool with a chat", () => {
-    expect(chatToolFor("va_rating_navigator")?.key).toBe("va");
+    expect(chatToolFor("va_rating_navigator")?.href).toBe("/app/tools/va-rating-navigator");
   });
 });
 

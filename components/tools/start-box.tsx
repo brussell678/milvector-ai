@@ -8,10 +8,8 @@ import { routeEntry, type EntryRoute } from "@/lib/tools/route-entry";
 
 // The box at the top of the AI Tools page (docs/AI_TOOLS_PRD.md, Phase 4):
 // a job link or posting goes to the JD Decoder or the Targeted Resume Builder,
-// a military job to the MOS Translator. The page decides, with no AI. The JD
-// Decoder or resume builder is left out when its chat is not open to the
-// member (its classic page cannot take the job); the MOS Translator's classic
-// page takes ?mos= too.
+// a military job to the MOS Translator. The page decides, with no AI. A tool
+// the member cannot open (lib/tools/preview.ts) is left out.
 
 type Props = { jd: boolean; resume: boolean; mos: boolean };
 

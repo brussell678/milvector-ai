@@ -1,5 +1,5 @@
-// The MOS Translator's shapes, shared by the classic page, the chat, and the
-// follow-up endpoint. The request body comes from one function, so the chat
+// The MOS Translator's shapes, shared by the chat and the follow-up
+// endpoint. The request body comes from one function, so the chat
 // sends exactly what the form sends (docs/CHAT_TOOLS_PLAN.md, 1.3).
 
 export type MosForm = { mos: string; yearsExp: string; billets: string; interests: string };

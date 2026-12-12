@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Every AI tool is now a conversation {improvement} {draft}
+All eight AI tools now open as a chat, on your phone and on a computer. The old form pages are gone, so there is one way to use each tool. You can download any chat, and most can be saved to My Files and picked up later (VA and SBP chats are never kept, because they hold your health and money details). The Master Resume Builder now builds from the records you upload to My Files.
+
 ## Build your LinkedIn profile in a conversation {improvement} {draft}
 The LinkedIn Profile Builder is now a conversation. It reads your resume, suggests civilian roles you fit, and you tap the one to aim at. Your headlines, About section, experience, skills and networking plan open beside the chat, ready to copy into LinkedIn or edit first. It can also score your profile and make you a banner.
 

@@ -1,7 +1,7 @@
 import { analyzeSbp, type SbpAnalysis } from "@/lib/sbp/math";
 
-// The SBP Decision Advisor's form, request, and figures, shared by the classic
-// page, the chat, the tool route, and the follow-up endpoint
+// The SBP Decision Advisor's form, request, and figures, shared by the chat,
+// the tool route, and the follow-up endpoint
 // (docs/CHAT_TOOLS_PLAN.md, Phase 5). One function turns the form into the
 // request, and one turns a request into the figures, so the page, the chat,
 // and the server always show the same numbers.

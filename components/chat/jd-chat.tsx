@@ -25,8 +25,8 @@ import { CHAT_MESSAGE_CHARS } from "@/lib/chat/tools";
 import type { MasterOption } from "@/lib/master-resume";
 
 // The Job Description Decoder as a chat (docs/CHAT_TOOLS_PLAN.md, Phase 2).
-// Decode reads the link first when there is no pasted text, exactly as the
-// classic page does, then posts the same body to the same route. The role
+// Decode reads the link first when there is no pasted text, then posts
+// the decode body to the decode route. The role
 // summary and the member's fit show open; everything else sits in one card of
 // folds (D12). A link or a whole posting pasted into the reply box gets a
 // Decode button, decided by the page with no AI call (D13).
@@ -318,7 +318,7 @@ function JdChatSession({ userId }: Props) {
     setFocusKey((k) => k + 1);
     const signal = chat.begin();
 
-    // A link and an empty box: read the posting first, as the classic page does.
+    // A link and an empty box: read the posting first.
     if (!postingText.trim()) {
       chat.setBusy({ kind: "run", label: "Reading the posting from your link" });
       const read = await readPostingFromLink(next.link);

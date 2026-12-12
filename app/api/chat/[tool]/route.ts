@@ -4,7 +4,6 @@ import { authReplies, requireUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getEnv } from "@/lib/env";
 import { redactPII } from "@/lib/redact";
-import { chatEnabled } from "@/lib/chat/access";
 import { ackReply } from "@/lib/legal/acknowledgments";
 import { enforceChatLimit } from "@/lib/chat/limit";
 import { MosRunSchema, parseMeta, SbpRunSchema, VaRunSchema } from "@/lib/chat/meta";
@@ -44,7 +43,7 @@ async function handlePOST(req: Request, ctx: Ctx) {
   const { userId, email } = await requireUser();
   const { tool } = await ctx.params;
   const info = chatToolFor(tool);
-  if (!info || !(await chatEnabled(info.key, email))) return NextResponse.json({ error: "This chat is not open yet." }, { status: 404 });
+  if (!info) return NextResponse.json({ error: "That chat was not found." }, { status: 404 });
 
   const supabase = await supabaseServer();
   // The VA and SBP chats sit behind the Decide notice, confirmed once (migration 0045).

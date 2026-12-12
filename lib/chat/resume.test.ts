@@ -55,12 +55,12 @@ const BUILT = {
 } as unknown as BuildResult;
 
 describe("Targeted Resume request", () => {
-  it("is the classic page's body, for a fit check and a build", () => {
+  it("is the route body, for a fit check and a build", () => {
     expect(resumeBody("fit", JOB)).toEqual({ stage: "fit", source: "master", masterRef: "document:abc", pastedText: null, jobTitle: "Readiness Program Manager", company: "Acme", jobDescriptionText: JOB.posting });
     expect(resumeBody("build", JOB, { requirements: [] })).toMatchObject({ stage: "build", fitMap: { requirements: [] } });
     // A pasted resume sends its text and no master; an empty company is null.
     expect(resumeBody("fit", { ...JOB, source: "paste", pastedText: "My resume", company: "" })).toMatchObject({ masterRef: null, pastedText: "My resume", company: null });
-    // Same key order as the classic page always sent.
+    // Same key order the route has always been sent.
     expect(Object.keys(resumeBody("fit", JOB))).toEqual(["stage", "source", "masterRef", "pastedText", "jobTitle", "company", "jobDescriptionText"]);
     // The posting's link goes along when there is one, so the job is kept with it (Phase 3b).
     expect(resumeBody("fit", { ...JOB, link: "https://jobs.example.com/123" })).toMatchObject({ link: "https://jobs.example.com/123" });
@@ -70,7 +70,7 @@ describe("Targeted Resume request", () => {
   });
 
   it("is a tool with a chat", () => {
-    expect(chatToolFor("resume_targeter")?.key).toBe("resume");
+    expect(chatToolFor("resume_targeter")?.href).toBe("/app/tools/resume-targeter");
     expect(jobHeadline(JOB)).toBe("Readiness Program Manager at Acme");
   });
 });

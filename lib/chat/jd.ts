@@ -1,7 +1,7 @@
 import type { FitResult } from "@/lib/resume/fit-check";
 
-// The Job Description Decoder's shapes, shared by the classic page, the chat,
-// and the follow-up endpoint (docs/CHAT_TOOLS_PLAN.md, Phase 2). The request
+// The Job Description Decoder's shapes, shared by the chat and the
+// follow-up endpoint (docs/CHAT_TOOLS_PLAN.md, Phase 2). The request
 // body comes from one function, so the chat sends what the form sends.
 
 export type JdDecode = {

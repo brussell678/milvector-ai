@@ -8,9 +8,6 @@ import { mosTranscript } from "@/lib/chat/mos-transcript";
 import { transcriptFilename, transcriptText } from "@/lib/chat/transcript";
 import { renderTranscriptDocx } from "@/lib/chat/transcript-docx";
 import { FollowUpSchema, MosContextSchema, TranscriptRequestSchema } from "@/lib/chat/schemas";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { chatOpenFor } from "@/lib/chat/access";
 import { CHAT_TOOLS, chatToolFor } from "@/lib/chat/tools";
 import { chatLimitMessage } from "@/lib/chat/limit";
 import { promptChatSystem } from "@/lib/llm/prompts-chat";
@@ -217,33 +214,20 @@ describe("chat rules", () => {
   });
 });
 
-describe("who sees the chat", () => {
-  it("opens to the admin always, and to members only when the admin portal opens it", () => {
-    expect(chatOpenFor("mos", "russell.innovation.group@gmail.com", [])).toBe(true);
-    expect(chatOpenFor("mos", " Russell.Innovation.Group@gmail.com ", [])).toBe(true);
-    expect(chatOpenFor("mos", "member@example.com", [])).toBe(false);
-    expect(chatOpenFor("mos", "member@example.com", ["jd", "mos"])).toBe(true);
-    expect(chatOpenFor("va", "member@example.com", ["jd", "mos"])).toBe(false);
-    expect(chatOpenFor("mos", null, ["mos"])).toBe(true);
-  });
-
-  it("has a switch for every chat tool, by the names migrations 0044 and 0051 allow", () => {
-    const first = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0044_chat_tool_access.sql"), "utf8");
-    const later = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0051_phase6_chat_tools.sql"), "utf8");
-    const keys = Object.values(CHAT_TOOLS).map((tool) => tool.key);
-    expect(keys).toEqual(["mos", "jd", "resume", "va", "sbp", "interview", "master", "linkedin"]);
-    for (const key of keys.slice(0, 5)) expect(first).toContain(`('${key}')`);
-    // 0051 widens the check to every key and adds the new rows.
-    for (const key of keys) expect(later).toContain(`'${key}'`);
-    expect(later).toContain("values ('interview'), ('master'), ('linkedin')");
+describe("the chat tools", () => {
+  it("are every AI tool with a chat, each at its own page, for every member", () => {
+    expect(Object.keys(CHAT_TOOLS)).toEqual(["mos_translator", "jd_decoder", "resume_targeter", "va_rating_navigator", "sbp_advisor", "interview_strategist", "fitrep_bullets", "linkedin_builder"]);
+    for (const tool of Object.values(CHAT_TOOLS)) expect(tool.href).toMatch(/^\/app\/tools\/[a-z-]+$/);
+    // Phase 7 retired the classic pages and the admin switches with them.
+    expect(Object.values(CHAT_TOOLS).every((tool) => !("key" in tool))).toBe(true);
   });
 
   it("knows only the tools that have a chat", () => {
     expect(chatToolFor("mos_translator")?.toolName).toBe("mos_translator");
     expect(chatToolFor("constructor")).toBeNull();
-    expect(chatToolFor("interview_strategist")?.key).toBe("interview");
-    expect(chatToolFor("fitrep_bullets")?.key).toBe("master");
-    expect(chatToolFor("linkedin_builder")?.key).toBe("linkedin");
+    expect(chatToolFor("interview_strategist")?.href).toBe("/app/tools/interview-strategist");
+    expect(chatToolFor("fitrep_bullets")?.label).toBe("Master Resume Builder");
+    expect(chatToolFor("linkedin_builder")?.toolName).toBe("linkedin_builder");
     expect(chatToolFor("linkedin")).toBeNull();
   });
 });

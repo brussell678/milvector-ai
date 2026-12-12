@@ -12,7 +12,7 @@ import { analyzeSbp } from "@/lib/sbp/math";
 const FORM: SbpForm = { ...DEFAULT_SBP_FORM, memberAge: "42", spouseAge: "40", retiredPay: "4,000", childrenAges: "8, 12", assets: "250000", notes: "My wife is a nurse." };
 
 describe("SBP request", () => {
-  it("builds the classic page's body from the form", () => {
+  it("builds the advisor body from the form", () => {
     const p = sbpPayload(FORM);
     expect(p).toMatchObject({ maritalStatus: "married", memberAgeAtRetirement: 42, spouseAge: 40, childrenAges: [8, 12], grossRetiredPay: 4000, investableAssets: 250000, marginalTaxRatePct: 22, termQuote: null, notes: "My wife is a nurse." });
     expect(sbpPayload({ ...FORM, childrenAges: "" }).childrenAges).toEqual([]);
@@ -31,7 +31,7 @@ describe("SBP request", () => {
   });
 
   it("is a tool with a chat", () => {
-    expect(chatToolFor("sbp_advisor")?.key).toBe("sbp");
+    expect(chatToolFor("sbp_advisor")?.href).toBe("/app/tools/sbp-advisor");
   });
 });
 

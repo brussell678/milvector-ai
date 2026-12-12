@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { ChevronLeft, Download, FilePlus2, LayoutGrid, RotateCcw, Rows3 } from "lucide-react";
+import { ChevronLeft, Download, FilePlus2, LayoutGrid, RotateCcw } from "lucide-react";
 import { DocAside, DocOverlay, useWide, type ChatDoc } from "@/components/chat/doc-panel";
 import { Sheet } from "@/components/ui/sheet";
 import { PHONE_TAB_IDS, navItem } from "@/lib/nav";
@@ -33,8 +33,6 @@ type Props = {
   title: string;
   /** One line under the title on a computer. */
   line: string;
-  /** Today's page for the tool, until Phase 7 retires it. */
-  classicHref?: string;
   /** Absent while the page is waiting for the browser. */
   actions?: ChatActions;
   status?: ChatStatus | null;
@@ -47,7 +45,7 @@ type Props = {
 
 const ALL_TOOLS_HREF = "/app/tools";
 
-export function ChatPage({ title, line, classicHref, actions, status, notice, doc, children }: Props) {
+export function ChatPage({ title, line, actions, status, notice, doc, children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const wide = useWide();
   const busy = !actions || !actions.canExport || !!actions.exporting;
@@ -95,12 +93,6 @@ export function ChatPage({ title, line, classicHref, actions, status, notice, do
               </button>
             </>
           )}
-          {classicHref && (
-            <Link href={classicHref} className="ws-page-action chat-head-action">
-              <Rows3 size={16} aria-hidden="true" />
-              Classic view
-            </Link>
-          )}
         </div>
       </header>
 
@@ -139,12 +131,6 @@ export function ChatPage({ title, line, classicHref, actions, status, notice, do
                 New chat
               </button>
             </>
-          )}
-          {classicHref && (
-            <Link href={classicHref} className="ws-sheet-link" onClick={() => setMenuOpen(false)}>
-              <Rows3 size={20} strokeWidth={2} aria-hidden="true" />
-              Classic view
-            </Link>
           )}
         </div>
         {/* The tabs are out of the way inside a tool, so the places they go are here. */}

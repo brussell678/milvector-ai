@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 import { authReplies, requireUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { redactPII } from "@/lib/redact";
-import { chatEnabled } from "@/lib/chat/access";
 import { TranscriptRequestSchema } from "@/lib/chat/schemas";
 import { tidyChatText } from "@/lib/chat/text";
 import { chatToolFor } from "@/lib/chat/tools";
@@ -21,10 +20,10 @@ const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 const SAVE_NOT_READY = "Saving chats to My Files is not switched on yet. Download it instead; nothing is lost.";
 
 async function handlePOST(req: Request) {
-  const { userId, email } = await requireUser();
+  const { userId } = await requireUser();
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const info = chatToolFor(String(body?.tool ?? ""));
-  if (!info || !(await chatEnabled(info.key, email))) return NextResponse.json({ error: "This chat is not open yet." }, { status: 404 });
+  if (!info) return NextResponse.json({ error: "That chat was not found." }, { status: 404 });
 
   // The VA and SBP chats hold health and money details, so they are never
   // kept (D9, D10): download only.
