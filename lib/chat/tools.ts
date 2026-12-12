@@ -1,7 +1,7 @@
 // The tools that have a chat view (docs/CHAT_TOOLS_PLAN.md). Shared by the
 // pages, the follow-up endpoint, and the transcript route.
 
-export type ChatToolId = "mos_translator" | "jd_decoder" | "resume_targeter" | "va_rating_navigator" | "sbp_advisor" | "interview_strategist";
+export type ChatToolId = "mos_translator" | "jd_decoder" | "resume_targeter" | "va_rating_navigator" | "sbp_advisor" | "interview_strategist" | "fitrep_bullets";
 
 export type ChatToolInfo = {
   // The short name the admin portal's switch uses to open the chat to
@@ -21,6 +21,8 @@ export const CHAT_TOOLS: Record<ChatToolId, ChatToolInfo> = {
   sbp_advisor: { key: "sbp", label: "SBP Decision Advisor", toolName: "sbp_advisor", href: "/app/tools/sbp-advisor" },
   // AI Tools Phase 6a; its switch and saved chats need migration 0051.
   interview_strategist: { key: "interview", label: "Interview Strategist", toolName: "interview_strategist", href: "/app/tools/interview-strategist" },
+  // Phase 6b: the Master Resume Builder (its route and runs keep the old name).
+  fitrep_bullets: { key: "master", label: "Master Resume Builder", toolName: "fitrep_bullets", href: "/app/tools/fitrep-bullets" },
 };
 
 export function chatToolFor(id: string): ChatToolInfo | null {

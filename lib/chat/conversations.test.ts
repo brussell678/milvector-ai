@@ -6,8 +6,8 @@ import { ACCOUNT_CHAT_TOOLS, conversationHref, conversationTitle, CONVERSATION_K
 const ID = "3f2a9c1e-8b7d-4e6f-9a5b-1c2d3e4f5a6b";
 
 describe("saved chats", () => {
-  it("are only the MOS, JD, resume and interview chats; never VA or SBP", () => {
-    expect([...ACCOUNT_CHAT_TOOLS].sort()).toEqual(["interview_strategist", "jd_decoder", "mos_translator", "resume_targeter"]);
+  it("are only the MOS, JD, resume, interview and master resume chats; never VA or SBP", () => {
+    expect([...ACCOUNT_CHAT_TOOLS].sort()).toEqual(["fitrep_bullets", "interview_strategist", "jd_decoder", "mos_translator", "resume_targeter"]);
     expect(isAccountChatTool("va_rating_navigator")).toBe(false);
     expect(isAccountChatTool("sbp_advisor")).toBe(false);
     expect(SaveConversationSchema.safeParse({ id: ID, tool: "va_rating_navigator", chat: { v: 1, messages: [{}], extra: {} } }).success).toBe(false);

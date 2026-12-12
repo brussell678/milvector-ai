@@ -5686,3 +5686,39 @@ button.plan-check::after {
     animation: none;
   }
 }
+
+/* The records a master resume build reads (AI Tools Phase 6b). */
+.chat-records {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.875rem;
+}
+
+.chat-records li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+  color: var(--muted);
+}
+
+.chat-records li[data-ready="true"] {
+  color: var(--foreground);
+}
+
+.chat-records li[data-ready="true"] > svg {
+  color: var(--accent);
+}
+
+/* The master resume draft in the panel: the panel is its one scroll region. */
+.chat-draft {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 0.85rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--foreground);
+}
