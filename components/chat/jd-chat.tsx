@@ -227,7 +227,7 @@ type Props = { userId: string; open: string | null };
 export function JdChat(props: Props) {
   const ready = useBrowserReady();
   const frame = (
-    <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." classicHref="/app/tools/jd-decoder?view=classic">
+    <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit.">
       <section className="chat-inputs min-h-24" aria-hidden="true" />
     </ChatPage>
   );
@@ -493,7 +493,7 @@ function JdChatSession({ userId }: Props) {
   const lastHeadline = result ? jdHeadline(result.result, result.inputs) : "";
 
   return (
-    <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." classicHref="/app/tools/jd-decoder?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} status={status} doc={doc} notice={<JobLine jobId={result?.result.jobId ?? null} />}>
+    <ChatPage title="Job Description Decoder" line="What a job posting really wants, and how you fit." actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} status={status} doc={doc} notice={<JobLine jobId={result?.result.jobId ?? null} />}>
 
       {/* â”€â”€ Inputs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <section className="chat-inputs" aria-label="Your inputs">
