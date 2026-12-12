@@ -3,7 +3,9 @@ import { readSignoffs } from "@/lib/content-signoff";
 import { isMissingColumn } from "@/lib/db-errors";
 import { emailAppUrl, emailReady, sendReminderEmail } from "@/lib/email";
 import { reportWordFor } from "@/lib/eval-schedule";
-import { planVisibility, visiblePlanTasks } from "@/lib/plan";
+import { planContextFor, planVisibility, visiblePlanTasks } from "@/lib/plan";
+import { autoChecked, effectiveCompleted } from "@/lib/plan-auto";
+import { loadDismissals, loadToolSignals } from "@/lib/plan-signals";
 import {
   activeLanes,
   composeReminder,
@@ -28,6 +30,9 @@ type ReminderProfile = {
   full_name?: string | null;
   eas_date?: string | null;
   separation_date?: string | null;
+  terminal_leave_start?: string | null;
+  ptad_start?: string | null;
+  retirement_ceremony_date?: string | null;
   created_at?: string | null;
   career_stage?: string | null;
   branch?: string | null;
@@ -100,14 +105,20 @@ export async function sendDueReminders(admin: SupabaseClient, now: Date = new Da
         now,
       });
       const tasks = visiblePlanTasks(allTasks, visibility.showWhileYouServe).filter((t) => !t.id.startsWith("fallback:")) as unknown as ReminderTask[];
-      const ctx = { easDate, planStart: visibility.planStart };
+      const ctx = planContextFor(profile, visibility.planStart);
 
-      const [doneRes, reportRes, sentRes] = await Promise.all([
+      const [doneRes, reportRes, sentRes, signals, dismissed] = await Promise.all([
         admin.from("transition_task_completions").select("task_id").eq("user_id", profile.id),
         admin.from("documents").select("created_at").eq("user_id", profile.id).in("doc_type", ["FITREP", "EVAL"]).order("created_at", { ascending: false }).limit(1),
         admin.from("reminder_sent_items").select("item_key").eq("user_id", profile.id),
+        loadToolSignals(admin, profile.id),
+        loadDismissals(admin, profile.id),
       ]);
-      const completed = new Set(((doneRes.data ?? []) as { task_id: string }[]).map((r) => r.task_id));
+      // What the tools did counts as done here too, so the email never asks for it.
+      const completed = effectiveCompleted(
+        ((doneRes.data ?? []) as { task_id: string }[]).map((r) => r.task_id),
+        autoChecked(tasks, signals, dismissed)
+      );
       const sentKeys = new Set(((sentRes.data ?? []) as { item_key: string }[]).map((r) => r.item_key));
 
       const opened = openedSince(tasks, completed, ctx, coversFrom(frequency, profile.reminders_last_sent_at, now), now);

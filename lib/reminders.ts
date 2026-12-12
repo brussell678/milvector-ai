@@ -1,4 +1,4 @@
-import { LANES, laneOf, taskDates, type DatableTask, type LaneId, type PlanContext } from "@/lib/plan";
+import { LANES, laneOf, planDates, type DatableTask, type LaneId, type PlanContext } from "@/lib/plan";
 import { whenText } from "@/lib/plan-teep";
 
 // Reminder emails (docs/SHELL_REDESIGN_PRD.md 5.2, section 8 Q6). The member
@@ -36,9 +36,10 @@ export type OpenedItem = { title: string; when: string; lane: LaneId };
 /** Plan items that opened after `since` and by `now`, and aren't done. */
 export function openedSince(tasks: ReminderTask[], completedIds: ReadonlySet<string>, ctx: PlanContext, since: Date, now: Date): OpenedItem[] {
   const out: (OpenedItem & { at: number })[] = [];
+  const all = planDates(tasks, ctx);
   for (const task of tasks) {
     if (completedIds.has(task.id)) continue;
-    const dates = taskDates(task, ctx);
+    const dates = all.get(task.id);
     if (!dates) continue;
     const at = dates.start.getTime();
     if (at <= since.getTime() || at > now.getTime()) continue;
@@ -51,9 +52,10 @@ export function openedSince(tasks: ReminderTask[], completedIds: ReadonlySet<str
 export function activeLanes(tasks: ReminderTask[], completedIds: ReadonlySet<string>, ctx: PlanContext, now: Date): Set<LaneId> {
   const lanes = new Set<LaneId>();
   const horizon = now.getTime() + 90 * DAY;
+  const all = planDates(tasks, ctx);
   for (const task of tasks) {
     if (completedIds.has(task.id)) continue;
-    const dates = taskDates(task, ctx);
+    const dates = all.get(task.id);
     if (!dates) continue;
     const end = (dates.end ?? dates.start).getTime();
     if (end >= now.getTime() - 30 * DAY && dates.start.getTime() <= horizon) lanes.add(laneOf(task.category));

@@ -240,7 +240,7 @@ Plan: walk all tasks with Brandon, add a "comes after" list to each task, and te
 
 - **Wrong picks:** an admin sees the "While you serve" items as a preview, dated from the plan start, so a member 45 days from EAS was offered MOS Translator, Master Resume and LinkedIn (the LinkedIn item dated after EAS). Same root cause as the first bullet above.
 - **Tool use checks off its plan item (Option B, Brandon 2026-12-12):** when a member has already done an item's work in a tool (for example, a master resume on file), the plan checks that item off, with an Undo, instead of only leaving the tool out of the picks.
-- **`anchor_event` is ignored:** 44 tasks are anchored to `TERMINAL` (terminal leave start) or `CEREMONY`, but every date is counted back from EAS. Three tasks (mv-0106, mv-0107, mv-0108) have no day count at all.
+- **`anchor_event` is ignored:** 52 tasks are anchored to `TERMINAL` (terminal leave start) or `CEREMONY`, but every date is counted back from EAS. Three tasks (mv-0106, mv-0107, mv-0108) have no day count at all.
 - **The retirement request rule changed:** the plan says "Submit Appendix J (14 mos from EAS)", the 2013 window (14 to 4 months). Interim guidance (MARADMIN 326/23 for enlisted) moved it to no more than 18 and no less than 6 months before the requested date; the MMSR guide says submit at the 12-month mark. Verify the message text before changing the plan or building the Appendix J tool, whose form still says "at least 4 months of lead time".
 - **The guides start the career work earlier:** master resume and LinkedIn begin at 18 months and are done by 12; the plan has them at 9 months.
 - **Do not copy the guides' slips:** "DA Form 93" (an Army form), eBenefits (moved to VA.gov), and "Next review: March 2026" has passed.

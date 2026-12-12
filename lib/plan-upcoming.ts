@@ -1,8 +1,8 @@
 // Dated plan items for Home's "Coming up on your plan" and the AI tool picks.
-// Dates come from lib/plan.ts (EAS minus days_before_event, or days after the
-// plan starts for "While you serve" items), the same as My Plan.
+// Dates come from lib/plan.ts (planDates: the member's anchor dates, or days
+// after the plan starts for "While you serve" items), the same as My Plan.
 
-import { taskDates, type DatableTask, type PlanContext } from "@/lib/plan";
+import { planDates, type DatableTask, type PlanContext } from "@/lib/plan";
 
 export type PlanTaskLike = DatableTask & {
   id: string;
@@ -24,10 +24,11 @@ export function upcomingTasks<T extends PlanTaskLike>(
   now: Date = new Date()
 ): DatedTask<T>[] {
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const all = planDates(tasks, ctx);
   return tasks
     .filter((task) => !completedIds.has(task.id))
     .flatMap((task) => {
-      const dates = taskDates(task, ctx);
+      const dates = all.get(task.id);
       if (!dates) return [];
       if (dates.start.getTime() >= today) return [{ ...task, date: dates.start }];
       if (dates.end && dates.end.getTime() >= today) return [{ ...task, date: new Date(today) }];
