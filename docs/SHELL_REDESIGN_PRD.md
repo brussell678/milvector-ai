@@ -236,6 +236,23 @@ Brandon found plan items in the wrong place in time. Known causes:
 
 Plan: walk all tasks with Brandon, add a "comes after" list to each task, and test that no task is dated before one it depends on, and that no in-service task ends after EAS.
 
+**Picked up 2026-12-12 as the plan project** (before the Appendix J tool and hardening), together with the MMSR timeline mirror (the seven MMSR planning guides in `docs/sources`, version 2.1, September 2025) and a fix to the AI tool picks. Found while scoping it:
+
+- **Wrong picks:** an admin sees the "While you serve" items as a preview, dated from the plan start, so a member 45 days from EAS was offered MOS Translator, Master Resume and LinkedIn (the LinkedIn item dated after EAS). Same root cause as the first bullet above.
+- **Tool use checks off its plan item (Option B, Brandon 2026-12-12):** when a member has already done an item's work in a tool (for example, a master resume on file), the plan checks that item off, with an Undo, instead of only leaving the tool out of the picks.
+- **`anchor_event` is ignored:** 44 tasks are anchored to `TERMINAL` (terminal leave start) or `CEREMONY`, but every date is counted back from EAS. Three tasks (mv-0106, mv-0107, mv-0108) have no day count at all.
+- **The retirement request rule changed:** the plan says "Submit Appendix J (14 mos from EAS)", the 2013 window (14 to 4 months). Interim guidance (MARADMIN 326/23 for enlisted) moved it to no more than 18 and no less than 6 months before the requested date; the MMSR guide says submit at the 12-month mark. Verify the message text before changing the plan or building the Appendix J tool, whose form still says "at least 4 months of lead time".
+- **The guides start the career work earlier:** master resume and LinkedIn begin at 18 months and are done by 12; the plan has them at 9 months.
+- **Do not copy the guides' slips:** "DA Form 93" (an Army form), eBenefits (moved to VA.gov), and "Next review: March 2026" has passed.
+
+**Decided 2026-12-12:**
+
+1. **Curated mirror.** Every dated action in the guides becomes a plan item, or moves an existing item to the guide's window; how-to lines become steps inside an item (`supporting_tasks`); pure advice is left out. Marines retiring get it; everyone else keeps today's plan. Brandon signs off the list in `docs/content-review/mmsr-mirror.md`, where each row also names what the item comes after (this is the task walk).
+2. **Anchors come from the profile, which already holds them** (`terminal_leave_start`, `ptad_start`, `retirement_ceremony_date`, migration 0024). `TERMINAL` items count back from the earlier of PTAD and terminal leave start (the day the member stops working), `CEREMONY` items from the ceremony date, and each falls back to EAS when the date is not set.
+3. **Auto-check (Option B) for:** a master resume on file, a saved LinkedIn profile, a MOS Translator run, a published Digital Business Card, and a published retirement invitation. Not for the VA Navigator, SBP Advisor, Interview Strategist or Retirement Pay Calculator, whose use is not the task itself.
+
+**Build order:** P1 is code only, with no content change: honor the anchors, keep in-service items before EAS, make the picks follow the member's stage, auto-check with Undo, and a "comes after" field with tests. Gate. P2 is the content: the review sheet, Brandon's sign-off, then the data. Gate.
+
 ### Phase 5: Questionnaire and reminders (Peter's idea)
 
 - **5.1 "What have you already done?"** A short checklist at the end of onboarding, and anytime from My Plan. It pre-checks tasks through a deterministic mapping, and My Plan says "{n} items were checked off from your sign-up answers. Change".
