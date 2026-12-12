@@ -7,7 +7,7 @@ import { isJobStatus, type JobStatus } from "@/lib/jobs/status";
 // chats stay in the browser).
 // A chat is kept 90 days after it was last used, then deleted.
 
-export const ACCOUNT_CHAT_TOOLS = ["mos_translator", "jd_decoder", "resume_targeter", "interview_strategist", "fitrep_bullets"] as const;
+export const ACCOUNT_CHAT_TOOLS = ["mos_translator", "jd_decoder", "resume_targeter", "interview_strategist", "fitrep_bullets", "linkedin_builder"] as const;
 export type AccountChatTool = (typeof ACCOUNT_CHAT_TOOLS)[number];
 export const isAccountChatTool = (tool: string): tool is AccountChatTool => (ACCOUNT_CHAT_TOOLS as readonly string[]).includes(tool);
 
@@ -34,6 +34,7 @@ export const TOOL_PAGES: Record<AccountChatTool, { label: string; href: string }
   resume_targeter: { label: "Targeted Resume Builder", href: "/app/tools/resume-targeter" },
   interview_strategist: { label: "Interview Strategist", href: "/app/tools/interview-strategist" },
   fitrep_bullets: { label: "Master Resume Builder", href: "/app/tools/fitrep-bullets" },
+  linkedin_builder: { label: "LinkedIn Profile Builder", href: "/app/tools/linkedin-builder" },
 };
 
 /** A ?c= value that can name a saved chat, else null. */
@@ -81,7 +82,7 @@ export function conversationTitle(messages: readonly unknown[], given?: string |
     if (m?.role !== "user" || typeof m.text !== "string" || m.paste) continue;
     const text = clean(m.text);
     if (!text) continue;
-    const plain = m.action ? text.replace(/^(translate|decode|check my fit for|build a resume for|get ready for|build my master resume)\s*:?\s*/i, "") : text;
+    const plain = m.action ? text.replace(/^(translate|decode|check my fit for|build a resume for|get ready for|build my master resume|build my linkedin profile for)\s*:?\s*/i, "") : text;
     return (plain || text).slice(0, TITLE_MAX);
   }
   return "Untitled chat";
