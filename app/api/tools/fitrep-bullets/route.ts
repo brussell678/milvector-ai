@@ -4,18 +4,12 @@ import { authReplies, requireUser } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { FitrepBulletsSchema } from "@/lib/validators/documents";
 import { generateJson } from "@/lib/llm/client";
-import { promptFitrepBullets, promptMasterResumeFromMilitaryDocs } from "@/lib/llm/prompts";
+import { promptMasterResumeFromMilitaryDocs } from "@/lib/llm/prompts";
 import { getEnv } from "@/lib/env";
 import { redactPII } from "@/lib/redact";
 
 // Building a master resume from every record can take about two minutes.
 export const maxDuration = 300;
-
-type FitrepBulletsOutput = {
-  bullets: { category: string; bullet: string; metrics_used: string[] }[];
-  suggested_job_titles: string[];
-  core_keywords: string[];
-};
 
 type MasterResumeOutput = {
   career_timeline: {
@@ -269,34 +263,13 @@ async function handlePOST(req: Request) {
     return NextResponse.json({ error: "Some of the text you added is too short or too long to use. Check it and try again.", details: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { mode, documentId, pastedText, vmetText, jstText, fitrepsText, awardsText, targetRole, memberAnswers } = parsed.data;
+  // The master resume, built from the records the member uploaded to My Files.
+  // (Legacy Bullets and building from pasted text went with the classic page,
+  // AI Tools Phase 7.)
+  const { mode, targetRole, memberAnswers } = parsed.data;
 
   // Load profile (optional)
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
-
-  let extractedText = pastedText ?? "";
-
-  let sourceDocumentId: string | null = null;
-
-  if (!extractedText && documentId) {
-    const { data: doc, error: docErr } = await supabase
-      .from("documents")
-      .select("*")
-      .eq("id", documentId)
-      .eq("user_id", userId)
-      .single();
-
-    if (docErr) return NextResponse.json({ error: "Document not found" }, { status: 404 });
-    extractedText = doc.extracted_text ?? "";
-    sourceDocumentId = doc.id;
-  }
-
-  // Scrub PII from source text (covers pasted text and pre-redaction documents)
-  extractedText = redactPII(extractedText).text;
-
-  if (mode === "bullets" && (!extractedText || extractedText.trim().length < 50)) {
-    return NextResponse.json({ error: "No usable text. Extract text first or paste content." }, { status: 400 });
-  }
 
   const profileContext = {
     branch: profile?.branch ?? "USMC",
@@ -313,292 +286,229 @@ async function handlePOST(req: Request) {
     additionalTraining: profile?.additional_training ?? [],
   };
 
-  if (mode === "master_resume") {
-    let resolvedVmetText = vmetText ?? "";
-    let resolvedJstText = jstText ?? "";
-    let resolvedFitrepsText = fitrepsText ?? "";
-    let resolvedAwardsText = awardsText ?? "";
-    let resolvedLinkedinProfileText = "";
-    let sourceDocumentIdFromSet: string | null = null;
-    let fitrepDocsDetected = 0;
-    let fitrepDocsIncluded = 0;
+  let resolvedVmetText = "";
+  let resolvedJstText = "";
+  let resolvedFitrepsText = "";
+  let resolvedAwardsText = "";
+  let resolvedLinkedinProfileText = "";
+  let sourceDocumentIdFromSet: string | null = null;
+  let fitrepDocsDetected = 0;
+  let fitrepDocsIncluded = 0;
 
-    if (!resolvedVmetText || !resolvedJstText || !resolvedFitrepsText || !resolvedAwardsText || !resolvedLinkedinProfileText) {
-      const { data: docs, error: docsErr } = await supabase
-        .from("documents")
-        .select("id,doc_type,filename,created_at,extracted_text,text_extracted")
-        .eq("user_id", userId)
-        .eq("text_extracted", true)
-        .not("extracted_text", "is", null)
-        .in("doc_type", ["VMET", "JST", "FITREP", "EVAL", "AWARD", "LINKEDIN_PROFILE"])
-        .order("created_at", { ascending: true });
+  const { data: docs, error: docsErr } = await supabase
+    .from("documents")
+    .select("id,doc_type,filename,created_at,extracted_text,text_extracted")
+    .eq("user_id", userId)
+    .eq("text_extracted", true)
+    .not("extracted_text", "is", null)
+    .in("doc_type", ["VMET", "JST", "FITREP", "EVAL", "AWARD", "LINKEDIN_PROFILE"])
+    .order("created_at", { ascending: true });
 
-      if (docsErr) {
-        return NextResponse.json({ error: docsErr.message }, { status: 500 });
-      }
-
-      const vmetDoc = docs?.find((d) => d.doc_type === "VMET");
-      const jstDoc = docs?.find((d) => d.doc_type === "JST");
-      const fitrepDocs = docs?.filter((d) => d.doc_type === "FITREP" || d.doc_type === "EVAL") ?? [];
-      const awardDocs = docs?.filter((d) => d.doc_type === "AWARD") ?? [];
-      const linkedinProfileDocs = docs?.filter((d) => d.doc_type === "LINKEDIN_PROFILE") ?? [];
-      fitrepDocsDetected = fitrepDocs.length;
-
-      if (!resolvedVmetText && vmetDoc?.extracted_text) resolvedVmetText = vmetDoc.extracted_text;
-      if (!resolvedJstText && jstDoc?.extracted_text) resolvedJstText = jstDoc.extracted_text;
-      if (!resolvedLinkedinProfileText) {
-        resolvedLinkedinProfileText = linkedinProfileDocs
-          .map((doc) => `### LINKEDIN_PROFILE: ${doc.filename}\n${doc.extracted_text ?? ""}`)
-          .join("\n\n");
-      }
-      if (!resolvedFitrepsText) {
-        const corpus = buildFitrepCorpus(fitrepDocs, 60000);
-        resolvedFitrepsText = corpus.text;
-        fitrepDocsIncluded = corpus.includedDocCount;
-      }
-      if (!resolvedAwardsText) {
-        resolvedAwardsText = awardDocs
-          .map((doc) => `### AWARD: ${doc.filename}\n${doc.extracted_text ?? ""}`)
-          .join("\n\n");
-      }
-      sourceDocumentIdFromSet =
-        fitrepDocs.at(-1)?.id ?? vmetDoc?.id ?? jstDoc?.id ?? awardDocs.at(-1)?.id ?? linkedinProfileDocs.at(-1)?.id ?? null;
-    } else {
-      fitrepDocsDetected = 0;
-      fitrepDocsIncluded = 0;
-    }
-
-    const credentialPriority =
-      /(cert|certificate|course|training|education|degree|diploma|qualification|pme|school|completed|awarded|\d{4})/i;
-    resolvedVmetText = compactTextByPriority(resolvedVmetText, 16000, credentialPriority);
-    resolvedJstText = compactTextByPriority(resolvedJstText, 16000, credentialPriority);
-    resolvedFitrepsText = compactTextByPriority(
-      resolvedFitrepsText,
-      60000,
-      /(led|managed|oversaw|directed|improved|reduced|increased|trained|developed|implemented|readiness|maintenance|operations|logistics|budget|cost|savings|award|inspection|compliance|mission|deploy|%|\$|\d)/i
-    );
-    resolvedLinkedinProfileText = compactTextByPriority(
-      resolvedLinkedinProfileText,
-      12000,
-      /(headline|about|summary|experience|skills|certifications|education|leadership|operations|program|project|management|strategy|profile)/i
-    );
-    resolvedAwardsText = compactTextByPriority(
-      resolvedAwardsText,
-      24000,
-      /(led|managed|oversaw|directed|coordinated|supervised|responsible|resulted|reduced|increased|saved|improved|readiness|maintenance|operations|logistics|budget|cost|savings|award|meritorious|achievement|commendation|superior|distinguished|recogniz|period of action|%|\$|\d)/i
-    );
-
-    // Scrub PII from all source texts before prompt assembly
-    resolvedVmetText = redactPII(resolvedVmetText).text;
-    resolvedJstText = redactPII(resolvedJstText).text;
-    resolvedFitrepsText = redactPII(resolvedFitrepsText).text;
-    resolvedLinkedinProfileText = redactPII(resolvedLinkedinProfileText).text;
-    resolvedAwardsText = redactPII(resolvedAwardsText).text;
-
-    const availableSourceCount = [
-      resolvedVmetText,
-      resolvedJstText,
-      resolvedFitrepsText,
-      resolvedAwardsText,
-      resolvedLinkedinProfileText,
-    ].filter((text) => text.trim().length >= 100).length;
-
-    if (availableSourceCount === 0) {
-      return NextResponse.json(
-        { error: "Missing source text. Upload/extract at least one source document, or paste source text manually." },
-        { status: 400 }
-      );
-    }
-
-    // Answers the member gave to an earlier build's gap questions, scrubbed like every other source.
-    const answered = (memberAnswers ?? []).filter((a) => a.answer.trim());
-    const memberAnswersText = redactPII(answered.map((a) => `Q: ${a.question.trim()}\nA: ${a.answer.trim()}`).join("\n\n")).text;
-
-    const prompt = promptMasterResumeFromMilitaryDocs({
-      ...profileContext,
-      memberAnswersText,
-      vmetText: resolvedVmetText,
-      jstText: resolvedJstText,
-      fitrepsText: resolvedFitrepsText,
-      awardsText: resolvedAwardsText,
-      linkedinProfileText: resolvedLinkedinProfileText,
-    });
-
-    const started = Date.now();
-    const llm = await generateJson<MasterResumeOutput>(prompt, {
-      // A full draft from every uploaded record: up to about two minutes on a
-      // reasoning model, so the route and the call both allow more.
-      timeoutMs: 240000,
-      model: env.MASTER_RESUME_MODEL,
-      temperature: 0.1,
-    });
-    const latency = Date.now() - started;
-
-    const baseRun = {
-      user_id: userId,
-      tool_name: "fitrep_bullets" as const,
-      input_json: {
-        mode,
-        hasVmet: !!resolvedVmetText,
-        hasJst: !!resolvedJstText,
-        hasAwards: !!resolvedAwardsText,
-        hasLinkedinProfile: !!resolvedLinkedinProfileText,
-        fitrepsLen: resolvedFitrepsText.length,
-        awardsLen: resolvedAwardsText.length,
-        targetRole: targetRole ?? null,
-        memberAnswers: answered.length,
-      },
-      latency_ms: latency,
-    };
-
-    if (!llm.ok) {
-      const message = (llm.detail ?? llm.error).includes("Request too large")
-        ? "Input too large for current model/rate limit. Reduce documents, or retry later."
-        : llm.error;
-      await supabase.from("tool_runs").insert({
-        ...baseRun,
-        status: "error",
-        error_message: llm.detail ?? message,
-        output_json: null,
-      });
-      return NextResponse.json({ error: message }, { status: 500 });
-    }
-
-    await supabase.from("tool_runs").insert({
-      ...baseRun,
-      status: "success",
-      output_json: llm.data as unknown as Record<string, unknown>,
-      tokens_in: llm.tokensIn ?? null,
-      tokens_out: llm.tokensOut ?? null,
-    });
-
-    const normalizedMasterResume = mergeProfessionalExperience(llm.data.master_resume);
-    const title = `Master resume (${new Date().toISOString().slice(0, 10)})`;
-    const { data: artifact, error: artErr } = await supabase
-      .from("resume_artifacts")
-      .insert({
-        user_id: userId,
-        artifact_type: "master_resume",
-        title,
-        content: normalizedMasterResume,
-        source_document_id: sourceDocumentId ?? sourceDocumentIdFromSet,
-      })
-      .select("id")
-      .single();
-
-    if (artErr) return NextResponse.json({ error: artErr.message }, { status: 500 });
-
-    let autosavedDocumentId: string | null = null;
-    let autosaveWarning: string | null = null;
-    try {
-      const documentId = crypto.randomUUID();
-      const filename = `master_resume_${new Date().toISOString().slice(0, 10)}_${artifact.id.slice(0, 8)}.txt`;
-      const storagePath = `${userId}/${documentId}/${filename}`;
-      const buffer = Buffer.from(normalizedMasterResume, "utf8");
-
-      const { error: uploadError } = await supabase.storage
-        .from("documents")
-        .upload(storagePath, buffer, { contentType: "text/plain; charset=utf-8", upsert: false });
-
-      if (uploadError) {
-        autosaveWarning = `Master resume generated, but auto-save to Documents failed: ${uploadError.message}`;
-      } else {
-        const { data: insertedDoc, error: insertDocError } = await supabase
-          .from("documents")
-          .insert({
-            id: documentId,
-            user_id: userId,
-            doc_type: "MASTER_RESUME",
-            filename,
-            storage_path: storagePath,
-            mime_type: "text/plain",
-            size_bytes: buffer.byteLength,
-            text_extracted: true,
-            extracted_text: normalizedMasterResume,
-          })
-          .select("id")
-          .single();
-
-        if (insertDocError) {
-          autosaveWarning = `Master resume generated, but auto-save metadata failed: ${insertDocError.message}`;
-        } else {
-          autosavedDocumentId = insertedDoc.id;
-        }
-      }
-    } catch (error) {
-      autosaveWarning = error instanceof Error
-        ? `Master resume generated, but auto-save encountered an error: ${error.message}`
-        : "Master resume generated, but auto-save encountered an unknown error.";
-    }
-
-    return NextResponse.json({
-      artifactId: artifact.id,
-      autosavedDocumentId,
-      autosaveWarning,
-      mode,
-      fitrepDocsDetected,
-      fitrepDocsIncluded,
-      fitrepDocsTruncated: fitrepDocsDetected > 0 && fitrepDocsIncluded < fitrepDocsDetected,
-      ...llm.data,
-      master_resume: normalizedMasterResume,
-    });
+  if (docsErr) {
+    return NextResponse.json({ error: docsErr.message }, { status: 500 });
   }
 
-  const prompt = promptFitrepBullets({
-    extractedText,
+  const vmetDoc = docs?.find((d) => d.doc_type === "VMET");
+  const jstDoc = docs?.find((d) => d.doc_type === "JST");
+  const fitrepDocs = docs?.filter((d) => d.doc_type === "FITREP" || d.doc_type === "EVAL") ?? [];
+  const awardDocs = docs?.filter((d) => d.doc_type === "AWARD") ?? [];
+  const linkedinProfileDocs = docs?.filter((d) => d.doc_type === "LINKEDIN_PROFILE") ?? [];
+  fitrepDocsDetected = fitrepDocs.length;
+
+  if (!resolvedVmetText && vmetDoc?.extracted_text) resolvedVmetText = vmetDoc.extracted_text;
+  if (!resolvedJstText && jstDoc?.extracted_text) resolvedJstText = jstDoc.extracted_text;
+  if (!resolvedLinkedinProfileText) {
+    resolvedLinkedinProfileText = linkedinProfileDocs
+      .map((doc) => `### LINKEDIN_PROFILE: ${doc.filename}\n${doc.extracted_text ?? ""}`)
+      .join("\n\n");
+  }
+  if (!resolvedFitrepsText) {
+    const corpus = buildFitrepCorpus(fitrepDocs, 60000);
+    resolvedFitrepsText = corpus.text;
+    fitrepDocsIncluded = corpus.includedDocCount;
+  }
+  if (!resolvedAwardsText) {
+    resolvedAwardsText = awardDocs
+      .map((doc) => `### AWARD: ${doc.filename}\n${doc.extracted_text ?? ""}`)
+      .join("\n\n");
+  }
+  sourceDocumentIdFromSet =
+    fitrepDocs.at(-1)?.id ?? vmetDoc?.id ?? jstDoc?.id ?? awardDocs.at(-1)?.id ?? linkedinProfileDocs.at(-1)?.id ?? null;
+
+  const credentialPriority =
+    /(cert|certificate|course|training|education|degree|diploma|qualification|pme|school|completed|awarded|\d{4})/i;
+  resolvedVmetText = compactTextByPriority(resolvedVmetText, 16000, credentialPriority);
+  resolvedJstText = compactTextByPriority(resolvedJstText, 16000, credentialPriority);
+  resolvedFitrepsText = compactTextByPriority(
+    resolvedFitrepsText,
+    60000,
+    /(led|managed|oversaw|directed|improved|reduced|increased|trained|developed|implemented|readiness|maintenance|operations|logistics|budget|cost|savings|award|inspection|compliance|mission|deploy|%|\$|\d)/i
+  );
+  resolvedLinkedinProfileText = compactTextByPriority(
+    resolvedLinkedinProfileText,
+    12000,
+    /(headline|about|summary|experience|skills|certifications|education|leadership|operations|program|project|management|strategy|profile)/i
+  );
+  resolvedAwardsText = compactTextByPriority(
+    resolvedAwardsText,
+    24000,
+    /(led|managed|oversaw|directed|coordinated|supervised|responsible|resulted|reduced|increased|saved|improved|readiness|maintenance|operations|logistics|budget|cost|savings|award|meritorious|achievement|commendation|superior|distinguished|recogniz|period of action|%|\$|\d)/i
+  );
+
+  // Scrub PII from all source texts before prompt assembly
+  resolvedVmetText = redactPII(resolvedVmetText).text;
+  resolvedJstText = redactPII(resolvedJstText).text;
+  resolvedFitrepsText = redactPII(resolvedFitrepsText).text;
+  resolvedLinkedinProfileText = redactPII(resolvedLinkedinProfileText).text;
+  resolvedAwardsText = redactPII(resolvedAwardsText).text;
+
+  const availableSourceCount = [
+    resolvedVmetText,
+    resolvedJstText,
+    resolvedFitrepsText,
+    resolvedAwardsText,
+    resolvedLinkedinProfileText,
+  ].filter((text) => text.trim().length >= 100).length;
+
+  if (availableSourceCount === 0) {
+    return NextResponse.json(
+      { error: "Upload at least one record in My Files first: a FITREP or EVAL, your VMET, or your JST." },
+      { status: 400 }
+    );
+  }
+
+  // Answers the member gave to an earlier build's gap questions, scrubbed like every other source.
+  const answered = (memberAnswers ?? []).filter((a) => a.answer.trim());
+  const memberAnswersText = redactPII(answered.map((a) => `Q: ${a.question.trim()}\nA: ${a.answer.trim()}`).join("\n\n")).text;
+
+  const prompt = promptMasterResumeFromMilitaryDocs({
     ...profileContext,
+    memberAnswersText,
+    vmetText: resolvedVmetText,
+    jstText: resolvedJstText,
+    fitrepsText: resolvedFitrepsText,
+    awardsText: resolvedAwardsText,
+    linkedinProfileText: resolvedLinkedinProfileText,
   });
 
   const started = Date.now();
-  const llm = await generateJson<FitrepBulletsOutput>(prompt);
+  const llm = await generateJson<MasterResumeOutput>(prompt, {
+    // A full draft from every uploaded record: up to about two minutes on a
+    // reasoning model, so the route and the call both allow more.
+    timeoutMs: 240000,
+    model: env.MASTER_RESUME_MODEL,
+    temperature: 0.1,
+  });
   const latency = Date.now() - started;
 
-  // tool_runs: log attempt
   const baseRun = {
     user_id: userId,
     tool_name: "fitrep_bullets" as const,
-    input_json: { mode, documentId: documentId ?? null, hasPastedText: !!pastedText, targetRole: targetRole ?? null },
+    input_json: {
+      mode,
+      hasVmet: !!resolvedVmetText,
+      hasJst: !!resolvedJstText,
+      hasAwards: !!resolvedAwardsText,
+      hasLinkedinProfile: !!resolvedLinkedinProfileText,
+      fitrepsLen: resolvedFitrepsText.length,
+      awardsLen: resolvedAwardsText.length,
+      targetRole: targetRole ?? null,
+      memberAnswers: answered.length,
+    },
     latency_ms: latency,
   };
 
   if (!llm.ok) {
+    const message = (llm.detail ?? llm.error).includes("Request too large")
+      ? "Input too large for current model/rate limit. Reduce documents, or retry later."
+      : llm.error;
     await supabase.from("tool_runs").insert({
       ...baseRun,
       status: "error",
-      error_message: llm.detail ?? llm.error,
+      error_message: llm.detail ?? message,
       output_json: null,
     });
-
-    return NextResponse.json({ error: llm.error }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 
   await supabase.from("tool_runs").insert({
     ...baseRun,
     status: "success",
-    output_json: llm.data as Record<string, unknown>,
+    output_json: llm.data as unknown as Record<string, unknown>,
     tokens_in: llm.tokensIn ?? null,
     tokens_out: llm.tokensOut ?? null,
   });
 
-  // Save artifact: master bullets as markdown lines
-  const content = llm.data.bullets.map(b => `- ${b.bullet}`).join("\n");
-  const title = `Master bullets (${new Date().toISOString().slice(0,10)})`;
-
+  const normalizedMasterResume = mergeProfessionalExperience(llm.data.master_resume);
+  const title = `Master resume (${new Date().toISOString().slice(0, 10)})`;
   const { data: artifact, error: artErr } = await supabase
     .from("resume_artifacts")
     .insert({
       user_id: userId,
-      artifact_type: "master_bullets",
+      artifact_type: "master_resume",
       title,
-      content,
-      source_document_id: sourceDocumentId,
+      content: normalizedMasterResume,
+      source_document_id: sourceDocumentIdFromSet,
     })
     .select("id")
     .single();
 
   if (artErr) return NextResponse.json({ error: artErr.message }, { status: 500 });
 
-  return NextResponse.json({ artifactId: artifact.id, ...llm.data });
+  let autosavedDocumentId: string | null = null;
+  let autosaveWarning: string | null = null;
+  try {
+    const documentId = crypto.randomUUID();
+    const filename = `master_resume_${new Date().toISOString().slice(0, 10)}_${artifact.id.slice(0, 8)}.txt`;
+    const storagePath = `${userId}/${documentId}/${filename}`;
+    const buffer = Buffer.from(normalizedMasterResume, "utf8");
+
+    const { error: uploadError } = await supabase.storage
+      .from("documents")
+      .upload(storagePath, buffer, { contentType: "text/plain; charset=utf-8", upsert: false });
+
+    if (uploadError) {
+      autosaveWarning = `Master resume generated, but auto-save to Documents failed: ${uploadError.message}`;
+    } else {
+      const { data: insertedDoc, error: insertDocError } = await supabase
+        .from("documents")
+        .insert({
+          id: documentId,
+          user_id: userId,
+          doc_type: "MASTER_RESUME",
+          filename,
+          storage_path: storagePath,
+          mime_type: "text/plain",
+          size_bytes: buffer.byteLength,
+          text_extracted: true,
+          extracted_text: normalizedMasterResume,
+        })
+        .select("id")
+        .single();
+
+      if (insertDocError) {
+        autosaveWarning = `Master resume generated, but auto-save metadata failed: ${insertDocError.message}`;
+      } else {
+        autosavedDocumentId = insertedDoc.id;
+      }
+    }
+  } catch (error) {
+    autosaveWarning = error instanceof Error
+      ? `Master resume generated, but auto-save encountered an error: ${error.message}`
+      : "Master resume generated, but auto-save encountered an unknown error.";
+  }
+
+  return NextResponse.json({
+    artifactId: artifact.id,
+    autosavedDocumentId,
+    autosaveWarning,
+    mode,
+    fitrepDocsDetected,
+    fitrepDocsIncluded,
+    fitrepDocsTruncated: fitrepDocsDetected > 0 && fitrepDocsIncluded < fitrepDocsDetected,
+    ...llm.data,
+    master_resume: normalizedMasterResume,
+  });
 }
 
 export const POST = authReplies(handlePOST);

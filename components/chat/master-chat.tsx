@@ -48,7 +48,6 @@ type Msg = ChatMessage<MasterStep, MasterRun>;
 
 const TITLE = "Master Resume Builder";
 const LINE = "Build the master resume every other tool builds on.";
-const CLASSIC = "/app/tools/fitrep-bullets?view=classic";
 const LONG_RUN = "Two to four minutes. Keep this page open. If your phone locks or you leave, the draft still saves to My Files.";
 const LOST = "If it finished on our end, the draft is in My Files.";
 
@@ -81,7 +80,7 @@ type Props = { userId: string; open: string | null; role: string | null };
 export function MasterChat(props: Props) {
   const ready = useBrowserReady();
   const frame = (
-    <ChatPage title={TITLE} line={LINE} classicHref={CLASSIC}>
+    <ChatPage title={TITLE} line={LINE}>
       <section className="chat-inputs min-h-24" aria-hidden="true" />
     </ChatPage>
   );
@@ -434,7 +433,7 @@ function MasterSession({ userId, role }: Props) {
     <ChatPage
       title={TITLE}
       line={LINE}
-      classicHref={CLASSIC}
+     
       actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }}
       status={status}
       doc={doc}

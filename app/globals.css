@@ -1198,14 +1198,6 @@ details[open] .details-chevron {
   color: var(--foreground);
 }
 
-/* Button row beneath output sections */
-.tool-action-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding-top: 0.25rem;
-}
-
 /* Eyebrow label in tool panels */
 .tool-kicker {
   color: var(--accent);
@@ -1322,26 +1314,6 @@ details[open] .details-chevron {
 
 :root[data-theme="dark"] .tool-text-error {
   color: #ff8f73;
-}
-
-/* Example output preview inside empty states */
-.tool-example {
-  width: 100%;
-  max-width: 24rem;
-  margin-top: 0.75rem;
-  text-align: left;
-  border: 1px dashed color-mix(in oklab, var(--accent) 30%, var(--line) 70%);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  padding: 0.85rem 1rem;
-}
-
-.tool-example-kicker {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
 }
 
 /* Keyboard focus for links and disclosure summaries */

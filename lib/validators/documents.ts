@@ -5,13 +5,9 @@ export const DocumentExtractSchema = z.object({
 });
 
 export const FitrepBulletsSchema = z.object({
-  mode: z.enum(["bullets", "master_resume"]).optional().default("bullets"),
-  documentId: z.string().uuid().optional(),
-  pastedText: z.string().min(50).optional(),
-  vmetText: z.string().min(100).max(40000).optional(),
-  jstText: z.string().min(50).max(40000).optional(),
-  fitrepsText: z.string().min(150).max(120000).optional(),
-  awardsText: z.string().min(50).max(60000).optional(),
+  // Only the master resume, from the records in My Files (Legacy Bullets and
+  // pasted records went with the classic page, AI Tools Phase 7).
+  mode: z.literal("master_resume").optional().default("master_resume"),
   targetRole: z.string().optional().nullable(),
   // The member's own answers to an earlier build's gap questions (the chat,
   // AI Tools Phase 6b): a rebuild uses them as a source.

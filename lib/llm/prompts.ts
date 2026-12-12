@@ -23,38 +23,6 @@ ATS & FORMAT:
 HONESTY:
 - Keep an advisory, realistic tone. Make no guarantees about interviews, offers, hiring, pay, or clearances. Clearly distinguish established facts from estimates, and label estimates as estimates. Do not overstate seniority or compensation.`;
 
-export function promptFitrepBullets(args: {
-  extractedText: string;
-  branch?: string;
-  mos?: string | null;
-  rank?: string | null;
-  targetRole?: string | null;
-}) {
-  return `
-You are an expert military-to-civilian resume translator.
-
-Task:
-Convert the source text into ATS-friendly resume bullets with metrics when possible.
-
-Constraints:
-- Bullets must be one line each (max ~160 chars)
-- Use strong action verbs
-- Quantify with numbers if present
-- Do NOT include classified/sensitive info
-- Output strictly as JSON with keys: bullets[], suggested_job_titles[], core_keywords[]
-- Each bullet object: {category, bullet, metrics_used[]}
-
-Context:
-branch=${args.branch ?? "USMC"}
-mos=${args.mos ?? ""}
-rank=${args.rank ?? ""}
-targetRole=${args.targetRole ?? ""}
-
-SOURCE TEXT:
-${args.extractedText}
-`.trim();
-}
-
 export function promptMasterResumeFromMilitaryDocs(args: {
   vmetText: string;
   jstText: string;
