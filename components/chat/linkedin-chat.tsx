@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, Copy, FileText, PanelRight, Pencil, Sparkles } from "lucide-react";
+import { Check, Copy, Download, FileText, PanelRight, Pencil, Sparkles } from "lucide-react";
 import { AccountChatGate } from "@/components/chat/account-chat-gate";
 import { BotMessage } from "@/components/chat/bot-message";
 import { ChatKept, ContinueChat } from "@/components/chat/chat-kept";
@@ -16,6 +16,8 @@ import { LoadingBlock } from "@/components/tools/loading-block";
 import { MasterResumePicker } from "@/components/tools/master-resume-picker";
 import {
   EMPTY_LINKEDIN,
+  bannerDownloadHref,
+  bannerFileName,
   imageFresh,
   industriesFor,
   linkedinContext,
@@ -601,7 +603,7 @@ function LinkedinSession({ userId }: Props) {
         </Link>
       ) : (
         <button type="button" className={smallPrimary} disabled={!!saving} onClick={() => void saveToFiles()}>
-          {saving ? "Saving..." : "Save to My Files"}
+          {saving ? "Saving..." : "Save profile to My Files"}
         </button>
       )}
       {savedLine && <span className={`text-xs ${editSave === "failed" ? "tool-text-error" : "text-[var(--muted)]"}`}>{savedLine}</span>}
@@ -782,11 +784,16 @@ function LinkedinSession({ userId }: Props) {
             {state.image && (
               <Group title="Your banner">
                 <Image alt="Your LinkedIn banner" className="w-full rounded-xl border border-[var(--line)]" height={396} width={1584} src={state.image.url} unoptimized />
-                <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a className={smallPrimary} href={bannerDownloadHref(state.image.url)} download={bannerFileName(state.image.url)}>
+                    <Download size={13} aria-hidden="true" />
+                    Download banner
+                  </a>
                   <a className={small} href={state.image.url} target="_blank" rel="noopener noreferrer">
                     Open full size
                   </a>
                 </div>
+                <p className="text-xs text-[var(--muted)]">On LinkedIn, tap the camera on your profile&apos;s background and upload this file.</p>
               </Group>
             )}
             <Group title="Banner prompt">
@@ -960,23 +967,27 @@ function LinkedinSession({ userId }: Props) {
             {step.industry ? `, in ${step.industry}` : ""}. Every part is in the panel: copy it into LinkedIn, or tap Edit to change it first. It is saved as a version you can open again.
           </p>
           {live && (
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" className={small} onClick={() => openPanel("headline")}>
-                <PanelRight size={13} aria-hidden="true" />
-                Open the profile
-              </button>
-              <button type="button" className={small} disabled={working} onClick={() => void score()}>
-                Score it
-              </button>
-              <button type="button" className={small} disabled={working} onClick={() => void bannerPrompt()}>
-                Make a banner
-              </button>
-              {!state.documentId && (
-                <button type="button" className={small} disabled={!!saving} onClick={() => void saveToFiles()}>
-                  Save to My Files
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" className={small} onClick={() => openPanel("headline")}>
+                  <PanelRight size={13} aria-hidden="true" />
+                  Open the profile
                 </button>
-              )}
-            </div>
+                <button type="button" className={state.banner ? small : smallPrimary} disabled={working} onClick={() => void bannerPrompt()}>
+                  <Sparkles size={13} aria-hidden="true" />
+                  {state.banner ? "Make a new banner" : "Next: make a banner"}
+                </button>
+                <button type="button" className={small} disabled={working} onClick={() => void score()}>
+                  Score it
+                </button>
+                {!state.documentId && (
+                  <button type="button" className={small} disabled={!!saving} onClick={() => void saveToFiles()}>
+                    Save profile to My Files
+                  </button>
+                )}
+              </div>
+              {!state.banner && <p className="text-xs text-[var(--muted)]">Two more steps if you want them: a banner image for the top of your profile, and a score with what to fix first.</p>}
+            </>
           )}
         </BotMessage>
       );
@@ -1033,8 +1044,14 @@ function LinkedinSession({ userId }: Props) {
       <BotMessage>
         <p className="font-semibold">Your banner is ready</p>
         {state.image && step.prompt === state.banner?.banner_prompt && <Image alt="Your LinkedIn banner" className="w-full rounded-lg border border-[var(--line)]" height={396} width={1584} src={state.image.url} unoptimized />}
-        <p className="text-sm text-[var(--muted)]">It is saved with this profile. Open it full size from the panel, save it, and upload it as your LinkedIn background photo.</p>
-        <div>
+        <p className="text-sm text-[var(--muted)]">Download it, then on LinkedIn tap the camera on your profile&apos;s background and upload the file.</p>
+        <div className="flex flex-wrap items-center gap-2">
+          {state.image && step.prompt === state.banner?.banner_prompt && (
+            <a className={smallPrimary} href={bannerDownloadHref(state.image.url)} download={bannerFileName(state.image.url)}>
+              <Download size={13} aria-hidden="true" />
+              Download banner
+            </a>
+          )}
           <button type="button" className={small} onClick={() => openPanel("banner")}>
             <PanelRight size={13} aria-hidden="true" />
             Open the banner
