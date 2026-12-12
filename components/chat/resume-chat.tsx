@@ -22,7 +22,7 @@ import { LoadingBlock } from "@/components/tools/loading-block";
 import { MasterResumePicker, originLine } from "@/components/tools/master-resume-picker";
 import { CorrectionsList } from "@/components/tools/resume-review";
 import { ResumePreview } from "@/components/tools/resume-preview";
-import { LEVEL, PasteCheck } from "@/components/tools/targeted-resume-builder";
+import { LEVEL, PasteCheck } from "@/components/tools/paste-check";
 import { spotPosting } from "@/lib/chat/jd";
 import { NOT_A_POSTING } from "@/lib/jobs/posting-check";
 import { EMPTY_RESUME_CONTEXT, jobHeadline, resumeBody, resumeContext, resumeSuggestions, type ResumeChatContext, type ResumeJob, type ResumeResult, type ResumeRun } from "@/lib/chat/resume";
@@ -79,7 +79,7 @@ type Props = { userId: string; initialTitle: string; initialPosting: string; ini
 export function ResumeChat(props: Props) {
   const ready = useBrowserReady();
   const frame = (
-    <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master." classicHref="/app/tools/resume-targeter?view=classic">
+    <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master.">
       <section className="chat-inputs min-h-24" aria-hidden="true" />
     </ChatPage>
   );
@@ -726,7 +726,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
   }
 
   return (
-    <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master." classicHref="/app/tools/resume-targeter?view=classic" actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} status={status} doc={doc} notice={<JobLine jobId={currentJobId(messages)} />}>
+    <ChatPage title="Targeted Resume Builder" line="A resume for one job, written only from your master." actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }} status={status} doc={doc} notice={<JobLine jobId={currentJobId(messages)} />}>
 
       {/* ── Inputs ─────────────────────────────────────────────── */}
       <section className="chat-inputs" aria-label="Your inputs">
