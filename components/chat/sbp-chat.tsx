@@ -51,7 +51,7 @@ export function SbpChat(props: Props) {
   const ready = useBrowserReady();
   if (!ready) {
     return (
-      <ChatPage title="SBP Decision Advisor" line="The Survivor Benefit Plan, with your real numbers." classicHref="/app/tools/sbp-advisor?view=classic" notice={<DecisionNotice tool="sbp" />}>
+      <ChatPage title="SBP Decision Advisor" line="The Survivor Benefit Plan, with your real numbers." notice={<DecisionNotice tool="sbp" />}>
         <section className="chat-inputs min-h-24" aria-hidden="true" />
       </ChatPage>
     );
@@ -456,7 +456,7 @@ function SbpChatSession({ userId }: Props) {
   }
 
   return (
-    <ChatPage title="SBP Decision Advisor" line="The Survivor Benefit Plan, with your real numbers." classicHref="/app/tools/sbp-advisor?view=classic" notice={<DecisionNotice tool="sbp" />} status={status} doc={doc} actions={{ canExport, canSave: false, exporting, onDownload: () => void exportChat(), onSave: () => undefined, onNew: newChat }}>
+    <ChatPage title="SBP Decision Advisor" line="The Survivor Benefit Plan, with your real numbers." notice={<DecisionNotice tool="sbp" />} status={status} doc={doc} actions={{ canExport, canSave: false, exporting, onDownload: () => void exportChat(), onSave: () => undefined, onNew: newChat }}>
 
       {/* ── The essentials, and everything else in More details ── */}
       <section className="chat-inputs grid gap-3" aria-label="Your answers">
