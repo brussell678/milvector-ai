@@ -2466,6 +2466,8 @@ summary:focus-visible,
   min-width: 0;
   min-height: 2.5rem;
   max-height: 9rem;
+  /* Shown only when the text is taller than the box (fitComposer). */
+  overflow-y: hidden;
   resize: none;
   border: 0;
   outline: none;
