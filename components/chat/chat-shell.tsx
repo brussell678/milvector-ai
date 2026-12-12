@@ -35,6 +35,20 @@ type Props = {
 };
 
 const NEAR_BOTTOM_PX = 120;
+// The reply box grows with its text up to this height, then scrolls.
+const COMPOSER_MAX_PX = 144;
+
+/**
+ * Size the reply box to its text. A line is 22.4px, so the measured height
+ * rounds and the box can "overflow" by under a pixel: the scroll bar stays
+ * hidden until the text is really taller than the box can grow.
+ */
+function fitComposer(el: HTMLTextAreaElement) {
+  el.style.height = "auto";
+  const needed = el.scrollHeight;
+  el.style.height = `${Math.min(needed + 1, COMPOSER_MAX_PX)}px`;
+  el.style.overflowY = needed > COMPOSER_MAX_PX ? "auto" : "hidden";
+}
 
 function pageBottom() {
   const el = document.scrollingElement ?? document.documentElement;
@@ -137,10 +151,7 @@ export function ChatShell(props: Props) {
   }, [props.focusKey, toBottom]);
 
   function grow() {
-    const el = input.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 144)}px`;
+    if (input.current) fitComposer(input.current);
   }
 
   // Words from the microphone go into the box, to check before sending.
@@ -152,10 +163,7 @@ export function ChatShell(props: Props) {
     if (words) setDraft((prev) => `${prev} ${words}`.replace(/\s+/g, " ").trimStart());
   }
   useEffect(() => {
-    const el = input.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 144)}px`;
+    if (input.current) fitComposer(input.current);
   }, [inserted]);
 
   function send() {
