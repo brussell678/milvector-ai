@@ -78,7 +78,7 @@ export function VaChat(props: Props) {
   const ready = useBrowserReady();
   if (!ready) {
     return (
-      <ChatPage title="VA Rating Navigator" line="How VA would rate each condition you claim." classicHref="/app/tools/va-rating-navigator?view=classic" notice={<DecisionNotice tool="va" />}>
+      <ChatPage title="VA Rating Navigator" line="How VA would rate each condition you claim." notice={<DecisionNotice tool="va" />}>
         <section className="chat-inputs min-h-24" aria-hidden="true" />
       </ChatPage>
     );
@@ -565,7 +565,7 @@ function VaChatSession({ userId }: Props) {
       : null;
 
   return (
-    <ChatPage title="VA Rating Navigator" line="How VA would rate each condition you claim." classicHref="/app/tools/va-rating-navigator?view=classic" notice={<DecisionNotice tool="va" />} status={status} doc={doc} actions={{ canExport, canSave: false, exporting, onDownload: () => void exportChat(), onSave: () => undefined, onNew: newChat }}>
+    <ChatPage title="VA Rating Navigator" line="How VA would rate each condition you claim." notice={<DecisionNotice tool="va" />} status={status} doc={doc} actions={{ canExport, canSave: false, exporting, onDownload: () => void exportChat(), onSave: () => undefined, onNew: newChat }}>
 
       {/* ── Inputs, with the combined estimate pinned ──────────── */}
       <section className="chat-inputs grid gap-3" aria-label="Your conditions">
