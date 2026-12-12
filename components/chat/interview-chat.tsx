@@ -63,7 +63,6 @@ type Artifact = { id: string; title: string; artifact_type: string; created_at: 
 
 const TITLE = "Interview Strategist";
 const LINE = "Walk into the interview already rehearsed.";
-const CLASSIC = "/app/tools/interview-strategist?view=classic";
 const RUN_STOPPED = "Stopped. If it had already started on our end, it may still count as one of today's runs.";
 
 const ATTIRE: { value: Attire; label: string }[] = [
@@ -311,7 +310,7 @@ type Props = { userId: string; open: string | null; job: string | null; resume: 
 export function InterviewChat(props: Props) {
   const ready = useBrowserReady();
   const frame = (
-    <ChatPage title={TITLE} line={LINE} classicHref={CLASSIC}>
+    <ChatPage title={TITLE} line={LINE}>
       <section className="chat-inputs min-h-24" aria-hidden="true" />
     </ChatPage>
   );
@@ -875,7 +874,7 @@ function InterviewSession({ userId, job, resume }: Props) {
     <ChatPage
       title={TITLE}
       line={LINE}
-      classicHref={CLASSIC}
+     
       actions={{ canExport, exporting, onDownload: () => void exportChat("download"), onSave: () => void exportChat("save"), onNew: newChat }}
       status={status}
       doc={doc}
