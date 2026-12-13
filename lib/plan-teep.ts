@@ -31,6 +31,8 @@ export type PlanItem = {
   taskId: string | null;
   sources: { label: string; url?: string; file?: string }[];
   note: string | null;
+  /** The Knowledge Base topic this item belongs to. */
+  readMore?: { label: string; href: string } | null;
   steps: { title: string; description: string | null }[];
   /** Shown to the admin only, before sign-off. */
   preview: boolean;
@@ -115,8 +117,9 @@ function taskItem(task: PlanTaskInput, done: boolean, dates: { start: Date; end:
     detail: task.description ?? "",
     action: actionFor(task),
     taskId: task.id.startsWith("fallback:") ? null : task.id,
-    sources: [...(task.sources ?? []), ...(task.knowledge_article ? [{ label: "Read the article on this", url: task.knowledge_article }] : [])],
+    sources: task.sources ?? [],
     note: task.assistance_notes ?? null,
+    readMore: task.knowledge_article ? { label: "Read about this in the Knowledge Base", href: task.knowledge_article } : null,
     steps: [...(task.transition_supporting_tasks ?? [])].sort((a, b) => a.order_index - b.order_index).map((s) => ({ title: s.title, description: s.description })),
     preview: preview && task.content_key === WHILE_YOU_SERVE,
     autoNote,

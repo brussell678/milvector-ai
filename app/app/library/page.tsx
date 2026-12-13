@@ -1,10 +1,10 @@
 import Link from "next/link";
-import path from "node:path";
 import { FilesSegment } from "@/components/layout/files-segment";
-import { readdir, stat } from "node:fs/promises";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getLibraryLinkFallbacks, mergeLibraryLinks } from "@/lib/transition-data";
 import { PageHeader } from "@/components/layout/page-header";
+import { getPublicDocs } from "@/lib/public-docs";
+import { topicForLink, topicHref } from "@/lib/knowledge/topics";
 
 type PersonalDocument = {
   id: string;
@@ -21,11 +21,6 @@ type ResumeArtifact = {
   rendered_document_id?: string | null;
 };
 
-type PublicDoc = {
-  name: string;
-  size: number;
-  updatedAt: string;
-};
 
 type KnowledgeArticle = {
   id: string;
@@ -46,29 +41,6 @@ type LibraryLink = {
   raw_reference?: string | null;
 };
 
-async function getPublicDocs(): Promise<PublicDoc[]> {
-  const dir = path.join(process.cwd(), "docs", "public");
-  try {
-    const entries = await readdir(dir, { withFileTypes: true });
-    const files = await Promise.all(
-      entries
-        .filter((entry) => entry.isFile())
-        .map(async (entry) => {
-          const fullPath = path.join(dir, entry.name);
-          const info = await stat(fullPath);
-          return {
-            name: entry.name,
-            size: info.size,
-            updatedAt: info.mtime.toISOString(),
-          };
-        })
-    );
-
-    return files.sort((a, b) => a.name.localeCompare(b.name));
-  } catch {
-    return [];
-  }
-}
 
 function formatBytes(value: number) {
   if (value < 1024) return `${value} B`;
@@ -198,7 +170,11 @@ export default async function LibraryPage() {
       <details className="section-card scroll-mt-28" id="public-documents">
         <summary className="cursor-pointer text-lg font-bold">Public Documents</summary>
         <p className="mt-2 text-sm text-[var(--muted)]">
-          Shared resources from <code>docs/public</code>.
+          Retirement forms and ceremony templates, free to download. The{" "}
+          <Link href={topicHref("request")} className="font-semibold text-[var(--accent)] underline underline-offset-2">
+            Knowledge Base
+          </Link>{" "}
+          has them by topic, with what to know about each.
         </p>
         <div className="mt-3 grid gap-3 lg:grid-cols-2">
           {publicDocs.length === 0 && <p className="text-sm text-[var(--muted)]">No public documents found.</p>}
@@ -270,11 +246,17 @@ export default async function LibraryPage() {
           {links.length === 0 && <p className="text-sm text-[var(--muted)]">No links yet.</p>}
           {linkCategories.map((category) => {
             const categoryLinks = links.filter((link) => link.category === category);
+            const topic = topicForLink({ category });
             return (
               <details key={category} id={`links-${sectionId(category)}`} className="subtle-panel scroll-mt-28 p-4">
                 <summary className="cursor-pointer font-semibold">
                   {category} <span className="text-xs text-[var(--muted)]">({categoryLinks.length})</span>
                 </summary>
+                {topic && (
+                  <Link href={topicHref(topic.id)} className="mt-2 inline-block text-sm font-semibold text-[var(--accent)] underline underline-offset-2">
+                    Read about this in the Knowledge Base: {topic.title}
+                  </Link>
+                )}
                 <div className="mt-3 grid gap-3 lg:grid-cols-2">
                   {categoryLinks.map((link) => (
                     <article key={link.id} className="subtle-panel p-4">

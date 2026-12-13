@@ -76,6 +76,13 @@ export function PlanDetail({
         </p>
         {detailText ? <p className="plan-detail-text">{detailText}</p> : null}
         {item.note ? <p className="plan-detail-note">{item.note}</p> : null}
+        {item.readMore ? (
+          <p className="plan-detail-note">
+            <Link href={item.readMore.href} className="font-semibold text-[var(--accent)] underline underline-offset-2">
+              {item.readMore.label}
+            </Link>
+          </p>
+        ) : null}
         {item.autoNote && status === "done" ? (
           <p className="plan-detail-note">
             Checked off for you. {item.autoNote} If it is not done yet, tap Mark not done.
