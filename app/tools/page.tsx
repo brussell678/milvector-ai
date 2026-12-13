@@ -25,8 +25,13 @@ function ToolCardPublic({ tool, signedIn }: { tool: ToolCard; signedIn: boolean 
   const noAccount = !!tool.publicHref;
   const href = signedIn ? tool.href : (tool.publicHref ?? signUpFor(tool.href));
   const label = noAccount ? "Open the calculator" : signedIn ? "Open tool" : "Start free";
+  // The whole card is the link (SHELL_REDESIGN_PRD section 4): one green button
+  // per page, in the hero, not one per tool.
   return (
-    <article className="subtle-panel flex flex-col gap-3 p-5">
+    <Link
+      href={href}
+      className="subtle-panel group flex flex-col gap-3 p-5 transition-colors hover:border-[var(--accent)] focus-visible:border-[var(--accent)]"
+    >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className="text-base font-bold leading-tight">{tool.title}</h3>
         <span className="tool-badge tool-badge-success" style={{ fontSize: "0.65rem" }}>
@@ -34,12 +39,10 @@ function ToolCardPublic({ tool, signedIn }: { tool: ToolCard; signedIn: boolean 
         </span>
       </div>
       <p className="text-sm leading-relaxed text-[var(--muted)]">{tool.desc}</p>
-      <div className="mt-auto pt-1">
-        <Link href={href} className={noAccount || signedIn ? "btn btn-secondary text-sm" : "btn btn-primary text-sm"}>
-          {label}
-        </Link>
-      </div>
-    </article>
+      <span className="mt-auto inline-flex items-center gap-1 pt-1 text-sm font-semibold text-[var(--accent)]">
+        {label} <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
+      </span>
+    </Link>
   );
 }
 
@@ -90,7 +93,7 @@ export default async function PublicToolsPage() {
             <ul className="page-hero-list">
               <li>Every tool, free</li>
               <li>Your records and results saved in one place</li>
-              <li>A Timeline of tasks counting down to your date</li>
+              <li>My Plan: the steps that matter, dated for you</li>
               <li>Delete your account and everything in it at any time</li>
             </ul>
           </aside>

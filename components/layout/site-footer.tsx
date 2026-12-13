@@ -16,7 +16,7 @@ export async function SiteFooter() {
       <div className="relative mx-auto max-w-6xl">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-2.5">
-            <Link href="/" className="inline-flex items-center gap-2.5">
+            <Link href="/" className="inline-flex min-h-11 items-center gap-2.5">
               <Image src="/assets/milvector-ai-logo-transparent.png" alt="" width={26} height={26} className="object-contain" />
               <span className="font-extrabold tracking-wide text-white">MILVECTOR AI</span>
             </Link>
@@ -26,10 +26,10 @@ export async function SiteFooter() {
 
           <nav aria-label="Explore" className="flex flex-col gap-2.5">
             <p className="site-footer-kicker">Explore</p>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col md:gap-2.5">
               {FOOTER_EXPLORE.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-sm">
+                  <Link href={link.href} className="inline-flex min-h-11 items-center text-sm md:min-h-0">
                     {link.label}
                   </Link>
                 </li>
@@ -39,10 +39,10 @@ export async function SiteFooter() {
 
           <nav aria-label="Support" className="flex flex-col gap-2.5">
             <p className="site-footer-kicker">Support</p>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col md:gap-2.5">
               {support.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-sm">
+                  <Link href={link.href} className="inline-flex min-h-11 items-center text-sm md:min-h-0">
                     {link.label}
                   </Link>
                 </li>

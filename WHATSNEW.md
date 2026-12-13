@@ -1,4 +1,4 @@
-# What's New — MilVector
+# MilVector What's New
 
 <!--
 HOW THIS WORKS
@@ -8,7 +8,7 @@ announcement bar. You never open the website.
 
 FORMAT (one entry):
   ## <Title> {category} [{requested}]
-  <body — one or more lines, in plain language for a transitioning service member>
+  <body: one or more lines, in plain language for a transitioning service member>
 
   - category is one of: new | improvement | fix     (default: improvement)
   - add {requested} if a user asked for it           (shows the "Requested by a user" badge)
@@ -19,12 +19,15 @@ FORMAT (one entry):
     skipped, so a draft deleted or retitled on the portal stays that way
 
 WRITE FOR THE USER, NOT THE CODE. This feed is read by transitioning service
-members — describe what changed and why it helps them, not the implementation.
+members. Describe what changed and why it helps them, not the implementation.
 
 For an update that resolves a specific in-app support ticket (and should email
-that reporter), use the admin composer at /app/admin/updates instead — it can
+that reporter), use the admin composer at /app/admin/updates instead, which can
 link the case. This file is for the general changelog.
 -->
+
+## Giving takes one tap {improvement} {draft}
+The Donate page now opens with two buttons, PayPal or Venmo and Cash App, that go straight to the payment page on your phone. The QR codes are still there on a computer. What's New is now a simple dated list, and the old Resource Library page now takes you to the Knowledge Base, where every guide and link lives.
 
 ## Cleaner, easier pages on your phone {improvement} {draft}
 My Files, Profile, Community and Support now work the way Home and My Plan do. My Files switches between Uploads and Saved, and Saved shows the resumes you built first. Profile folds the sections you have filled in to one line each, so you see at a glance what is there. Community puts the posts first, with Start a discussion one tap away. Support already knows who you are, so you just say what happened. Every fold and button is now big enough for your thumb.
@@ -210,13 +213,13 @@ These three tools used to open in ChatGPT, which is retiring that feature in Dec
 MilVector now counts visits to its public pages, like the home page and knowledge base, so we can see how service members find it. Nothing inside your signed-in workspace is tracked, and your records, documents, and tool use are never sent to analytics. Details are on the Privacy page.
 
 ## Add your awards to your Master Resume {new} {requested}
-You can now upload an award Summary of Action (or citation) and the Master Resume Builder folds its scope and impact into the right role — without double-counting what your FITREPs already cover. Upload the Summary of Action if you have it; the citation works too.
+You can now upload an award Summary of Action (or citation), and the Master Resume Builder folds its scope and impact into the right role. It never double-counts what your FITREPs already cover. Upload the Summary of Action if you have it; the citation works too.
 
 ## Job Description Decoder now reads your real fit {improvement}
-If you have a master resume saved, the Decoder now compares the posting against your actual background and gives you an honest fit read — where you match, the real gaps, and a straight go / stretch / not-worth-it recommendation. No master resume yet? It will tell you, and you can build one first.
+If you have a master resume saved, the Decoder now compares the posting against your actual background. It shows where you match and the real gaps, then gives a straight go, stretch or not-worth-it recommendation. No master resume yet? It will tell you, and you can build one first.
 
 ## An honest review on every targeted resume {improvement}
-Targeted resumes now come with a candid "read before you send" review that tells you where the resume is weak and how to strengthen it. The tools will never invent a clearance, degree, or metric to match a posting — your record stays true to your record.
+Targeted resumes now come with a candid "read before you send" review that tells you where the resume is weak and how to strengthen it. The tools will never invent a clearance, degree, or metric to match a posting. Your resume stays true to your record.
 
 ## Larger screenshots on support requests {fix}
 Attaching a screenshot or file to a support case now works reliably, including larger images, so it is easier to show us exactly what you are seeing.

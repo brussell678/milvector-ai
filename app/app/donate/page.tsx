@@ -1,115 +1,13 @@
-import Image from "next/image";
 import { PageHeader } from "@/components/layout/page-header";
+import { DonateOptions, DonateWhy } from "@/components/donate-options";
 
-const channels = [
-  {
-    name: "Venmo",
-    status: "Live now",
-    description: "Scan this QR code to donate through the shared Venmo / PayPal payment link.",
-    qrSrc: "/assets/paypal-venmo-qr.png",
-    logoText: "venmo",
-    logoClass: "bg-[#008CFF] text-white tracking-[0.16em]",
-  },
-  {
-    name: "Cash App",
-    status: "Live now",
-    description: "Scan this QR code to donate directly through Cash App.",
-    qrSrc: "/assets/cashapp-qr.png",
-    logoText: "cash app",
-    logoClass: "bg-[#00D632] text-[#0a2b12] tracking-[0.12em]",
-  },
-  {
-    name: "PayPal",
-    status: "Live now",
-    description: "Scan this QR code to donate through the shared PayPal / Venmo payment link.",
-    qrSrc: "/assets/paypal-venmo-qr.png",
-    logoText: "paypal",
-    logoClass: "bg-[#003087] text-white tracking-[0.12em]",
-  },
-] as const;
-
-const reasons = [
-  {
-    title: "Keep The Tools Free",
-    body: "MilVector AI is meant to reduce friction for service members in transition, not put another paywall in front of them.",
-  },
-  {
-    title: "Cover AI Costs",
-    body: "The platform uses paid AI APIs behind the scenes, and those costs are currently being paid out of pocket.",
-  },
-  {
-    title: "Protect User Trust",
-    body: "This is not built around selling service member information to mortgage companies, recruiters, extended warranty spam, or other lead-generation schemes.",
-  },
-  {
-    title: "Share The Process",
-    body: "The goal is to give service members access to tools that make transition less lonely and less repetitive, so fewer people feel like they have to reinvent the process on their own.",
-  },
-];
-
-function DonateContent() {
+// Donate in the workspace: the ways to give first, then why it matters.
+export default function AppDonatePage() {
   return (
     <main className="page-shell">
       <PageHeader title="Donate" line="Help keep MilVector free, useful, and built around trust." />
-
-      <section className="section-card">
-        <p className="section-title">Why This Exists</p>
-        <div className="mt-3 space-y-3 text-sm text-[var(--muted)]">
-          <p>
-            This is not about getting rich. It is about sharing the tools already built so fewer service members feel like they have to reinvent the transition process on their own.
-          </p>
-          <p>
-            If the platform helps you, donations make it easier to keep building, keep improving, and keep access open for the next person behind you.
-          </p>
-        </div>
-      </section>
-
-      <section className="grid gap-4 md:grid-cols-2">
-        {reasons.map((reason) => (
-          <article key={reason.title} className="section-card">
-            <p className="section-title">{reason.title}</p>
-            <p className="section-description">{reason.body}</p>
-          </article>
-        ))}
-      </section>
-
-      <section className="section-card">
-        <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="section-title">Donation Channels</p>
-            <p className="section-description">Venmo, Cash App, and PayPal can all be supported from this page using the QR codes below.</p>
-          </div>
-          <p className="text-xs uppercase tracking-[0.18em] text-[var(--muted)]">Scan To Donate</p>
-        </div>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {channels.map((channel) => (
-            <article
-              key={channel.name}
-              className="subtle-panel flex min-h-56 flex-col items-center justify-center p-5 text-center"
-            >
-              <div className="flex items-center gap-3">
-                <div className={`inline-flex min-h-10 items-center justify-center rounded-full px-4 text-[0.72rem] font-bold uppercase ${channel.logoClass}`}>
-                  {channel.logoText}
-                </div>
-                <p className="text-lg font-bold">{channel.name}</p>
-              </div>
-              <Image
-                src={channel.qrSrc}
-                alt={`${channel.name} donation QR code`}
-                width={180}
-                height={180}
-                className="mt-4 rounded-lg border border-[var(--line)] bg-white p-2"
-              />
-              <p className="mt-3 text-sm text-[var(--muted)]">{channel.description}</p>
-              <p className="mt-4 text-xs uppercase tracking-[0.16em] text-[var(--accent)]">{channel.status}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <DonateOptions />
+      <DonateWhy />
     </main>
   );
-}
-
-export default function AppDonatePage() {
-  return <DonateContent />;
 }

@@ -25,7 +25,7 @@ export function TopBanner() {
           Built by Marines for service members.{" "}
           <Link
             href="/platform"
-            className="font-bold text-[var(--accent)] underline hover:no-underline"
+            className="inline-flex min-h-11 items-center font-bold text-[var(--accent)] underline hover:no-underline"
           >
             See how MilVector works →
           </Link>

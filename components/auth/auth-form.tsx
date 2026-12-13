@@ -523,7 +523,7 @@ export function AuthForm({ initialError, initialMode, next = "/app" }: AuthFormP
           ) : null}
 
           <p className="mt-6 text-sm text-[var(--muted)]">
-            Need context first? <Link href="/platform" className="font-semibold text-[var(--accent)]">See how MilVector works</Link>
+            Need context first? <Link href="/platform" className="auth-link">See how MilVector works</Link>
           </p>
         </div>
       </div>

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 // The What's New feed, shared by the public page (/whats-new) and the member
@@ -34,8 +33,8 @@ export async function loadPublishedUpdates(supabase: SupabaseClient): Promise<Up
   return (data ?? []) as UpdateRow[];
 }
 
-/** insert: shown after the entry at insertAfter (0-based), for a call to action partway down. */
-export function WhatsNewFeed({ updates, insert, insertAfter = 2 }: { updates: UpdateRow[]; insert?: ReactNode; insertAfter?: number }) {
+// One plain dated list in one card: date and labels, the title, what changed.
+export function WhatsNewFeed({ updates }: { updates: UpdateRow[] }) {
   if (updates.length === 0) {
     return (
       <div className="tool-empty">
@@ -45,11 +44,12 @@ export function WhatsNewFeed({ updates, insert, insertAfter = 2 }: { updates: Up
     );
   }
   return (
-    <div className="flex flex-col gap-3">
-      {updates.map((update, i) => (
-        <div key={update.id} className="contents">
-          <article className="subtle-panel flex flex-col gap-2 p-5">
-            <div className="flex flex-wrap items-center gap-2">
+    <section className="section-card">
+      <ol className="divide-y divide-[var(--line-soft)]">
+        {updates.map((update) => (
+          <li key={update.id} className="py-5 first:pt-0 last:pb-0">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--muted)]">
+              <time dateTime={update.published_at}>{formatUpdateDate(update.published_at)}</time>
               <span className="tool-badge tool-badge-success" style={{ fontSize: "0.62rem" }}>
                 {CATEGORY_LABEL[update.category] ?? "Update"}
               </span>
@@ -58,14 +58,12 @@ export function WhatsNewFeed({ updates, insert, insertAfter = 2 }: { updates: Up
                   Requested by a user
                 </span>
               )}
-              <span className="ml-auto text-xs text-[var(--muted)]">{formatUpdateDate(update.published_at)}</span>
-            </div>
-            <h2 className="text-base font-bold leading-tight">{update.title}</h2>
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--muted)]">{update.body}</p>
-          </article>
-          {insert && i === insertAfter && updates.length > insertAfter + 1 ? insert : null}
-        </div>
-      ))}
-    </div>
+            </p>
+            <h2 className="mt-1.5 text-base font-bold leading-tight">{update.title}</h2>
+            <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-[var(--muted)]">{update.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
