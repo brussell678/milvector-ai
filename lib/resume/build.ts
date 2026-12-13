@@ -20,6 +20,7 @@ import {
 } from "@/lib/resume/record";
 import { addedTerms, ADDED_TERMS_LIMIT, pastTense, understatedClaims, bannedPhrases, cleanPunctuation, duplicateIndexes, inflatedClaims, unsupportedAcronyms, unsupportedCredentials, unsupportedTools, ungroundedNumbers, extractNumbers, type Finding } from "@/lib/resume/gates";
 import { estimatePages, FIT_TARGET_PAGES, MAX_PAGES, type LayoutInput } from "@/lib/resume/layout";
+import { educationLines } from "@/lib/resume-template";
 
 const text = (value: unknown) => String(value ?? "").trim();
 const list = (value: unknown) => (Array.isArray(value) ? value.map((item) => text(item)).filter(Boolean) : []);
@@ -366,17 +367,20 @@ export const MAX_HIGHLIGHT_GROUPS = 2;
 export const MAX_HIGHLIGHT_BULLETS = 4;
 
 function layoutOf(resume: Omit<TargetedResume, "estimatedPages">, contactLines: number): LayoutInput {
-  const groups = [resume.education, resume.certifications, resume.training].filter((g) => g.length > 0);
+  const education = educationLines({ off_duty_education: resume.education, civilian_certifications: resume.certifications, additional_training: resume.training });
   return {
     hasTitleLine: !!resume.targetTitle,
     hasTagline: !!resume.tagline,
     contactLines,
     summary: resume.summary,
-    skillsLine: resume.skills.join(" • "),
+    skillsLine: resume.skills.join(" | "),
     highlights: resume.highlights.map((group) => ({ bullets: group.bullets.map((b) => b.text) })),
-    roles: resume.experience.map((role) => ({ bullets: role.bullets.map((b) => b.text) })),
-    educationItems: groups.reduce((n, g) => n + g.length, 0),
-    educationGroups: groups.length,
+    roles: resume.experience.map((role) => ({
+      heading: [role.title, role.organization].map((part) => part.trim()).filter(Boolean).join("  |  "),
+      place: role.dates,
+      bullets: role.bullets.map((b) => b.text),
+    })),
+    education: education.map((group) => `${group.label}:  ${group.text}`),
   };
 }
 

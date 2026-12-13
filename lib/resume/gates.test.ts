@@ -108,8 +108,7 @@ describe("page estimate", () => {
       summary: "x".repeat(420),
       skillsLine: "x".repeat(260),
       roles: Array.from({ length: roles }, () => ({ bullets: Array(bullets).fill(bullet) })),
-      educationItems: 6,
-      educationGroups: 3,
+      education: ["Education:  B.S. Organizational Leadership", "Certifications:  Lean Six Sigma Green Belt | PMP", "Training:  Expeditionary Warfare School | Career Course"],
     });
 
   it("grows with content", () => {

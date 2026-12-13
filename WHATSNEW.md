@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead, which can
 link the case. This file is for the general changelog.
 -->
 
+## Your Word resume has a cleaner layout {improvement} {draft}
+Targeted resumes now download in a crisp layout made for recruiters and applicant tracking systems: plain contact lines with no icons, a clear rule under each section, and page numbers. Tighter spacing fits more of your record on two pages, and a resume you saved before gets the new look the next time you download it.
+
 ## Giving takes one tap {improvement} {draft}
 The Donate page now opens with two buttons, PayPal or Venmo and Cash App, that go straight to the payment page on your phone. The QR codes are still there on a computer. What's New is now a simple dated list, and the old Resource Library page now takes you to the Knowledge Base, where every guide and link lives.
 

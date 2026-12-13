@@ -112,7 +112,7 @@ Build the engine and run it before building the full screens.
 | D3 | The Master Resume Builder's "Legacy Bullets Only" mode. Keep or retire? | Out of this plan; note only. |
 | D4 | A figure on the checklist is wrong. How does the member tell MilVector, so the targeted resume and the master both end up right? | Approved 2026-11-20; built 2026-11-21 (see status board). |
 | D5 | The Targeted Resume Builder's model. | Decided 2026-11-21 by bake-off: gpt-6.2-sol at medium effort. |
-| D6 | Density. MilVector's 11 point template holds about 12 to 18 bullets in two pages against Application Studio's 32 to 35 at 9 point. | Decided 2026-11-21: 10 point is the minimum anywhere on the page. Body text, the themes line, and the footer at 10 point; headings and title 12, name 20. Two pages now hold about 22 to 25 bullets (checked in Word on 45 renders). |
+| D6 | Density. MilVector's 11 point template holds about 12 to 18 bullets in two pages against Application Studio's 32 to 35 at 9 point. | Decided 2026-11-21: 10 point is the minimum anywhere on the page. Body text, the themes line, and the footer at 10 point; headings and title 12, name 20. Two pages now hold about 22 to 25 bullets (checked in Word on 45 renders). 2026-12-13: the Word file moved to Application Studio's layout (Arial, plain contact lines, rule under each heading, running header and page numbers), keeping this 10 point floor; with the tighter spacing two pages hold about 30 bullets, and the page estimate now wraps by Arial's widths and paginates like Word (checked on 84 renders). |
 
 ## Status board
 

@@ -206,7 +206,7 @@ describe("a tailored resume with highlights", () => {
   });
 
   it("counts the highlights in the page estimate", () => {
-    const base = { hasTitleLine: true, contactLines: 2, summary: "x".repeat(300), skillsLine: "y".repeat(150), roles: [{ bullets: ["z".repeat(150)] }], educationItems: 2, educationGroups: 1 };
+    const base = { hasTitleLine: true, contactLines: 2, summary: "x".repeat(300), skillsLine: "y".repeat(150), roles: [{ bullets: ["z".repeat(150)] }], education: ["Education:  B.S. Organizational Leadership | Lean Six Sigma Green Belt"] };
     expect(estimatePages({ ...base, hasTagline: true, highlights: [{ bullets: ["w".repeat(150), "w".repeat(150)] }] })).toBeGreaterThan(estimatePages(base));
   });
 });

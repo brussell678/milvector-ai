@@ -16,7 +16,7 @@ import { POSTING_LIMIT, PASTE_LIMIT } from "@/lib/resume/limits";
 import { recordForPrompt } from "@/lib/resume/record";
 import { addRoles, assembleTailored, closeSlots, figureChecks, mergeAdditions, mergeRewrites, planSlots, restoredSlots, rewriteRows, splitProjects, timelineGaps, unusedLines, verifyProblems } from "@/lib/resume/targeting";
 import { loadChosenMaster, loadMasterByRef, MASTER_PROBLEM, type ChosenMaster } from "@/lib/resume-source";
-import { buildTargetedResumeFilename, buildTargetedResumeText, renderTargetedResumeDocx, type StructuredExperience, type StructuredTargetedResume } from "@/lib/resume-template";
+import { buildTargetedResumeFilename, buildTargetedResumeText, renderTargetedResumeDocx, resumeContactLines, type StructuredExperience, type StructuredTargetedResume } from "@/lib/resume-template";
 
 // The rebuilt Targeted Resume Builder (docs/TARGETED_RESUME_PLAN.md, Phase 3).
 // Works from the member's own master resume, structured once per version:
@@ -241,7 +241,7 @@ async function handlePOST(req: Request) {
     location: profile?.location ?? profile?.location_pref ?? null,
     security_clearance: profile?.security_clearance ?? null,
   };
-  const contactLines = [contact.phone_number || contact.professional_email, contact.linkedin_url || contact.location || contact.security_clearance].filter(Boolean).length;
+  const contactLines = resumeContactLines(contact).length;
   const projectIds = new Set(record.roles.filter((role) => !role.start && !role.end).map((role) => role.id));
   const gate = (raw: Record<string, unknown>) =>
     gateTargetedResume({
