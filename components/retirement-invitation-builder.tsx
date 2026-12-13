@@ -369,7 +369,7 @@ export function RetirementInvitationBuilder() {
             onClick={() => setTab(item.id)}
             aria-current={tab === item.id ? "page" : undefined}
             className={`${item.phoneOnly ? "lg:hidden" : ""} min-h-11 rounded-lg px-2 text-center text-sm font-semibold transition-colors ${
-              tab === item.id ? "bg-[var(--accent)] text-white shadow-[var(--shadow-sm)]" : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]"
+              tab === item.id ? "bg-[var(--btn-bg)] text-[var(--btn-fg)] shadow-[var(--shadow-sm)]" : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]"
             }`}
           >
             {item.label}
@@ -442,7 +442,7 @@ export function RetirementInvitationBuilder() {
         </div>
 
         {/* Live preview beside the editor on wide screens */}
-        <aside className={`hidden lg:sticky lg:top-4 ${wide ? "" : "lg:block"}`} aria-label="Preview of the guest page">
+        <section className={`hidden lg:sticky lg:top-4 ${wide ? "" : "lg:block"}`} aria-label="Preview of the guest page">
           <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--muted)]">What a guest sees on a phone</p>
           <div className="mb-2">{viewSwitch}</div>
           <div className="h-[720px] overflow-y-auto rounded-[28px] border-[10px] border-[#1a1f1b] bg-[#1a1f1b] shadow-[var(--shadow-lg)]">
@@ -451,7 +451,7 @@ export function RetirementInvitationBuilder() {
             </div>
           </div>
           <p className="mt-2 text-xs text-[var(--muted)]">Updates as you type. Guests see the last saved version.</p>
-        </aside>
+        </section>
       </div>
 
       {/* Save bar while there are unsaved changes. Sticky, not fixed: it rides
@@ -1716,7 +1716,7 @@ function PreviewViewSwitch({ value, onChange, auto }: { value: "auto" | InviteVi
           onClick={() => onChange(option.id)}
           aria-pressed={value === option.id}
           title={option.id === "auto" ? `What guests see today: ${VIEW_NAMES[auto]}` : undefined}
-          className={`min-h-10 rounded-lg px-1 text-xs font-semibold ${value === option.id ? "bg-[var(--accent)] text-white" : "text-[var(--muted)] hover:bg-[var(--surface)]"}`}
+          className={`min-h-10 rounded-lg px-1 text-xs font-semibold ${value === option.id ? "bg-[var(--btn-bg)] text-[var(--btn-fg)]" : "text-[var(--muted)] hover:bg-[var(--surface)]"}`}
         >
           {option.label}
         </button>

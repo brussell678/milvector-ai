@@ -129,7 +129,7 @@ export default async function Home({
   }
 
   return (
-    <>
+    <main>
       {/* ── Dark Full-Bleed Hero ──────────────────────────────── */}
       <section className="hero-dark">
         <div className="hero-dot-grid" aria-hidden="true" />
@@ -167,7 +167,7 @@ export default async function Home({
             </p>
           </div>
 
-          <aside
+          <section
             aria-labelledby="career-line-title"
             className="fade-up rounded-2xl border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.04)] p-6 sm:p-7"
             style={{ animationDelay: "90ms" }}
@@ -191,12 +191,12 @@ export default async function Home({
                 </li>
               ))}
             </ol>
-          </aside>
+          </section>
         </div>
       </section>
 
       {/* ── Below-fold content ────────────────────────────────── */}
-      <PageContainer className="py-10 sm:py-12 lg:py-14" size="lg">
+      <PageContainer as="div" className="py-10 sm:py-12 lg:py-14" size="lg">
 
         {/* Where you are: three ways in */}
         <section aria-label="Where you are" className="mb-10 grid gap-4 md:grid-cols-3 md:gap-6">
@@ -359,6 +359,6 @@ export default async function Home({
         </section>
 
       </PageContainer>
-    </>
+    </main>
   );
 }

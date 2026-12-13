@@ -100,7 +100,7 @@ function TabBtn({
         <span
           className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
             active
-              ? "bg-[var(--accent)] text-white"
+              ? "bg-[var(--btn-bg)] text-[var(--btn-fg)]"
               : "bg-[var(--surface)] text-[var(--muted)]"
           }`}
         >

@@ -93,14 +93,14 @@ export default async function PublicWhatsNewPage() {
               </p>
             )}
           </div>
-          <aside className="page-hero-aside relative z-10">
+          <div className="page-hero-aside relative z-10">
             <p className="page-hero-aside-title">FREE WITH AN ACCOUNT</p>
             <ul className="page-hero-list">
               {freeTools.map((tool) => (
                 <li key={tool}>{tool}</li>
               ))}
             </ul>
-          </aside>
+          </div>
         </div>
       </section>
 

@@ -64,7 +64,7 @@ export function WorkspaceSidebar({ isAdmin, unreadBoardNotifications, tools, dis
   const profileActive = profile.matches(pathname);
 
   return (
-    <div className="ws-sidebar">
+    <aside className="ws-sidebar" aria-label="Sidebar">
       <div className="ws-brand-row">
         <Link href="/app" className="ws-brand">
           <Image src="/assets/milvector-ai-logo-transparent.png" alt="" width={30} height={30} className="object-contain" />
@@ -149,6 +149,6 @@ export function WorkspaceSidebar({ isAdmin, unreadBoardNotifications, tools, dis
           </Link>
         ))}
       </nav>
-    </div>
+    </aside>
   );
 }

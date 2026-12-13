@@ -88,7 +88,7 @@ export default async function PublicToolsPage() {
               )}
             </div>
           </div>
-          <aside className="page-hero-aside">
+          <div className="page-hero-aside">
             <p className="page-hero-aside-title">WHAT AN ACCOUNT GETS YOU</p>
             <ul className="page-hero-list">
               <li>Every tool, free</li>
@@ -96,7 +96,7 @@ export default async function PublicToolsPage() {
               <li>My Plan: the steps that matter, dated for you</li>
               <li>Delete your account and everything in it at any time</li>
             </ul>
-          </aside>
+          </div>
         </div>
       </section>
 

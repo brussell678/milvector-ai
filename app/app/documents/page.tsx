@@ -328,7 +328,6 @@ export default function DocumentsPage() {
           <div
             role="button"
             tabIndex={0}
-            aria-label="Upload files"
             className={`flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
               dragOver
                 ? "border-[var(--accent)] bg-[var(--accent-soft)]"

@@ -38,7 +38,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
               Submit bugs, improvement ideas, and platform issues here. Your request stays visible so you can track status and review follow-up in one place.
             </p>
           </div>
-          <aside className="page-hero-aside">
+          <div className="page-hero-aside">
             <p className="page-hero-aside-title">BEST REQUESTS INCLUDE</p>
             <ul className="page-hero-list">
               <li>What you were trying to do</li>
@@ -46,7 +46,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
               <li>What outcome would have helped most</li>
               <li>Any screenshot that makes the issue clearer</li>
             </ul>
-          </aside>
+          </div>
         </div>
 
         {/* Request type strip */}

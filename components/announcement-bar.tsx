@@ -37,7 +37,7 @@ export function AnnouncementBar({ update }: { update: AnnouncementUpdate | null 
   }
 
   return (
-    <div className="mb-4 rounded-xl border border-[color-mix(in_oklab,var(--accent)_45%,var(--line)_55%)] bg-[color-mix(in_oklab,var(--accent-soft)_55%,var(--panel)_45%)] py-1.5 pl-3 pr-1 sm:px-4 sm:py-3">
+    <section aria-label="Latest update" className="mb-4 rounded-xl border border-[color-mix(in_oklab,var(--accent)_45%,var(--line)_55%)] bg-[color-mix(in_oklab,var(--accent-soft)_55%,var(--panel)_45%)] py-1.5 pl-3 pr-1 sm:px-4 sm:py-3">
       {/* Phone: one line. The whole message opens What's New. */}
       <div className="flex items-center gap-2 sm:hidden">
         <span className="tool-badge tool-badge-success shrink-0" style={{ fontSize: "0.62rem" }}>
@@ -94,6 +94,6 @@ export function AnnouncementBar({ update }: { update: AnnouncementUpdate | null 
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

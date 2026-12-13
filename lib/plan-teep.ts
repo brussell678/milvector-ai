@@ -397,6 +397,9 @@ export const MARK_PX = 22; // a diamond and its padding, at the desktop size
 const LABEL_GAP_PX = 6;
 /** About 7.5px a character at 12px bold, plus a little padding. */
 export const labelTextPx = (text: string) => text.length * 7.5 + 4;
+// A bar is never narrower than a thumb-sized target (WCAG 2.2 target size), so
+// a short window still takes a tap; the track rule below keeps it clear of the next mark.
+export const MIN_BAR_PX = 24;
 const MIN_LABEL_PX = 34; // shorter than this, the label is dropped, not cut to a stub
 
 /**
@@ -445,10 +448,12 @@ export function placeLane(items: PlanItem[], axis: { start: number; end: number 
   };
 
   for (const item of [...visible].sort((a, b) => a.start - b.start || (a.end ?? a.start) - (b.end ?? b.start))) {
-    const left = Math.max(0, pct(item.start));
+    let left = Math.max(0, pct(item.start));
     const isBar = item.end !== null;
     const right = isBar ? Math.min(100, pct((item.end as number) + DAY)) : left;
-    const width = isBar ? Math.max(right - left, 0.6) : 0;
+    const width = isBar ? Math.max(right - left, pxToPct(MIN_BAR_PX)) : 0;
+    // A short bar at the far end grows leftward instead of off the axis.
+    if (isBar && left + width > 100) left = Math.max(0, 100 - width);
     const markEnd = isBar ? left + width : left + pxToPct(MARK_PX);
     // About 7.5px a character at 12px bold; a little generous on the phone.
     const labelPx = labelTextPx(item.short) + (isBar ? 10 : MARK_PX);

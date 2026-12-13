@@ -403,7 +403,7 @@ export function UpdatesManager({
               setMessage("");
             }}
             className={`grow basis-0 whitespace-nowrap rounded-lg px-2 py-2 text-center text-sm font-semibold transition-colors [overflow-wrap:normal] sm:px-3 ${
-              tab === item.id ? "bg-[var(--accent)] text-white shadow-[var(--shadow-sm)]" : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]"
+              tab === item.id ? "bg-[var(--btn-bg)] text-[var(--btn-fg)] shadow-[var(--shadow-sm)]" : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]"
             }`}
           >
             {item.label}

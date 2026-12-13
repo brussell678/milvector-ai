@@ -84,7 +84,7 @@ function TicketCard({ item, isNew }: { item: FeedbackRow; isNew: boolean }) {
         </div>
         <div className="flex items-center gap-2">
           {isNew && (
-            <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">
+            <span className="rounded-full bg-[var(--btn-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--btn-fg)]">
               NEW
             </span>
           )}
@@ -113,7 +113,7 @@ function TicketCard({ item, isNew }: { item: FeedbackRow; isNew: boolean }) {
               MilVector team
             </p>
             {responseIsUnread && (
-              <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">
+              <span className="rounded-full bg-[var(--btn-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--btn-fg)]">
                 NEW
               </span>
             )}

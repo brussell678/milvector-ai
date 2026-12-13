@@ -36,14 +36,14 @@ export default function DonatePage() {
               a paywall, or another subscription trap. Donations help keep the platform accessible while covering real operating costs.
             </p>
           </div>
-          <aside className="page-hero-aside">
+          <div className="page-hero-aside">
             <p className="page-hero-aside-title">WHAT DONATIONS SUPPORT</p>
             <ul className="page-hero-list">
               <li>AI API costs and platform operations</li>
               <li>Free access for service members</li>
               <li>A trust-first model without selling data</li>
             </ul>
-          </aside>
+          </div>
         </div>
 
         {/* Mission strip */}

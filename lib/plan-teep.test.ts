@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { axisFor, axisTicks, buildPlan, earlierMarker, labelTextPx, MARK_PX, placeLane, whenText, type PlacedItem, type PlanTaskInput } from "@/lib/plan-teep";
+import { axisFor, axisTicks, buildPlan, earlierMarker, labelTextPx, MARK_PX, MIN_BAR_PX, placeLane, whenText, type PlacedItem, type PlanTaskInput } from "@/lib/plan-teep";
 
 const now = new Date("2026-12-08T15:00:00Z");
 const planStart = new Date("2026-12-08T00:00:00Z");
@@ -189,6 +189,28 @@ describe("layout", () => {
     for (const view of ["quarter", "year", "all"] as const) {
       const { placed } = placeLane(busy.items.filter((item) => item.lane === "tap"), axisFor(busy, view), 330, 2);
       expectNoOverlap(placed, 330);
+    }
+  });
+
+  it("draws even a few-day window wide enough to tap, inside the axis and clear of its neighbors", () => {
+    const short = build({
+      ctx: { easDate: "2027-09-01", planStart },
+      tasks: [
+        ...Array.from({ length: 4 }, (_, i) => task(`s${i}`, { days_before_event: 200 - i * 5, window_days: 3, short: `Short ${i}` })),
+        task("last", { days_before_event: 1, window_days: 2, short: "Last" }),
+      ],
+    });
+    for (const view of ["quarter", "year", "all"] as const) {
+      const px = 330;
+      const { placed } = placeLane(short.items.filter((item) => item.lane === "tap"), axisFor(short, view), px, 2);
+      const bars = placed.filter((item) => item.end !== null);
+      expect(bars.length).toBeGreaterThan(0);
+      for (const bar of bars) {
+        expect((bar.width / 100) * px).toBeGreaterThanOrEqual(MIN_BAR_PX - 0.001);
+        expect(bar.left).toBeGreaterThanOrEqual(0);
+        expect(bar.left + bar.width).toBeLessThanOrEqual(100.0001);
+      }
+      expectNoOverlap(placed, px);
     }
   });
 

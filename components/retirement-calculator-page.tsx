@@ -21,7 +21,7 @@ export function RetirementCalculatorHero() {
         </div>
         {/* Hidden on phones so the first input is on the first screen: most
             first visits are a phone at a retirement seminar. */}
-        <aside className="page-hero-aside hidden md:block">
+        <div className="page-hero-aside hidden md:block">
           <p className="page-hero-aside-title">WHAT IT COVERS</p>
           <ul className="page-hero-list">
             <li>High-3 and Blended Retirement, active and reserve</li>
@@ -29,7 +29,7 @@ export function RetirementCalculatorHero() {
             <li>CRDP, CRSC, and the VA waiver</li>
             <li>SBP premium and a federal tax estimate</li>
           </ul>
-        </aside>
+        </div>
       </div>
     </section>
   );

@@ -457,7 +457,7 @@ export function RetirementCalculator({ start = {} }: { start?: CalculatorStart }
       </div>
 
       {/* ── RESULTS ────────────────────────────────────────────── */}
-      <div className="tool-output-panel scroll-mt-20" id="monthly-income" ref={resultRef}>
+      <div className="tool-output-panel scroll-mt-20" id="monthly-income" ref={resultRef} tabIndex={0} role="region" aria-label="Your retirement estimate">
         <div className="tool-output-card lg:sticky lg:top-4">
           <div>
             <p className="tool-kicker">{todaysDollars ? "YOUR MONTHLY INCOME IN TODAY'S DOLLARS" : "YOUR MONTHLY INCOME"}</p>
@@ -575,8 +575,7 @@ export function RetirementCalculator({ start = {} }: { start?: CalculatorStart }
       {!resultInView && (
         <a
           href="#monthly-income"
-          className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-[var(--line)] bg-[var(--panel)] px-4 py-2.5 shadow-[var(--shadow-lg)] lg:hidden"
-          style={{ paddingBottom: "calc(0.625rem + env(safe-area-inset-bottom))" }}
+          className="calc-income-bar flex items-center justify-between gap-3 border-t border-[var(--line)] bg-[var(--panel)] px-4 pt-2.5 shadow-[var(--shadow-lg)] lg:hidden"
         >
           <span>
             <span className="block text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[var(--muted)]">
