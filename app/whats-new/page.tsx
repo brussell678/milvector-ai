@@ -104,7 +104,7 @@ export default async function PublicWhatsNewPage() {
         </div>
       </section>
 
-      <WhatsNewFeed updates={updates} insert={user ? undefined : <JoinCard />} />
+      <WhatsNewFeed updates={updates} />
 
       {!user && updates.length > 0 && <JoinCard />}
     </PageContainer>

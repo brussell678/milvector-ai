@@ -104,9 +104,6 @@ export default async function KnowledgeBasePage() {
             <Link href={SIGN_UP_HREF} className="btn btn-primary px-7 py-3">
               Create your free account
             </Link>
-            <Link href="/library" className="btn btn-hero-ghost px-7 py-3">
-              Resource Library
-            </Link>
           </div>
         </div>
       </section>

@@ -17,7 +17,6 @@ export const SIGN_UP_HREF = "/auth?mode=signup";
 /** Footer "Explore": the header links plus the pages that moved out of it. */
 export const FOOTER_EXPLORE: PublicLink[] = [
   ...PUBLIC_NAV,
-  { href: "/library", label: "Resource Library" },
   { href: "/whats-new", label: "What's New" },
 ];
 

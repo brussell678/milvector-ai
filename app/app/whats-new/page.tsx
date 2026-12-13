@@ -12,9 +12,7 @@ export default async function WhatsNewPage() {
     <main className="page-shell">
       <PageHeader title="What's New" line={latest ? `Every change we ship to MilVector, dated and in plain terms. Last update: ${formatUpdateDate(latest.published_at)}.` : "Every change we ship to MilVector, dated and in plain terms."} actions={[{ href: "/app/feedback", label: "Send an idea or issue" }]} />
 
-      <section className="tool-section">
-        <WhatsNewFeed updates={updates} />
-      </section>
+      <WhatsNewFeed updates={updates} />
     </main>
   );
 }

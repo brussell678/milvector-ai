@@ -4738,7 +4738,11 @@ button.plan-check::after {
 }
 
 /* Sign-in page: plain links between sign in, sign up, reset and email link */
+/* Thumb-sized, though it reads as a text link. */
 .auth-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;

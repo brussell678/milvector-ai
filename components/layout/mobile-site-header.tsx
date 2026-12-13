@@ -43,7 +43,7 @@ export function MobileSiteHeader() {
       {/* Sticky header bar */}
       <header className="site-nav-glass sticky top-0 z-50 px-4 md:hidden">
         <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex min-h-11 items-center gap-2.5">
             <Image
               src="/assets/milvector-ai-logo-transparent.png"
               alt="MilVector AI"
@@ -64,7 +64,7 @@ export function MobileSiteHeader() {
           )}
           <button
             type="button"
-            className="btn btn-ghost !min-h-10 !min-w-10 !p-2"
+            className="btn btn-ghost !min-h-11 !min-w-11 !p-2"
             aria-controls="mobile-nav-drawer"
             aria-expanded={open}
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
@@ -99,7 +99,7 @@ export function MobileSiteHeader() {
       >
         {/* Drawer header */}
         <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
-          <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+          <Link href="/" className="flex min-h-11 items-center gap-2.5" onClick={() => setOpen(false)}>
             <Image
               src="/assets/milvector-ai-logo-transparent.png"
               alt="MilVector AI"
@@ -113,7 +113,7 @@ export function MobileSiteHeader() {
           </Link>
           <button
             type="button"
-            className="btn btn-ghost !min-h-9 !min-w-9 !p-2"
+            className="btn btn-ghost !min-h-11 !min-w-11 !p-2"
             onClick={() => setOpen(false)}
             aria-label="Close navigation menu"
           >
