@@ -1,32 +1,36 @@
 "use client";
 
 import { KeyboardEvent, ClipboardEvent, useState } from "react";
+import { splitChipText } from "@/lib/chip-text";
 
 type ChipInputProps = {
   value: string[];
   onChange: (next: string[]) => void;
   placeholder?: string;
   addLabel?: string;
+  /**
+   * Whether a comma starts a new tag. Leave it on for short tags (PMP, CSM).
+   * Turn it off where one entry holds commas itself, such as
+   * "B.S. Business Administration, UNC (2025)": there, only Enter, Add or a
+   * new line ends an entry.
+   */
+  commaSeparates?: boolean;
 };
 
 // Tag-style input: type an item and press Enter (or tap Add) to save it as a
-// chip. Pasted lists split on commas and new lines automatically, so nobody
-// ever has to format anything by hand.
-export function ChipInput({ value, onChange, placeholder, addLabel = "Add" }: ChipInputProps) {
+// chip. Pasted lists split on new lines, and on commas where commaSeparates is
+// on, so nobody ever has to format anything by hand.
+export function ChipInput({ value, onChange, placeholder, addLabel = "Add", commaSeparates = true }: ChipInputProps) {
   const [draft, setDraft] = useState("");
 
   function addItems(raw: string) {
-    const items = raw
-      .split(/[,\n]/)
-      .map((x) => x.trim())
-      .filter(Boolean)
-      .filter((x) => !value.includes(x));
+    const items = splitChipText(raw, commaSeparates).filter((x) => !value.includes(x));
     if (items.length > 0) onChange([...value, ...items]);
     setDraft("");
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter" || e.key === ",") {
+    if (e.key === "Enter" || (commaSeparates && e.key === ",")) {
       e.preventDefault();
       if (draft.trim()) addItems(draft);
     } else if (e.key === "Backspace" && !draft && value.length > 0) {
@@ -36,7 +40,7 @@ export function ChipInput({ value, onChange, placeholder, addLabel = "Add" }: Ch
 
   function onPaste(e: ClipboardEvent<HTMLInputElement>) {
     const text = e.clipboardData.getData("text");
-    if (text.includes(",") || text.includes("\n")) {
+    if (text.includes("\n") || (commaSeparates && text.includes(","))) {
       e.preventDefault();
       addItems(draft + text);
     }

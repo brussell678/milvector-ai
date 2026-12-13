@@ -1,7 +1,6 @@
 import path from "node:path";
 import { readFile } from "node:fs/promises";
 import type { PlanExtras } from "@/lib/plan";
-import { topicForPlanItem, topicHref } from "@/lib/knowledge/topics";
 
 type FallbackSupportingTask = {
   title: string;
@@ -202,11 +201,10 @@ function byTimeline(a: DashboardTaskLike, b: DashboardTaskLike) {
  */
 export function mergeDashboardTasks<T extends DashboardTaskLike>(tasks: T[], fallbackTasks: FallbackTask[], canOpen: (href: string) => boolean = () => true) {
   const finish = (task: T): T => {
-    // Each plan item links to its Knowledge Base topic (lib/knowledge/topics.ts).
-    const topic = topicForPlanItem(task.external_id);
+    // "More on this" for each plan step comes from lib/knowledge/plan-links.ts,
+    // not from here: a step is never pointed at a whole Knowledge Base topic.
     return {
       ...task,
-      knowledge_article: topic ? topicHref(topic.id) : task.knowledge_article,
       assistance_ref: publicDocHref(task.assistance_ref),
       tool_link: task.tool_link && canOpen(task.tool_link) ? task.tool_link : null,
     };

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Check, ChevronLeft } from "lucide-react";
+import { BookOpen, Check, ChevronLeft, ExternalLink, FileText } from "lucide-react";
 import type { PlanItem, PlanStatus } from "@/lib/plan-teep";
+import type { MoreLink } from "@/lib/knowledge/plan-links";
 import { LANES } from "@/lib/plan";
 
 // What one plan item takes: lane, title, dates, status, what it is, the tool
@@ -28,6 +29,31 @@ function SourceLink({ source }: { source: { label: string; url?: string; file?: 
     );
   }
   return <span>{source.label}</span>;
+}
+
+// An article opens in the Knowledge Base, a link on its own site, and a
+// document downloads, so each says which it is.
+const MORE_KIND: Record<MoreLink["kind"], string | null> = { article: "Knowledge Base", doc: "document", link: null };
+
+function MoreOnThisLink({ link }: { link: MoreLink }) {
+  const Icon = link.kind === "article" ? BookOpen : link.kind === "doc" ? FileText : ExternalLink;
+  const kind = MORE_KIND[link.kind];
+  const body = (
+    <>
+      <Icon size={15} aria-hidden />
+      <span>
+        <span className="plan-more-label">{link.label}</span>
+        {kind ? <span className="plan-more-kind"> ({kind})</span> : null}
+      </span>
+    </>
+  );
+  if (link.kind === "article") return <Link href={link.href}>{body}</Link>;
+  if (link.kind === "doc") return <a href={link.href}>{body}</a>;
+  return (
+    <a href={link.href} target="_blank" rel="noopener noreferrer">
+      {body}
+    </a>
+  );
 }
 
 export function PlanDetail({
@@ -76,13 +102,6 @@ export function PlanDetail({
         </p>
         {detailText ? <p className="plan-detail-text">{detailText}</p> : null}
         {item.note ? <p className="plan-detail-note">{item.note}</p> : null}
-        {item.readMore ? (
-          <p className="plan-detail-note">
-            <Link href={item.readMore.href} className="font-semibold text-[var(--accent)] underline underline-offset-2">
-              {item.readMore.label}
-            </Link>
-          </p>
-        ) : null}
         {item.autoNote && status === "done" ? (
           <p className="plan-detail-note">
             Checked off for you. {item.autoNote} If it is not done yet, tap Mark not done.
@@ -130,6 +149,19 @@ export function PlanDetail({
                 </li>
               ))}
             </ol>
+          </div>
+        ) : null}
+
+        {item.more?.length ? (
+          <div className="plan-detail-block">
+            <p className="plan-detail-sub">More on this</p>
+            <ul className="plan-more">
+              {item.more.map((link) => (
+                <li key={link.href}>
+                  <MoreOnThisLink link={link} />
+                </li>
+              ))}
+            </ul>
           </div>
         ) : null}
 

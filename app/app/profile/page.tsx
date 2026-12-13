@@ -571,6 +571,7 @@ export default function ProfilePage() {
           <ChipInput
             value={form.off_duty_education}
             onChange={(next) => setForm((f) => ({ ...f, off_duty_education: next }))}
+            commaSeparates={false}
             placeholder="e.g. B.S. Business Administration, UNC (2025)"
           />
         </div>
@@ -587,6 +588,7 @@ export default function ProfilePage() {
           <ChipInput
             value={form.additional_training}
             onChange={(next) => setForm((f) => ({ ...f, additional_training: next }))}
+            commaSeparates={false}
             placeholder="e.g. Google Project Management Certificate"
           />
         </div>

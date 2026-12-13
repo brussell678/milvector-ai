@@ -46,12 +46,12 @@ describe("Knowledge Base topics", () => {
     expect(topicForArticle("Something new").id).toBe("transition");
   });
 
-  it("link each plan step to its topic", async () => {
+  it("list each plan step under its topic, but never send a step to a whole topic", async () => {
+    // A step's "More on this" names what fits that step (lib/knowledge/plan-links.ts).
+    // A link to the whole topic made members hunt for something that might not be there.
     const tasks = mergeDashboardTasks([] as (DashboardTask & { hidden?: boolean | null })[], await getTransitionTaskFallbacks());
-    const request = tasks.find((t) => t.external_id === "mv-0009")!;
-    expect(request.knowledge_article).toBe(topicHref("request"));
+    expect(tasks.filter((t) => (t.knowledge_article ?? "").includes("#topic-")).map((t) => t.external_id)).toEqual([]);
     expect(topicHref("request")).toBe("/app/knowledge-base#topic-request");
-    expect(tasks.filter((t) => !t.hidden && !t.knowledge_article).map((t) => t.external_id)).toEqual([]);
     expect(topicForPlanItem("mv-0084")?.id).toBe("pay");
   });
 
