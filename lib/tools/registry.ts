@@ -85,7 +85,7 @@ export const toolGroups: ToolGroupDef[] = [
   {
     kicker: "THEN",
     title: "Go after a job",
-    description: "When you find a job you want: see what the posting wants, build a resume for it, and get ready for the interview. The job carries from one tool to the next.",
+    description: "When you find a job you want: see what the posting wants, build a resume for it, and get ready for the interview. The job carries from one tool to the next. Retiring? Know your retired pay first, so you know what an offer has to cover.",
     tools: [
       {
         href: "/app/tools/resume-targeter",
@@ -115,21 +115,31 @@ export const toolGroups: ToolGroupDef[] = [
           { text: "Know the company name." },
         ],
       },
+      {
+        href: "/app/tools/retirement-calculator",
+        publicHref: "/retirement-calculator",
+        title: "Retirement Pay Calculator",
+        blurb: "Your monthly income after retirement, before you negotiate",
+        desc: "See your full monthly income after retirement: retired pay, VA disability, CRDP or CRSC, SBP, and taxes together. Know it before you talk salary, so you know what an offer has to cover. Runs in your browser and saves nothing.",
+        requirements: [{ text: "Your pay grade and years of service at retirement, or your High-3 if you know it." }],
+        isCalculator: true,
+      },
     ],
   },
   {
     kicker: "ALONG THE WAY",
     title: "Make the big decisions",
-    description: "Decisions with long-term consequences: your retirement income, your VA rating, and the Survivor Benefit Plan.",
+    description: "Decisions with long-term consequences: your retirement request, your VA rating, and the Survivor Benefit Plan.",
     tools: [
       {
-        href: "/app/tools/retirement-calculator",
-        publicHref: "/retirement-calculator",
-        title: "Retirement Pay Calculator",
-        blurb: "Your whole monthly income after retirement",
-        desc: "See your full monthly income after retirement: retired pay, VA disability, CRDP or CRSC, SBP, and taxes together. Runs in your browser and saves nothing.",
-        requirements: [{ text: "Your pay grade and years of service at retirement, or your High-3 if you know it." }],
-        isCalculator: true,
+        href: "/app/tools/appendix-j",
+        title: "Appendix J Request",
+        blurb: "Your retirement request, filled in and ready to sign",
+        desc: "Pick your retirement or FMCR date and see when you can submit it, and any later date where your pay steps up. Then read what you sign in plain words, write your reason, and download the official form. You add your EDIPI and sign it yourself.",
+        requirements: [
+          { text: "The month you want to retire or transfer to the FMCR." },
+          { text: "Your Pay Entry Base Date from your LES, to see pay step dates (optional, never saved)." },
+        ],
       },
       {
         href: "/app/tools/va-rating-navigator",
@@ -167,6 +177,7 @@ export const toolLabels: Record<string, string> = {
   interview_strategist: "Interview Strategist",
   va_rating_navigator: "VA Rating Navigator",
   sbp_advisor: "SBP Decision Advisor",
+  appendix_j: "Appendix J Request",
 };
 
 /** A tool's name for a link to it, such as a Timeline task's button. */

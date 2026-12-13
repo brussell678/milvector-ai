@@ -21,16 +21,17 @@ function fakeSupabase(result: { data: unknown[] | null; error: { message: string
 
 describe("the Decide notice", () => {
   it("says the approved words, with each tool's own line", () => {
-    for (const tool of ["calculator", "va", "sbp"] as const) {
+    for (const tool of ["calculator", "va", "sbp", "appendix_j"] as const) {
       expect(decisionNotice(tool)).toMatch(/^Educational information only\. MilVector provides estimates and general information to help you prepare\. It is not financial, tax, legal, or medical advice, and your decisions remain your own\. /);
     }
     expect(decisionNotice("calculator")).toContain("DFAS and VA determine your actual pay.");
     expect(decisionNotice("va")).toContain("VA alone decides ratings. MilVector is not affiliated with VA or accredited to represent you; an accredited VSO can help you file for free.");
     expect(decisionNotice("sbp")).toContain("Your election is generally permanent. Confirm it with your installation retirement services officer before you sign the DD Form 2656.");
+    expect(decisionNotice("appendix_j")).toContain("HQMC (MMSR) approves your date and DFAS computes your retired pay. Check your request with your IPAC before you sign it.");
   });
 
   it("has no em or en dashes in anything a member reads", () => {
-    for (const text of [decisionNotice("calculator"), decisionNotice("va"), decisionNotice("sbp"), ACK_LABEL, ACK_NEEDED_MESSAGE]) expect(text).not.toMatch(/[—–]/);
+    for (const text of [decisionNotice("calculator"), decisionNotice("va"), decisionNotice("sbp"), decisionNotice("appendix_j"), ACK_LABEL, ACK_NEEDED_MESSAGE]) expect(text).not.toMatch(/[—–]/);
   });
 
   it("asks only on the tools migration 0045 allows", () => {

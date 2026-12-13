@@ -22,11 +22,12 @@ const T = {
   calculator: "/app/tools/retirement-calculator",
   sbp: "/app/tools/sbp-advisor",
   invite: "/app/tools/retirement-invitation",
+  appendixJ: "/app/tools/appendix-j",
   card: "/app/tools/business-card",
 } as const;
 
 /** Tools that only make sense for a member who is retiring. */
-export const RETIREMENT_ONLY = new Set<string>([T.calculator, T.sbp, T.invite]);
+export const RETIREMENT_ONLY = new Set<string>([T.calculator, T.sbp, T.invite, T.appendixJ]);
 
 /** Default picks by career line stage (lib/career-line.ts), best first. */
 export const STAGE_DEFAULTS: string[][] = [
@@ -71,6 +72,8 @@ function defaultReason(href: string, ctx: PickContext): string {
       return "Weigh the Survivor Benefit Plan with your numbers";
     case T.invite:
       return "One page for your ceremony and celebration";
+    case T.appendixJ:
+      return "Your retirement request, filled in and ready to sign";
     case T.card:
       return "A card to share at job fairs and events";
     default:

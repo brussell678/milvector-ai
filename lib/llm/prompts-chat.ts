@@ -11,6 +11,8 @@ import { sbpAnalysisFor, type SbpFigureInput } from "@/lib/sbp/inputs";
 import { SCORE_LABELS, type InterviewChatContext } from "@/lib/chat/interview";
 import type { MasterChatContext } from "@/lib/chat/master";
 import type { LinkedinChatContext } from "@/lib/chat/linkedin";
+import type { AppendixJChatContext } from "@/lib/chat/appendix-j";
+import { CHECKLIST } from "@/lib/appendix-j/checklist";
 
 // Follow-up questions in the chat tools (docs/CHAT_TOOLS_PLAN.md). The shared
 // guardrail first, then how a chat answer reads, then each tool's own rules,
@@ -98,6 +100,13 @@ const LINKEDIN_RULES = `THIS TOOL: the LinkedIn Profile Builder. It read the mem
 - Civilian wording: plain words in place of military jargon and acronyms, strong verbs, and a result where the profile states one. LinkedIn limits: a headline is 220 characters; About is 2,600.
 - run: always null in this tool.`;
 
+const APPENDIX_J_RULES = `THIS TOOL: the Appendix J Request. It prepares a Marine's Retirement Preapplication Checklist (MCO 1900.16, Appendix J): the date they request, what each part of the form means for them, and the reason line. The page works out every date in code and fills the official PDF; the Marine types their EDIPI, signs it, and routes it through their command and IPAC.
+- The dates, service and submission windows are in YOUR DATES below. Use them exactly. Never compute a date, a length of service or a pay amount yourself; for pay, point to the calculator link beside each date.
+- The rules: retirement is effective the first day of a month and transfer to the FMCR the last day (MCO 1900.16, paragraph 7005). A request goes in no more than 18 and no less than 6 months before the date (MARADMIN 175/24). The manual's unit diary takes only 14 months, so a request earlier than that is routed by IPAC, possibly by letter to MMSR-2. A pay step needs the full years plus one day. Once submitted, the date cannot be moved just to raise pay.
+- Explain the form only from WHAT THE FORM SAYS below. For anything it does not cover, or the Marine's specific case (waivers, service limits, medical holds, education payback amounts), send them to their IPAC, career planner, or the Separation and Retirement Branch (MMSR). Never promise an approval or a date.
+- Never ask for, repeat, or write an EDIPI, SSN, or date of birth. If the Marine types one, tell them it is not needed here.
+- run: always null in this tool.`;
+
 const TOOL_RULES: Record<ChatToolId, string> = {
   mos_translator: MOS_RULES,
   jd_decoder: JD_RULES,
@@ -107,6 +116,7 @@ const TOOL_RULES: Record<ChatToolId, string> = {
   interview_strategist: INTERVIEW_RULES,
   fitrep_bullets: MASTER_RULES,
   linkedin_builder: LINKEDIN_RULES,
+  appendix_j: APPENDIX_J_RULES,
 };
 
 export type MosChatContext = { inputs: MosPayload; result: Omit<MosResult, "runId"> | null };
@@ -387,7 +397,29 @@ function linkedinContextText(context: LinkedinChatContext): string {
   return lines.join("\n");
 }
 
-export type ChatContext = { mos_translator: MosChatContext; jd_decoder: JdChatContext; resume_targeter: ResumeChatContext; va_rating_navigator: VaChatContext; sbp_advisor: SbpChatContext; interview_strategist: InterviewChatContext; fitrep_bullets: MasterChatContext; linkedin_builder: LinkedinChatContext };
+function appendixJContextText(context: AppendixJChatContext): string {
+  const request = context.kind === "fmcr" ? "Transfer to the Fleet Marine Corps Reserve" : context.kind === "retire" ? "Retirement" : "Not chosen yet";
+  const lines = [
+    "YOUR DATES (worked out by the page):",
+    `Request: ${request}${context.corps ? `, ${context.corps}` : ""}${context.grade ? `, grade ${context.grade}` : ""}`,
+    ...(context.dates.length
+      ? context.dates.map(
+          (d, i) =>
+            `${i === 0 ? "Requested date" : "Alternative"}: ${d.date}; service ${d.years === null ? "unknown (no PEBD given)" : `${d.years} years ${d.months ?? 0} months`}${d.step ? `; reaches the over-${d.step} pay step the requested date misses` : ""}; request window ${d.opens} to ${d.closes} (${d.status === "early" ? "not open yet" : d.status === "late" ? "closed: a request this close is not taken the usual way and goes to CMC (MMSR-2) by letter, if at all; send them to IPAC first" : "open now"})`,
+        )
+      : ["No date asked for yet."]),
+    `Date they picked for the form: ${context.chosen ?? "not picked yet"}`,
+    ...(context.nearBoard ? ["Warning: this officer's date is within 90 days of a promotion board they are in zone for (2b)."] : []),
+    `Parts of the form their answers flag: ${context.flagged.length ? context.flagged.join(", ") : "none"}`,
+    `Reason line now: ${context.reason ? JSON.stringify(context.reason) : "not written yet"}`,
+    "",
+    "WHAT THE FORM SAYS (in plain words):",
+    ...CHECKLIST.map((item) => `${item.ref}${item.corps ? ` (${item.corps} only)` : ""}: ${item.plain}`),
+  ];
+  return lines.join("\n");
+}
+
+export type ChatContext = { mos_translator: MosChatContext; jd_decoder: JdChatContext; resume_targeter: ResumeChatContext; va_rating_navigator: VaChatContext; sbp_advisor: SbpChatContext; interview_strategist: InterviewChatContext; fitrep_bullets: MasterChatContext; linkedin_builder: LinkedinChatContext; appendix_j: AppendixJChatContext };
 
 export function promptChatSystem<T extends ChatToolId>(tool: T, context: ChatContext[T]): string {
   const contextText =
@@ -405,6 +437,8 @@ export function promptChatSystem<T extends ChatToolId>(tool: T, context: ChatCon
                 ? masterContextText(context as MasterChatContext)
                 : tool === "linkedin_builder"
                   ? linkedinContextText(context as LinkedinChatContext)
+                  : tool === "appendix_j"
+                    ? appendixJContextText(context as AppendixJChatContext)
                 : sbpContextText(context as SbpChatContext);
   return [MILVECTOR_SYSTEM_PROMPT, CHAT_RULES, TOOL_RULES[tool], contextText].join("\n\n");
 }

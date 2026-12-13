@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Fill in your Appendix J retirement request {new} {draft}
+The new Appendix J Request tool prepares your Retirement Preapplication Checklist. Pick your month and see when you can submit it, and, with your Pay Entry Base Date, any later date where your pay steps up, each one a tap from the Retirement Pay Calculator. A few quick questions point out the parts of the form that apply to you, it can write your reason line, and you download the official form filled in. You type your EDIPI and sign it yourself: MilVector never asks for it, and your Pay Entry Base Date never leaves your phone. The calculator now sits with the job search tools, so you know your retired pay before you negotiate salary.
+
 ## Your plan now follows the Marine Corps retirement guides {improvement} {draft}
 My Plan now uses the timeline from the Marine Corps retirement planning guides: the master resume and LinkedIn start at 18 months, the retirement request opens at 18 months (the current rule), and checkout and DD-214 steps count from the day your terminal leave starts. Six new steps cover your beneficiaries, retirement physical, transition fund, move, .mil email and state benefits. If you're separating rather than retiring, the ceremony and retiree-only steps no longer show.
 
