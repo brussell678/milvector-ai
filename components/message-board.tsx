@@ -75,7 +75,6 @@ export function MessageBoard() {
   const [posts, setPosts] = useState<BoardPost[]>([]);
   const [notifications, setNotifications] = useState<BoardNotification[]>([]);
   const [loading, setLoading] = useState(true);
-  const [notificationsLoading, setNotificationsLoading] = useState(true);
   const [status, setStatus] = useState<StatusState>(null);
   const [posting, setPosting] = useState(false);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
@@ -100,6 +99,7 @@ export function MessageBoard() {
   const [reportDetails, setReportDetails] = useState("");
   const [reporting, setReporting] = useState(false);
   const [seedingStarters, setSeedingStarters] = useState(false);
+  const [composeOpen, setComposeOpen] = useState(false);
 
   async function loadBoard() {
     setLoading(true);
@@ -119,15 +119,11 @@ export function MessageBoard() {
     setLoading(false);
   }
 
+  // Activity shows only once there is some, so it needs no loading state.
   async function loadNotifications() {
-    setNotificationsLoading(true);
     const result = await requestJson("/api/message-board/notifications", { cache: "no-store" });
-    if (!result.ok) {
-      setNotificationsLoading(false);
-      return;
-    }
+    if (!result.ok) return;
     setNotifications((result.data.notifications ?? []) as BoardNotification[]);
-    setNotificationsLoading(false);
   }
 
   useEffect(() => {
@@ -181,8 +177,10 @@ export function MessageBoard() {
     }
     setPosting(true);
     setStatus({ kind: "info", message: "Posting your message..." });
+    // React clears currentTarget once the handler awaits, so keep the form.
+    const formElement = e.currentTarget;
     try {
-      const form = new FormData(e.currentTarget);
+      const form = new FormData(formElement);
       const result = await requestJson("/api/message-board", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -196,7 +194,8 @@ export function MessageBoard() {
         setStatus({ kind: "error", message: result.error ?? "Unable to create post." });
         return;
       }
-      e.currentTarget.reset();
+      formElement.reset();
+      setComposeOpen(false);
       setStatus({ kind: "success", message: "Your message has been posted." });
       await Promise.all([loadBoard(), loadNotifications()]);
     } finally {
@@ -395,144 +394,120 @@ export function MessageBoard() {
     );
   }
 
+  // Nothing is said about posting until the board has loaded.
+  const blockedLine = loading
+    ? null
+    : postingBlocked
+    ? postingBlockReason?.trim() || "Your account is blocked from posting on the board."
+    : requiresSavedProfile && !canPost
+      ? "Save your profile once before you post or reply, so everyone on the board is a real member."
+      : null;
+
   return (
     <div className="space-y-4">
-      <section className="grid gap-4 lg:grid-cols-[1.4fr,1fr]">
-        <section className="panel p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold">How the Board Works</h2>
-              <p className="mt-2 text-sm text-[var(--muted)]">
-                Use this board to share questions, ideas, field notes, and product feedback with the MilVector community.
-              </p>
-              <p className="mt-2 text-sm text-[var(--muted)]">
-                Upvotes increase a post&apos;s importance and help move it higher on the board. You can also link a post directly to a MilVector tool or resource so discussion leads into action.
-              </p>
-            </div>
-            {isAdmin ? (
-              <button type="button" className="btn btn-secondary text-sm" disabled={seedingStarters} onClick={() => void seedStarterThreads()}>
-                {seedingStarters ? "Seeding..." : "Seed Starter Threads"}
-              </button>
-            ) : null}
-          </div>
-          {postingBlocked ? (
-            <div className="mt-4 rounded-md border border-[#d69f9f] bg-[var(--surface)] p-4 text-sm text-red-700">
-              {postingBlockReason?.trim() || "Your account is currently blocked from posting on the message board."}
-            </div>
-          ) : null}
-          {requiresSavedProfile && !canPost && !postingBlocked ? (
-            <div className="mt-4 rounded-md border border-[var(--line)] bg-[var(--surface)] p-4 text-sm text-[var(--muted)]">
-              Save your MilVector profile before posting or replying so the board stays grounded in real platform members.
-            </div>
-          ) : null}
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-md border border-[var(--line)] bg-[var(--surface)] p-4">
-              <p className="text-sm font-semibold">Posting Standards</p>
-              <p className="mt-2 text-sm text-[var(--muted)]">Share enough context to help others respond, avoid duplicate posts, and keep the board practical and mission-focused.</p>
-            </div>
-            <div className="rounded-md border border-[var(--line)] bg-[var(--surface)] p-4">
-              <p className="text-sm font-semibold">Moderation</p>
-              <p className="mt-2 text-sm text-[var(--muted)]">Report spam, unsafe advice, or sensitive information. Admin can review, hide, lock, and pin threads when needed.</p>
-            </div>
-          </div>
-        </section>
-
-        <section className="panel p-6">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold">Board Activity</h2>
-              <p className="mt-2 text-sm text-[var(--muted)]">Recent replies to your threads and conversations you joined.</p>
-            </div>
+      {notifications.length > 0 ? (
+        <section className="panel p-5">
+          <div className="flex flex-wrap items-start justify-between gap-x-3">
+            <h2 className="text-lg font-bold">Your activity</h2>
             {unreadNotifications.length > 0 ? (
-              <button type="button" className="btn btn-secondary text-sm" onClick={() => void markNotificationsRead()}>
-                Mark All Read
+              <button type="button" className="mv-quiet" onClick={() => void markNotificationsRead()}>
+                Mark all read
               </button>
             ) : null}
           </div>
-          <div className="mt-4 space-y-3">
-            {notificationsLoading ? <p className="text-sm text-[var(--muted)]">Loading activity...</p> : null}
-            {!notificationsLoading && notifications.length === 0 ? <p className="text-sm text-[var(--muted)]">No board notifications yet.</p> : null}
+          <ul className="mt-1 divide-y divide-[var(--line-soft)]">
             {notifications.map((notification) => (
-              <div key={notification.id} className={`rounded-md border p-4 ${notification.readAt ? "border-[var(--line)] bg-[var(--background)]" : "border-[var(--accent)] bg-[var(--surface)]"}`}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-medium">{notification.message}</p>
-                  {!notification.readAt ? (
-                    <button type="button" className="btn btn-secondary text-xs" onClick={() => void markNotificationsRead([notification.id])}>
-                      Mark Read
-                    </button>
-                  ) : null}
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <Link href={`/app/message-board#thread-${notification.postId}`} className="btn btn-secondary text-xs">
-                    Open Thread
-                  </Link>
-                  <span className="text-xs text-[var(--muted)]">{formatDate(notification.createdAt)}</span>
-                </div>
-              </div>
+              <li key={notification.id} className="flex flex-wrap items-center justify-between gap-x-3 py-2">
+                <Link href={`/app/message-board#thread-${notification.postId}`} className="min-w-0 py-1 text-sm hover:text-[var(--accent)]">
+                  <span className={notification.readAt ? "" : "font-semibold"}>{notification.message}</span>
+                  <span className="block text-xs text-[var(--muted)]">{formatDate(notification.createdAt)}</span>
+                </Link>
+                {!notification.readAt ? (
+                  <button type="button" className="mv-quiet text-xs" onClick={() => void markNotificationsRead([notification.id])}>
+                    Mark read
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="panel grid gap-3 p-5">
+        <label className="block space-y-1">
+          <span className="text-sm font-medium">Search the board</span>
+          <input className="input" type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Posts, replies, authors or linked tools" />
+        </label>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div role="group" aria-label="Sort" className="mv-segment min-w-0 sm:flex-1">
+            {(["top", "new", "active"] as const).map((mode) => (
+              <button key={mode} type="button" aria-pressed={sortMode === mode} onClick={() => setSortMode(mode)}>
+                {mode === "top" ? "Top" : mode === "new" ? "New" : "Active"}
+              </button>
             ))}
           </div>
-        </section>
-      </section>
-
-      <section className="panel grid gap-3 p-6">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h2 className="text-lg font-bold">Board Controls</h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">Find the right thread quickly and keep the feed focused on what matters.</p>
-          </div>
-          <label className="block min-w-64 space-y-1">
-            <span className="text-sm font-medium">Search</span>
-            <input className="input" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search posts, replies, authors, or linked resources" />
+          <label className="block space-y-1 sm:min-w-48">
+            <span className="text-sm font-medium">Show</span>
+            <select className="input" value={filterMode} onChange={(e) => setFilterMode(e.target.value as FilterMode)}>
+              <option value="all">All posts</option>
+              <option value="my_posts">My posts</option>
+              <option value="unanswered">Unanswered</option>
+              <option value="pinned">Pinned</option>
+              <option value="locked">Locked</option>
+            </select>
           </label>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {(["top", "new", "active"] as const).map((mode) => (
-            <button key={mode} type="button" className={sortMode === mode ? "btn btn-primary text-sm" : "btn btn-secondary text-sm"} onClick={() => setSortMode(mode)}>
-              {mode === "top" ? "Top" : mode === "new" ? "New" : "Active"}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {([
-            ["all", "All"],
-            ["my_posts", "My Posts"],
-            ["unanswered", "Unanswered"],
-            ["pinned", "Pinned"],
-            ["locked", "Locked"],
-          ] as const).map(([mode, label]) => (
-            <button key={mode} type="button" className={filterMode === mode ? "btn btn-primary text-sm" : "btn btn-secondary text-sm"} onClick={() => setFilterMode(mode)}>
-              {label}
-            </button>
-          ))}
-        </div>
       </section>
 
-      <form className="panel grid gap-3 p-6" onSubmit={submitPost}>
+      {blockedLine ? (
+        <p className="panel p-4 text-sm text-[var(--muted)]">
+          {blockedLine}{" "}
+          {!postingBlocked ? (
+            <Link href="/app/profile" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+              Open Profile
+            </Link>
+          ) : null}
+        </p>
+      ) : composeOpen ? (
+        <form className="panel grid gap-3 p-5" onSubmit={submitPost}>
+          <div className="flex flex-wrap items-start justify-between gap-x-3">
+            <h2 className="text-lg font-bold">Start a discussion</h2>
+            <button type="button" className="mv-quiet" onClick={() => setComposeOpen(false)}>
+              Cancel
+            </button>
+          </div>
+          <label className="block space-y-1">
+            <span className="text-sm font-medium">Title</span>
+            <input name="title" className="input" required minLength={3} maxLength={140} disabled={posting} autoFocus />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-sm font-medium">What should the community know or weigh in on?</span>
+            <textarea name="body" className="input min-h-32" required minLength={3} maxLength={4000} disabled={posting} />
+          </label>
+          <label className="space-y-1">
+            <span className="text-sm font-medium">Link a MilVector tool or page <span className="font-normal text-[var(--muted)]">(optional)</span></span>
+            <select name="linkKey" className="input" defaultValue="" disabled={posting}>
+              <option value="">None</option>
+              {MESSAGE_BOARD_LINK_OPTIONS.map((option) => (
+                <option key={option.key} value={option.key}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div>
+            <button className="btn btn-primary" type="submit" disabled={posting}>
+              {posting ? "Posting..." : "Post to the board"}
+            </button>
+          </div>
+        </form>
+      ) : (
         <div>
-          <h2 className="text-lg font-bold">Start a Discussion</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            Share a question, suggestion, or field note. You can optionally connect the post to a MilVector workflow so people can jump straight into the right tool or resource.
-          </p>
-        </div>
-        <input name="title" className="input" placeholder="Post title" required minLength={3} maxLength={140} disabled={posting || !canPost} />
-        <textarea name="body" className="input min-h-32" placeholder="What should the community know or weigh in on?" required minLength={3} maxLength={4000} disabled={posting || !canPost} />
-        <label className="space-y-1">
-          <span className="text-sm font-medium">Link this thread to a MilVector workflow or resource</span>
-          <select name="linkKey" className="input" defaultValue="" disabled={posting || !canPost}>
-            <option value="">No linked resource</option>
-            {MESSAGE_BOARD_LINK_OPTIONS.map((option) => (
-              <option key={option.key} value={option.key}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div>
-          <button className="btn btn-primary" type="submit" disabled={posting || !canPost}>
-            {posting ? "Posting..." : canPost ? "Post to Board" : postingBlocked ? "Posting Blocked" : "Save Profile To Post"}
+          <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={() => setComposeOpen(true)}>
+            Start a discussion
           </button>
         </div>
-      </form>
+      )}
 
       {status ? <div className={`alert-base ${status.kind === "error" ? "alert-error" : status.kind === "info" ? "alert-info" : "alert-success"}`} aria-live="polite">{status.message}</div> : null}
 
@@ -541,8 +516,8 @@ export function MessageBoard() {
           <div className="panel p-6 text-sm text-[var(--muted)]">Loading board...</div>
         ) : threads.length === 0 ? (
           <div className="panel p-6">
-            <h3 className="text-base font-bold">No matching discussions yet.</h3>
-            <p className="mt-2 text-sm text-[var(--muted)]">Try a different filter, seed a starter prompt, or open a new thread with enough context for the community to respond well.</p>
+            <h3 className="text-base font-bold">No posts here yet.</h3>
+            <p className="mt-2 text-sm text-[var(--muted)]">Try another search or Show choice, or start a discussion.</p>
           </div>
         ) : (
           threads.map((thread) => (
@@ -554,7 +529,7 @@ export function MessageBoard() {
                       <input className="input" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} minLength={3} maxLength={140} />
                       <textarea className="input min-h-32" value={editBody} onChange={(e) => setEditBody(e.target.value)} minLength={3} maxLength={4000} />
                       <div className="flex flex-wrap gap-2">
-                        <button type="button" className="btn btn-primary text-sm" onClick={() => void saveEdit(thread)}>Save Changes</button>
+                        <button type="button" className="btn btn-primary text-sm" onClick={() => void saveEdit(thread)}>Save changes</button>
                         <button type="button" className="btn btn-secondary text-sm" onClick={() => setEditingPostId(null)}>Cancel</button>
                       </div>
                     </div>
@@ -581,11 +556,11 @@ export function MessageBoard() {
                 </div>
 
                 <div className="flex min-w-32 items-center gap-2 md:flex-col md:items-stretch">
-                  <button type="button" className={`btn ${thread.userVote === 1 ? "btn-primary" : "btn-secondary"}`} onClick={() => castVote(thread.id, 1)} disabled={votingPostId === thread.id || thread.status !== "active"}>
+                  <button type="button" className="btn btn-secondary aria-pressed:border-[var(--accent)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent)]" aria-pressed={thread.userVote === 1} onClick={() => castVote(thread.id, 1)} disabled={votingPostId === thread.id || thread.status !== "active"}>
                     Upvote
                   </button>
                   <div className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-center text-sm font-semibold">Score {thread.score}</div>
-                  <button type="button" className={`btn ${thread.userVote === -1 ? "btn-primary" : "btn-secondary"}`} onClick={() => castVote(thread.id, -1)} disabled={votingPostId === thread.id || thread.status !== "active"}>
+                  <button type="button" className="btn btn-secondary aria-pressed:border-[var(--accent)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent)]" aria-pressed={thread.userVote === -1} onClick={() => castVote(thread.id, -1)} disabled={votingPostId === thread.id || thread.status !== "active"}>
                     Downvote
                   </button>
                 </div>
@@ -593,11 +568,11 @@ export function MessageBoard() {
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button type="button" className="btn btn-secondary" disabled={!canPost || thread.isLocked || thread.status !== "active"} onClick={() => setReplyingTo((current) => current === thread.id ? null : thread.id)}>
-                  {replyingTo === thread.id ? "Cancel Reply" : `Reply${thread.replies.length ? ` (${thread.replies.length})` : ""}`}
+                  {replyingTo === thread.id ? "Cancel reply" : `Reply${thread.replies.length ? ` (${thread.replies.length})` : ""}`}
                 </button>
                 {thread.replies.length > 1 ? (
                   <button type="button" className="btn btn-secondary text-sm" onClick={() => setExpandedReplies((current) => ({ ...current, [thread.id]: !current[thread.id] }))}>
-                    {expandedReplies[thread.id] ? "Collapse Replies" : `Show All Replies (${thread.replies.length})`}
+                    {expandedReplies[thread.id] ? "Hide replies" : `Show all replies (${thread.replies.length})`}
                   </button>
                 ) : null}
                 {canManageOwn(thread, thread) && editingPostId !== thread.id ? (
@@ -646,7 +621,7 @@ export function MessageBoard() {
                   </div>
                   <div className="mt-3">
                     <button type="button" className="btn btn-primary text-sm" disabled={reporting} onClick={() => void submitReport(thread)}>
-                      {reporting ? "Submitting..." : "Submit Report"}
+                      {reporting ? "Submitting..." : "Send report"}
                     </button>
                   </div>
                 </div>
@@ -671,7 +646,7 @@ export function MessageBoard() {
                         <div className="space-y-3">
                           <textarea className="input min-h-24" value={editBody} onChange={(e) => setEditBody(e.target.value)} minLength={3} maxLength={4000} />
                           <div className="flex flex-wrap gap-2">
-                            <button type="button" className="btn btn-primary text-sm" onClick={() => void saveEdit(reply)}>Save Changes</button>
+                            <button type="button" className="btn btn-primary text-sm" onClick={() => void saveEdit(reply)}>Save changes</button>
                             <button type="button" className="btn btn-secondary text-sm" onClick={() => setEditingPostId(null)}>Cancel</button>
                           </div>
                         </div>
@@ -722,7 +697,7 @@ export function MessageBoard() {
                               </div>
                               <div className="mt-3">
                                 <button type="button" className="btn btn-primary text-sm" disabled={reporting} onClick={() => void submitReport(reply)}>
-                                  {reporting ? "Submitting..." : "Submit Report"}
+                                  {reporting ? "Submitting..." : "Send report"}
                                 </button>
                               </div>
                             </div>
@@ -737,6 +712,20 @@ export function MessageBoard() {
           ))
         )}
       </section>
+
+      <details className="panel group px-5 py-2">
+        <summary className="mv-summary font-semibold">How the board works</summary>
+        <div className="space-y-2 pb-3 text-sm text-[var(--muted)]">
+          <p>Ask questions, share what worked, and help the next Marine. Upvotes move a post up the board. Link a post to a MilVector tool so the talk leads somewhere.</p>
+          <p>Give enough context for others to answer, check for a post on the same thing first, and keep it practical.</p>
+          <p>Report spam, unsafe advice or anything sensitive. The admin can review, hide, lock and pin threads.</p>
+          {isAdmin ? (
+            <button type="button" className="mv-quiet" disabled={seedingStarters} onClick={() => void seedStarterThreads()}>
+              {seedingStarters ? "Seeding..." : "Seed starter threads"}
+            </button>
+          ) : null}
+        </div>
+      </details>
     </div>
   );
 }

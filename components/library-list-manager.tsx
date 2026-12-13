@@ -174,7 +174,7 @@ export function LibraryListManager({ items }: { items: ArtifactRow[] }) {
             {item.content.length > 220 ? `${item.content.slice(0, 220)}...` : item.content}
           </p>
           <details className="mt-3">
-            <summary className="cursor-pointer text-sm font-semibold text-[var(--accent)]">
+            <summary className="mv-summary text-sm font-semibold text-[var(--accent)]">
               Preview full content
             </summary>
             <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-md bg-[#f5f8f6] p-3 text-sm">

@@ -437,7 +437,7 @@ function AppendixJChatSession({ userId, profile, forOthers }: Props) {
             <p className="text-sm">None of your answers flag a part of the form. Read it all once before you sign.</p>
           )}
           <details>
-            <summary className="cursor-pointer text-sm font-semibold text-[var(--accent)]">{flagged.length > 0 ? `The rest of the form (${rest.length} parts)` : `Every part of the form (${rest.length})`}</summary>
+            <summary className="mv-summary text-sm font-semibold text-[var(--accent)]">{flagged.length > 0 ? `The rest of the form (${rest.length} parts)` : `Every part of the form (${rest.length})`}</summary>
             <ul className="mt-2 !list-none space-y-2 !pl-0">
               {rest.map((item) => (
                 <li key={item.ref} className="border-t border-[var(--line)] pt-2 text-sm first:border-t-0 first:pt-0">

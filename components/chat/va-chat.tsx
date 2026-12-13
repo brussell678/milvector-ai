@@ -613,7 +613,7 @@ function VaChatSession({ userId }: Props) {
                   </span>
                 </p>
                 <details className="mt-1">
-                  <summary className="cursor-pointer text-xs font-semibold text-[var(--accent)]">Show the math</summary>
+                  <summary className="mv-summary text-xs font-semibold text-[var(--accent)]">Show the math</summary>
                   <p className="mt-1 text-xs text-[var(--muted)]">VA does not add ratings: each applies to what is left after the one before. Exact combined value: {combined.combinedValue}.</p>
                   <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-xs text-[var(--muted)]">
                     {combined.steps.map((step, i) => (

@@ -112,7 +112,7 @@ export function TransitionTaskList({
                   </div>
                   {supporting.length > 0 && (
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-xs font-semibold text-[var(--accent)]">Supporting steps ({supporting.length})</summary>
+                      <summary className="mv-summary text-xs font-semibold text-[var(--accent)]">Supporting steps ({supporting.length})</summary>
                       <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-[var(--muted)]">
                         {supporting.map((item) => (
                           <li key={item.id ?? `${task.id}-${item.order_index}`}>

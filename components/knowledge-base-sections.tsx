@@ -70,7 +70,7 @@ export function KnowledgeBaseSections({ topics }: { topics: TopicView[] }) {
             <div className="grid gap-3 lg:grid-cols-2">
               {topic.articles.map((article) => (
                 <details key={article.id} id={`article-${article.id}`} className="subtle-panel scroll-mt-28 p-4">
-                  <summary className="flex cursor-pointer list-none items-start justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                  <summary className="mv-summary mv-summary-plain items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-base font-semibold leading-snug">{article.title}</p>
                       <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{summarize(article.content)}</p>
@@ -85,7 +85,7 @@ export function KnowledgeBaseSections({ topics }: { topics: TopicView[] }) {
 
           {topic.planItems.length > 0 && (
             <details className="subtle-panel p-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+              <summary className="mv-summary mv-summary-plain items-center justify-between gap-3">
                 <span className="flex items-center gap-2 text-sm font-semibold">
                   <ListChecks size={16} className="text-[var(--accent)]" aria-hidden="true" />
                   On your plan ({topic.planItems.length})
@@ -105,7 +105,7 @@ export function KnowledgeBaseSections({ topics }: { topics: TopicView[] }) {
 
           {topic.links.length > 0 && (
             <details className="subtle-panel p-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+              <summary className="mv-summary mv-summary-plain items-center justify-between gap-3">
                 <span className="flex items-center gap-2 text-sm font-semibold">
                   <ExternalLink size={16} className="text-[var(--accent)]" aria-hidden="true" />
                   Links and documents ({topic.links.length})

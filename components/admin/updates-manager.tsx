@@ -499,7 +499,7 @@ export function UpdatesManager({
           ) : (
             groups.map(([month, updates], index) => (
               <details key={month} open={index === 0 || !!search.trim()} className="rounded-xl border border-[var(--line)] bg-[var(--panel)]">
-                <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
+                <summary className="mv-summary px-4 py-3 text-sm font-semibold">
                   {month} <span className="font-normal text-[var(--muted)]">({updates.length})</span>
                 </summary>
                 <ul className="flex flex-col gap-2 px-3 pb-3">

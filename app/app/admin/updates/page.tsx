@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import { PageHeader } from "@/components/layout/page-header";
 import { isAdminEmail } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { UpdatesManager, type ExistingUpdate, type FeedbackOption } from "@/components/admin/updates-manager";
@@ -39,19 +39,12 @@ export default async function AdminUpdatesPage() {
 
   return (
     <main className="page-shell">
+      <PageHeader
+        title="What's New"
+        line="Publish the drafts waiting for you, look back at what members have seen, or write a new update. Linking a support case marks it resolved and emails the reporter that their request is live."
+        actions={[{ href: "/app/admin", label: "Back to admin" }]}
+      />
       <section className="section-card">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 grow basis-[240px]">
-            <h1 className="text-lg font-bold">What&apos;s New</h1>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              Publish the drafts waiting for you, look back at what members have seen, or write a new update. Linking a support case
-              marks it resolved and emails the reporter that their request is live.
-            </p>
-          </div>
-          <Link href="/app/admin" className="btn btn-secondary shrink-0 whitespace-nowrap text-sm">
-            Back to Admin
-          </Link>
-        </div>
 
         <UpdatesManager
           initialUpdates={(updates ?? []) as ExistingUpdate[]}

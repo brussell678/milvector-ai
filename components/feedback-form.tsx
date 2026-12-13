@@ -35,14 +35,14 @@ function formatDate(value: string) {
 
 const TYPE_CONFIG = {
   general: { label: "General", icon: "💬" },
-  bug: { label: "Bug Report", icon: "🐛" },
+  bug: { label: "Bug report", icon: "🐛" },
   suggestion: { label: "Suggestion", icon: "💡" },
-  tool_request: { label: "Tool Request", icon: "🔧" },
+  tool_request: { label: "Tool request", icon: "🔧" },
 } as const;
 
 const STATUS_LABELS: Record<FeedbackRow["status"], string> = {
   new: "New",
-  reviewing: "In Review",
+  reviewing: "In review",
   resolved: "Resolved",
   archived: "Archived",
 };
@@ -110,7 +110,7 @@ function TicketCard({ item, isNew }: { item: FeedbackRow; isNew: boolean }) {
         <div className={`ticket-reply mt-4 ${responseIsUnread ? "ticket-reply-new" : ""}`}>
           <div className="mb-2 flex items-center gap-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
-              MilVector Team
+              MilVector team
             </p>
             {responseIsUnread && (
               <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">
@@ -127,7 +127,7 @@ function TicketCard({ item, isNew }: { item: FeedbackRow; isNew: boolean }) {
         </div>
       ) : (
         <p className="mt-4 text-xs text-[var(--muted)]">
-          Awaiting response. The MilVector team typically replies within 48 hours.
+          Waiting for a reply. We read every case.
         </p>
       )}
     </article>
@@ -150,6 +150,10 @@ export function FeedbackForm({ initialMessage = "" }: { initialMessage?: string 
   const [history, setHistory] = useState<FeedbackRow[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const viewedAtRef = useRef<string | null>(null);
+  // Signed in with a saved profile, the contact fields are already known:
+  // one line says who the reply goes to, and Change opens the fields.
+  const [fromProfile, setFromProfile] = useState(false);
+  const [editDetails, setEditDetails] = useState(false);
 
   async function loadHistory() {
     setLoadingHistory(true);
@@ -184,6 +188,7 @@ export function FeedbackForm({ initialMessage = "" }: { initialMessage?: string 
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.profile) return;
         const profile = data.profile as Partial<FeedbackProfile>;
+        if (profile.full_name || profile.professional_email) setFromProfile(true);
         setForm((c) => ({
           ...c,
           name: c.name || profile.full_name || "",
@@ -245,7 +250,7 @@ export function FeedbackForm({ initialMessage = "" }: { initialMessage?: string 
         return;
       }
 
-      setSubmitStatus("Support case submitted. You'll receive a confirmation at your email, and the MilVector team will follow up within 48 hours.");
+      setSubmitStatus(`Your case is in. We read every case, and any reply shows below${form.email ? " and comes to your email" : ""}.`);
       setSubmitKind("success");
       formElement.reset();
       setForm((c) => ({ ...c, feedback_type: "general", suggested_tool: "", message: "" }));
@@ -267,47 +272,49 @@ export function FeedbackForm({ initialMessage = "" }: { initialMessage?: string 
       {/* ── Submission Form ───────────────────────────────────────── */}
       <section className="section-card">
         <div className="mb-4">
-          <h2 className="text-lg font-bold">Open a Support Case</h2>
+          <h2 className="text-lg font-bold">Open a support case</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Submit a bug, suggestion, or platform question. Your case stays visible below so you can
-            track status and review any follow-up in one place.
+            Report a problem, suggest something, or ask a question. Your case and any reply stay below.
           </p>
         </div>
 
         <form className="grid gap-3 md:grid-cols-2" onSubmit={onSubmit}>
-          <input
-            name="name"
-            className="input"
-            placeholder="Name (optional)"
-            value={form.name}
-            onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))}
-          />
-          <input
-            name="email"
-            type="email"
-            className="input"
-            placeholder="Email for follow-up (optional)"
-            value={form.email}
-            onChange={(e) => setForm((c) => ({ ...c, email: e.target.value }))}
-          />
-          <input
-            name="branch"
-            className="input"
-            placeholder="Branch"
-            value={form.branch}
-            onChange={(e) => setForm((c) => ({ ...c, branch: e.target.value }))}
-          />
-          <input
-            name="mos"
-            className="input"
-            placeholder="MOS / Rate"
-            value={form.mos}
-            onChange={(e) => setForm((c) => ({ ...c, mos: e.target.value }))}
-          />
+          {fromProfile && !editDetails ? (
+            <p className="text-sm text-[var(--muted)] md:col-span-2">
+              We&apos;ll reply to {form.name || "you"}
+              {form.email ? <> at <span className="font-medium text-[var(--foreground)]">{form.email}</span></> : null}.{" "}
+              <button type="button" className="mv-quiet" onClick={() => setEditDetails(true)}>
+                Change
+              </button>
+              <input type="hidden" name="name" value={form.name} />
+              <input type="hidden" name="email" value={form.email} />
+              <input type="hidden" name="branch" value={form.branch} />
+              <input type="hidden" name="mos" value={form.mos} />
+            </p>
+          ) : (
+            <>
+              <label className="space-y-1">
+                <span className="text-sm font-medium">Name <span className="font-normal text-[var(--muted)]">(optional)</span></span>
+                <input name="name" className="input" autoComplete="name" value={form.name} onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))} />
+              </label>
+              <label className="space-y-1">
+                <span className="text-sm font-medium">Email for the reply <span className="font-normal text-[var(--muted)]">(optional)</span></span>
+                <input name="email" type="email" className="input" autoComplete="email" value={form.email} onChange={(e) => setForm((c) => ({ ...c, email: e.target.value }))} />
+              </label>
+              <label className="space-y-1">
+                <span className="text-sm font-medium">Branch <span className="font-normal text-[var(--muted)]">(optional)</span></span>
+                <input name="branch" className="input" value={form.branch} onChange={(e) => setForm((c) => ({ ...c, branch: e.target.value }))} />
+              </label>
+              <label className="space-y-1">
+                <span className="text-sm font-medium">MOS or rate <span className="font-normal text-[var(--muted)]">(optional)</span></span>
+                <input name="mos" className="input" value={form.mos} onChange={(e) => setForm((c) => ({ ...c, mos: e.target.value }))} />
+              </label>
+            </>
+          )}
 
           {/* Type selector */}
           <div className="md:col-span-2">
-            <p className="mb-2 text-sm font-medium">Case Type</p>
+            <p className="mb-2 text-sm font-medium">What kind of case?</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {(Object.entries(TYPE_CONFIG) as [string, { label: string; icon: string }][]).map(([value, cfg]) => (
                 <label
@@ -338,24 +345,29 @@ export function FeedbackForm({ initialMessage = "" }: { initialMessage?: string 
           </div>
 
           {form.feedback_type === "tool_request" && (
-            <input
-              name="suggested_tool"
-              className="input md:col-span-2"
-              placeholder="What tool would you like to see?"
-              value={form.suggested_tool}
-              onChange={(e) => setForm((c) => ({ ...c, suggested_tool: e.target.value }))}
-            />
+            <label className="space-y-1 md:col-span-2">
+              <span className="text-sm font-medium">What tool would you like to see?</span>
+              <input
+                name="suggested_tool"
+                className="input"
+                value={form.suggested_tool}
+                onChange={(e) => setForm((c) => ({ ...c, suggested_tool: e.target.value }))}
+              />
+            </label>
           )}
 
-          <textarea
-            name="message"
-            className="input min-h-28 md:col-span-2"
-            placeholder="Describe what you were trying to do, what happened instead, and what outcome would have helped most."
-            required
-            minLength={10}
-            value={form.message}
-            onChange={(e) => setForm((c) => ({ ...c, message: e.target.value }))}
-          />
+          <label className="space-y-1 md:col-span-2">
+            <span className="text-sm font-medium">What happened?</span>
+            <textarea
+              name="message"
+              className="input min-h-28"
+              placeholder="What you were trying to do, what happened instead, and what would have helped."
+              required
+              minLength={10}
+              value={form.message}
+              onChange={(e) => setForm((c) => ({ ...c, message: e.target.value }))}
+            />
+          </label>
 
           <label className="space-y-1 md:col-span-2">
             <span className="text-sm font-medium">Screenshot or attachment (optional)</span>
@@ -376,7 +388,7 @@ export function FeedbackForm({ initialMessage = "" }: { initialMessage?: string 
 
           <div className="md:col-span-2">
             <button className="btn btn-primary w-full sm:w-auto" type="submit" disabled={saving}>
-              {saving ? "Submitting..." : "Submit Support Case"}
+              {saving ? "Sending..." : "Send your case"}
             </button>
           </div>
 
@@ -398,13 +410,11 @@ export function FeedbackForm({ initialMessage = "" }: { initialMessage?: string 
       <section className="section-card">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold">Your Support Cases</h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              Track open cases and review MilVector follow-up responses here.
-            </p>
+            <h2 className="text-lg font-bold">Your cases</h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">Each case and our reply.</p>
           </div>
           <button
-            className="btn btn-secondary text-sm"
+            className="mv-quiet"
             type="button"
             onClick={() => void loadHistory()}
             disabled={loadingHistory}
@@ -421,14 +431,14 @@ export function FeedbackForm({ initialMessage = "" }: { initialMessage?: string 
           <div className="rounded-lg border border-dashed border-[var(--line)] p-8 text-center">
             <p className="text-sm font-medium text-[var(--muted)]">No support cases yet</p>
             <p className="mt-1 text-xs text-[var(--muted)]">
-              When you open a case it appears here. The MilVector team typically responds within 48 hours.
+              When you open a case it shows here. We read every case.
             </p>
           </div>
         )}
 
         {!loadingHistory && openCases.length > 0 && (
           <div className="space-y-3">
-            <p className="tool-kicker">Open Cases</p>
+            <p className="tool-kicker">Open cases</p>
             {openCases.map((item) => (
               <TicketCard key={item.id} item={item} isNew={false} />
             ))}
@@ -437,9 +447,9 @@ export function FeedbackForm({ initialMessage = "" }: { initialMessage?: string 
 
         {!loadingHistory && closedCases.length > 0 && (
           <details className={openCases.length > 0 ? "mt-4" : ""}>
-            <summary className="cursor-pointer list-none">
+            <summary className="mv-summary text-[var(--muted)]">
               <span className="flex items-center gap-2 text-sm font-medium text-[var(--muted)]">
-                <span className="tool-kicker">Closed Cases</span>
+                <span className="tool-kicker">Closed cases</span>
                 <span className="rounded-full bg-[var(--surface)] px-2 py-0.5 text-xs">
                   {closedCases.length}
                 </span>

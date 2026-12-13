@@ -5686,3 +5686,116 @@ button.plan-check::after {
   line-clamp: 4;
   overflow: hidden;
 }
+
+/* ─── Site-wide UX classes (SHELL_REDESIGN_PRD section 4 rules). In the
+   components layer, so a Tailwind utility on the element can adjust them. */
+@layer components {
+
+  /* A switch between views of one page (My Files, Community filters), drawn
+     like My Plan's switch: a soft track, the chosen view on a raised chip.
+     Never solid green, which is kept for the one action a screen wants. */
+  .mv-segment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--line-soft);
+  }
+
+  .mv-segment > a,
+  .mv-segment > button {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .mv-segment > a:hover,
+  .mv-segment > button:hover {
+    color: var(--foreground);
+  }
+
+  .mv-segment > [aria-current="page"],
+  .mv-segment > [aria-pressed="true"] {
+    background: var(--panel);
+    color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Every disclosure row: a thumb-sized row with its own arrow. Add
+     mv-summary-plain where the row draws its own marker. */
+  .mv-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .mv-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mv-summary:not(.mv-summary-plain)::before {
+    content: "";
+    flex: none;
+    width: 0.45em;
+    height: 0.45em;
+    margin: 0 0.2em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform var(--duration-base) var(--ease-default);
+  }
+
+  details[open] > .mv-summary:not(.mv-summary-plain)::before {
+    transform: rotate(45deg);
+  }
+
+  @media (min-width: 768px) {
+    .mv-summary {
+      min-height: 32px;
+    }
+  }
+
+  /* A quiet action or link: green text, no box. It wraps like text. Back links, Refresh, the
+     page's secondary moves. Thumb-sized on a phone. */
+  .mv-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mv-quiet:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .mv-quiet:disabled {
+    color: var(--muted);
+    cursor: default;
+    text-decoration: none;
+  }
+}

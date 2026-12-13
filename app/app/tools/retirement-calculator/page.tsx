@@ -20,14 +20,11 @@ export default async function WorkspaceRetirementCalculatorPage({ searchParams }
             <Link href="/app/tools/sbp-advisor" className="btn btn-primary">
               Compare your SBP options
             </Link>
-            <Link href="/app/tools/appendix-j" className="btn btn-secondary">
+            <Link href="/app/tools/appendix-j" className="mv-quiet">
               Request your retirement date
             </Link>
-            <Link href="/app/tools/va-rating-navigator" className="btn btn-secondary">
+            <Link href="/app/tools/va-rating-navigator" className="mv-quiet">
               Estimate your VA rating
-            </Link>
-            <Link href="/app/tools" className="btn btn-secondary">
-              Back to Tools
             </Link>
           </>
         }

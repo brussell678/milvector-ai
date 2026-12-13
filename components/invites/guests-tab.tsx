@@ -584,7 +584,7 @@ function GuestRow({
         </label>
       )}
       <details className="min-w-0 flex-1">
-        <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+        <summary className="mv-summary mv-summary-plain min-h-12 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
           <span className="font-semibold">{guest.name}</span>
           <span className="flex flex-wrap gap-1">
             {events.map((event) => {
@@ -695,7 +695,7 @@ function AddGuest({ inviteId, data, onAdded }: { inviteId: string; data: InviteD
 
   return (
     <details className="section-card">
-      <summary className="cursor-pointer text-sm font-semibold">
+      <summary className="mv-summary text-sm font-semibold">
         <Plus size={14} className="mr-1 inline" aria-hidden="true" />
         Add someone by hand
       </summary>

@@ -47,7 +47,7 @@ export function Bullets({ title, items }: { title: string; items: string[] }) {
 export function Fold({ title, children, open }: { title: string; children: React.ReactNode; open?: boolean }) {
   return (
     <details className="rounded-lg border border-[var(--line)] bg-[var(--surface)]" open={open}>
-      <summary className="cursor-pointer px-3 py-2.5 text-sm font-semibold">{title}</summary>
+      <summary className="mv-summary px-3 py-2.5 text-sm font-semibold">{title}</summary>
       <div className="grid gap-3 border-t border-[var(--line)] p-3">{children}</div>
     </details>
   );

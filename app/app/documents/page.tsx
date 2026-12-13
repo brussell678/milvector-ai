@@ -182,7 +182,7 @@ export default function DocumentsPage() {
         setItem(
           ok
             ? { status: "done" }
-            : { status: "failed", message: "Uploaded, but we couldn't read the text. Use Try Again on the card below." }
+            : { status: "failed", message: "Uploaded, but we couldn't read the text. Use Try again on the card below." }
         );
       } catch {
         setItem({ status: "failed", message: "That didn't go through. Check your connection and try again." });
@@ -300,7 +300,7 @@ export default function DocumentsPage() {
 
       {/* ── Upload zone ───────────────────────────────────────────── */}
       <section className="section-card">
-        <h2 className="section-title">Add Your Records</h2>
+        <h2 className="section-title">Add your records</h2>
         <p className="section-description">
           Pick what kind of document it is, then drop the files in. Everything becomes tool-ready on its own.
         </p>
@@ -354,7 +354,6 @@ export default function DocumentsPage() {
               {uploading ? "Working on it…" : "Drop files here or tap to choose"}
             </p>
             <p className="text-xs text-[var(--muted)]">PDF, Word, or text files · up to 10MB each</p>
-            <p className="text-xs text-[var(--muted)]">SSN and DoD ID (EDIPI) numbers are removed automatically</p>
             <input
               ref={fileInputRef}
               type="file"
@@ -414,9 +413,9 @@ export default function DocumentsPage() {
         </div>
 
         {/* Where to find your records */}
-        <details className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
-          <summary className="cursor-pointer text-sm font-semibold">Not sure what to upload, or where to find it?</summary>
-          <div className="mt-3 grid gap-3 text-sm text-[var(--muted)] sm:grid-cols-2">
+        <details className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-1.5">
+          <summary className="mv-summary text-sm font-semibold">Not sure what to upload, or where to find it?</summary>
+          <div className="mb-3 mt-2 grid gap-3 text-sm text-[var(--muted)] sm:grid-cols-2">
             <div>
               <p className="font-semibold text-[var(--foreground)]">FITREPs / EVALs</p>
               <p className="mt-1">Marines: download from MOL (Marine Online). Sailors: from NSIPS. These carry the most detail about what you actually did, so upload as many as you can.</p>
@@ -443,12 +442,12 @@ export default function DocumentsPage() {
 
       {/* ── Document list ─────────────────────────────────────────── */}
       <section className="section-card">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="section-title">Your Documents</h2>
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="section-title">Your documents</h2>
             <p className="section-description">Everything you&apos;ve uploaded. &quot;Ready&quot; means the AI tools can use it.</p>
           </div>
-          <button className="btn btn-secondary text-sm" type="button" onClick={() => void loadDocuments()} disabled={loadingList}>
+          <button className="mv-quiet shrink-0" type="button" onClick={() => void loadDocuments()} disabled={loadingList}>
             {loadingList ? "Refreshing…" : "Refresh"}
           </button>
         </div>
@@ -500,10 +499,10 @@ export default function DocumentsPage() {
                             onChange={(e) => setRenameDraft(e.target.value)}
                             autoFocus
                           />
-                          <button className="btn btn-primary !min-h-9 !py-1 text-xs" type="button" disabled={isBusy} onClick={() => void saveRename(doc.id)}>
+                          <button className="btn btn-primary text-xs sm:!min-h-9 sm:!py-1" type="button" disabled={isBusy} onClick={() => void saveRename(doc.id)}>
                             {isBusy ? "Saving…" : "Save"}
                           </button>
-                          <button className="btn btn-secondary !min-h-9 !py-1 text-xs" type="button" onClick={() => setRenamingId(null)}>
+                          <button className="btn btn-secondary text-xs sm:!min-h-9 sm:!py-1" type="button" onClick={() => setRenamingId(null)}>
                             Cancel
                           </button>
                         </div>
@@ -526,16 +525,16 @@ export default function DocumentsPage() {
                     <div className="flex shrink-0 items-center gap-2">
                       {!doc.text_extracted && !isProcessing && (
                         <button
-                          className="btn btn-primary !min-h-9 !py-1 text-xs"
+                          className="btn btn-primary text-xs sm:!min-h-9 sm:!py-1"
                           type="button"
                           onClick={() => void processDocument(doc.id).then(() => loadDocuments())}
                         >
-                          Try Again
+                          Try again
                         </button>
                       )}
                       {masterOption && !isMaster && master.canChooseMaster && masterOption.ready && (
                         <button
-                          className="btn btn-primary !min-h-9 !py-1 text-xs"
+                          className="btn btn-secondary text-xs sm:!min-h-9 sm:!py-1"
                           type="button"
                           disabled={!!masterBusy}
                           onClick={() => void chooseMaster(masterOption)}
@@ -543,11 +542,11 @@ export default function DocumentsPage() {
                           {masterBusy === masterOption.ref ? "Saving…" : "Make this my master"}
                         </button>
                       )}
-                      <a className="btn btn-secondary !min-h-9 !py-1 text-xs" href={`/api/documents/${doc.id}/download`}>
+                      <a className="btn btn-secondary text-xs sm:!min-h-9 sm:!py-1" href={`/api/documents/${doc.id}/download`}>
                         Download
                       </a>
                       <button
-                        className="btn btn-secondary !min-h-9 !py-1 text-xs"
+                        className="btn btn-secondary text-xs sm:!min-h-9 sm:!py-1"
                         type="button"
                         aria-label="More actions"
                         aria-expanded={menuOpen}
@@ -561,7 +560,7 @@ export default function DocumentsPage() {
                   {menuOpen && !isRenaming && (
                     <div className="mt-3 flex flex-wrap gap-2 border-t border-[var(--line)] pt-3">
                       <button
-                        className="btn btn-secondary !min-h-9 !py-1 text-xs"
+                        className="btn btn-secondary text-xs sm:!min-h-9 sm:!py-1"
                         type="button"
                         onClick={() => {
                           setRenameDraft(doc.filename);
@@ -571,7 +570,7 @@ export default function DocumentsPage() {
                         Rename
                       </button>
                       <button
-                        className="btn btn-secondary !min-h-9 !py-1 text-xs"
+                        className="btn btn-secondary text-xs sm:!min-h-9 sm:!py-1"
                         type="button"
                         disabled={isProcessing}
                         onClick={() => void processDocument(doc.id).then(() => loadDocuments())}
@@ -579,7 +578,7 @@ export default function DocumentsPage() {
                         {isProcessing ? "Working…" : "Re-process"}
                       </button>
                       <button
-                        className="btn btn-secondary !min-h-9 !py-1 text-xs"
+                        className="btn btn-secondary text-xs sm:!min-h-9 sm:!py-1"
                         type="button"
                         disabled={isBusy}
                         onClick={() => void removeDocument(doc.id)}

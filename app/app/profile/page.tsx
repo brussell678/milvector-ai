@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { DeleteAccount } from "@/components/account/delete-account";
 import { ReminderSetting } from "@/components/profile/reminder-setting";
 import { ChipInput } from "@/components/ui/chip-input";
@@ -63,11 +64,37 @@ const BRANCHES = ["USMC", "Army", "Navy", "Air Force", "Coast Guard", "Space For
 
 type SectionId = "service" | "contact" | "goals" | "education";
 
+function sectionsDoneOf(form: ProfileForm): Record<SectionId, boolean> {
+  return {
+    service: !!(form.branch && form.mos && form.rank && form.eas_date),
+    contact: !!(form.full_name && form.professional_email),
+    goals: form.career_interests.length > 0,
+    education: form.off_duty_education.length > 0 || form.civilian_certifications.length > 0 || form.additional_training.length > 0,
+  };
+}
+
+function shortDate(value: string) {
+  const d = new Date(`${value}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+// What a folded section says about itself, so a member can check it at a glance.
+function sectionSummary(id: SectionId, form: ProfileForm) {
+  const join = (parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" · ");
+  if (id === "service") return join([form.branch, form.rank, form.mos, form.eas_date && `EAS ${shortDate(form.eas_date)}`]);
+  if (id === "contact") return join([form.full_name, form.professional_email, form.location]);
+  if (id === "goals") return join([form.career_interests.slice(0, 3).join(", "), form.location_pref]);
+  const count = form.off_duty_education.length + form.civilian_certifications.length + form.additional_training.length;
+  return `${count} item${count === 1 ? "" : "s"}`;
+}
+
 function SectionCard({
   id,
   title,
   unlocks,
   done,
+  folded,
+  summary,
   savedId,
   saving,
   onSave,
@@ -77,26 +104,27 @@ function SectionCard({
   title: string;
   unlocks: string;
   done: boolean;
+  /** Folded when the page loaded with this section already filled. */
+  folded: boolean;
+  summary: string;
   savedId: SectionId | null;
   saving: boolean;
   onSave: (id: SectionId) => void;
   children: ReactNode;
 }) {
   return (
-    <details className="section-card" open>
-      <summary className="cursor-pointer list-none">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="section-title">{title}</h2>
-            <p className="section-description">{unlocks}</p>
-          </div>
-          <span
-            className={`tool-badge ${done ? "tool-badge-success" : "tool-badge-warn"}`}
-            style={{ fontSize: "0.65rem" }}
-          >
+    <details className="section-card group" open={!folded}>
+      {/* Title, badge and arrow on one row; the line under them takes the full width. */}
+      <summary className="mv-summary mv-summary-plain grid grid-cols-[1fr_auto] items-start gap-x-3">
+        <h2 className="section-title min-w-0">{title}</h2>
+        <span className="flex flex-none items-center gap-2 pt-1">
+          <span className={`tool-badge ${done ? "tool-badge-success" : "tool-badge-warn"}`} style={{ fontSize: "0.65rem" }}>
             {done ? "Complete" : "Add when ready"}
           </span>
-        </div>
+          <ChevronDown className="h-5 w-5 text-[var(--muted)] transition-transform group-open:rotate-180" aria-hidden />
+        </span>
+        <p className="section-description col-span-2 hidden group-open:block">{unlocks}</p>
+        {done && summary ? <p className="section-description col-span-2 break-words group-open:hidden">{summary}</p> : null}
       </summary>
       <div className="mt-5 grid gap-4 md:grid-cols-2">{children}</div>
       <div className="mt-5 flex items-center gap-3">
@@ -118,6 +146,9 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedSection, setSavedSection] = useState<SectionId | null>(null);
+  // Sections already filled when the page loaded start folded. Decided once,
+  // so a section never folds while the member is typing in it.
+  const [foldedAtLoad, setFoldedAtLoad] = useState<Set<SectionId>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -136,7 +167,7 @@ export default function ProfilePage() {
         const data = await res.json();
         if (!data.profile) return;
         const p = data.profile;
-        setForm({
+        const loaded: ProfileForm = {
           full_name: p.full_name ?? "",
           branch: p.branch ?? "USMC",
           service_component: p.service_component ?? "",
@@ -162,7 +193,10 @@ export default function ProfilePage() {
           off_duty_education: p.off_duty_education ?? [],
           civilian_certifications: p.civilian_certifications ?? [],
           additional_training: p.additional_training ?? [],
-        });
+        };
+        setForm(loaded);
+        const done = sectionsDoneOf(loaded);
+        setFoldedAtLoad(new Set((Object.keys(done) as SectionId[]).filter((id) => done[id])));
       } finally {
         setLoading(false);
       }
@@ -260,13 +294,12 @@ export default function ProfilePage() {
   }
 
   // Section completion: drives the meter and the per-section badges
-  const serviceDone = !!(form.branch && form.mos && form.rank && form.eas_date);
-  const contactDone = !!(form.full_name && form.professional_email);
-  const goalsDone = form.career_interests.length > 0;
-  const educationDone =
-    form.off_duty_education.length > 0 ||
-    form.civilian_certifications.length > 0 ||
-    form.additional_training.length > 0;
+  const {
+    service: serviceDone,
+    contact: contactDone,
+    goals: goalsDone,
+    education: educationDone,
+  } = sectionsDoneOf(form);
   const sectionsDone = [serviceDone, contactDone, goalsDone, educationDone].filter(Boolean).length;
 
   return (
@@ -286,7 +319,9 @@ export default function ProfilePage() {
       {/* ── Service ─────────────────────────────────────────────── */}
       <SectionCard
         id="service"
-        title="Your Service"
+        title="Your service"
+        folded={foldedAtLoad.has("service")}
+        summary={sectionSummary("service", form)}
         unlocks="Drives your EAS countdown, your timeline plan, and how the tools translate your experience."
         done={serviceDone}
         savedId={savedSection}
@@ -394,10 +429,10 @@ export default function ProfilePage() {
             placeholder="e.g. Secret, TS/SCI"
           />
         </label>
-        <details className="md:col-span-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
-          <summary className="cursor-pointer text-sm font-semibold">More dates: terminal leave, PTAD, ceremony (optional)</summary>
-          <p className="mt-2 text-sm text-[var(--muted)]">These sharpen your plan as your dates firm up. Add them whenever you know them.</p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <details className="md:col-span-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-1.5">
+          <summary className="mv-summary text-sm font-semibold">More dates: terminal leave, PTAD, ceremony (optional)</summary>
+          <p className="mt-1 text-sm text-[var(--muted)]">These sharpen your plan as your dates firm up. Add them whenever you know them.</p>
+          <div className="mb-3 mt-4 grid gap-4 sm:grid-cols-3">
             <label className="space-y-1">
               <span className="text-sm font-medium">Terminal leave starts</span>
               <input
@@ -432,7 +467,9 @@ export default function ProfilePage() {
       {/* ── Contact ─────────────────────────────────────────────── */}
       <SectionCard
         id="contact"
-        title="Your Contact Info"
+        title="Your contact info"
+        folded={foldedAtLoad.has("contact")}
+        summary={sectionSummary("contact", form)}
         unlocks="Goes at the top of every resume MilVector builds for you: name, email, phone, location."
         done={contactDone}
         savedId={savedSection}
@@ -489,7 +526,9 @@ export default function ProfilePage() {
       {/* ── Goals ───────────────────────────────────────────────── */}
       <SectionCard
         id="goals"
-        title="Your Goals"
+        title="Your goals"
+        folded={foldedAtLoad.has("goals")}
+        summary={sectionSummary("goals", form)}
         unlocks="Aims the job matching and resume tools at the work you actually want, where you want it."
         done={goalsDone}
         savedId={savedSection}
@@ -518,7 +557,9 @@ export default function ProfilePage() {
       {/* ── Education & Certifications ──────────────────────────── */}
       <SectionCard
         id="education"
-        title="Your Education & Certifications"
+        title="Your education and certifications"
+        folded={foldedAtLoad.has("education")}
+        summary={sectionSummary("education", form)}
         unlocks="Gets your degrees, certs, and training onto your resumes and LinkedIn profile automatically."
         done={educationDone}
         savedId={savedSection}
@@ -554,11 +595,14 @@ export default function ProfilePage() {
       <ReminderSetting />
 
       {/* ── Account security ────────────────────────────────────── */}
-      <section className="section-card">
-        <h2 className="section-title">Account Security</h2>
-        <p className="section-description">
-          Add or change a password if you started with magic links and want another way in.
-        </p>
+      <details className="section-card group">
+        <summary className="mv-summary mv-summary-plain items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="section-title">Password</h2>
+            <p className="section-description">Add or change a password if you started with emailed sign-in links and want another way in.</p>
+          </div>
+          <ChevronDown className="h-5 w-5 flex-none text-[var(--muted)] transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
         <form className="mt-5 grid gap-4 md:grid-cols-2" onSubmit={updatePassword}>
           <label className="space-y-1">
             <span className="text-sm font-medium">New password</span>
@@ -588,7 +632,7 @@ export default function ProfilePage() {
           </label>
           <div className="md:col-span-2">
             <button className="btn btn-primary w-full sm:w-auto" disabled={savingPassword} type="submit">
-              {savingPassword ? "Updating…" : "Update Password"}
+              {savingPassword ? "Updating…" : "Update password"}
             </button>
           </div>
         </form>
@@ -597,7 +641,7 @@ export default function ProfilePage() {
             {passwordStatus}
           </div>
         ) : null}
-      </section>
+      </details>
 
       <DeleteAccount />
     </main>

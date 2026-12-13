@@ -165,7 +165,7 @@ export function ProgramSection({ data, view, style }: { data: InviteData; view: 
               {bio.short && <p className="mt-3 whitespace-pre-line leading-relaxed">{bio.short}</p>}
               {bio.full && (
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-sm font-bold" style={{ color: c.accentText }}>
+                  <summary className="mv-summary text-sm font-bold" style={{ color: c.accentText }}>
                     Read the full biography
                   </summary>
                   <p className="mt-3 whitespace-pre-line leading-relaxed">{bio.full}</p>
