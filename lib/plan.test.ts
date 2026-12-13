@@ -62,8 +62,22 @@ describe("who sees While you serve", () => {
 
   it("filters the items out for everyone else", () => {
     const list = [{ id: "a", content_key: "while_you_serve" }, { id: "b", content_key: null }];
-    expect(visiblePlanTasks(list, false).map((task) => task.id)).toEqual(["b"]);
-    expect(visiblePlanTasks(list, true)).toHaveLength(2);
+    expect(visiblePlanTasks(list, { showWhileYouServe: false }).map((task) => task.id)).toEqual(["b"]);
+    expect(visiblePlanTasks(list, { showWhileYouServe: true })).toHaveLength(2);
+  });
+
+  it("hides duplicates from everyone, and retiree-only items from a member who is separating", () => {
+    const list = [
+      { id: "a", retire_only: true },
+      { id: "b", hidden: true },
+      { id: "c" },
+    ];
+    const ids = (separationType: string | null) =>
+      visiblePlanTasks(list, { showWhileYouServe: true, separationType }).map((task) => task.id);
+    expect(ids("separate")).toEqual(["c"]);
+    expect(ids("retire")).toEqual(["a", "c"]);
+    expect(ids("unsure")).toEqual(["a", "c"]);
+    expect(ids(null)).toEqual(["a", "c"]);
   });
 });
 

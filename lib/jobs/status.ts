@@ -29,9 +29,11 @@ export function jobName(job: { title?: string | null; company?: string | null })
   return company ? `${title} at ${company}` : title;
 }
 
-// My Plan's "Submit resume to interested companies" (data/milvector_transition_tasks.json),
-// offered after the member says they applied (decision 11).
+// The My Plan task offered after the member says they applied (decision 11).
+// Its title is the one in data/milvector_transition_tasks.json; a test keeps
+// the two the same.
 export const APPLIED_PLAN_TASK = "mv-0074";
+export const APPLIED_PLAN_TASK_TITLE = "Send targeted resumes to companies";
 
 /** The Interview Strategist, opened on this job with the resume built for it. */
 export function interviewHref(jobId: string, resumeArtifactId?: string | null): string {

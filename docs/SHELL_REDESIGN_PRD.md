@@ -251,7 +251,9 @@ Plan: walk all tasks with Brandon, add a "comes after" list to each task, and te
 2. **Anchors come from the profile, which already holds them** (`terminal_leave_start`, `ptad_start`, `retirement_ceremony_date`, migration 0024). `TERMINAL` items count back from the earlier of PTAD and terminal leave start (the day the member stops working), `CEREMONY` items from the ceremony date, and each falls back to EAS when the date is not set.
 3. **Auto-check (Option B) for:** a master resume on file, a saved LinkedIn profile, a MOS Translator run, a published Digital Business Card, and a published retirement invitation. Not for the VA Navigator, SBP Advisor, Interview Strategist or Retirement Pay Calculator, whose use is not the task itself.
 
-**Build order:** P1 is code only, with no content change: honor the anchors, keep in-service items before EAS, make the picks follow the member's stage, auto-check with Undo, and a "comes after" field with tests. Gate. P2 is the content: the review sheet, Brandon's sign-off, then the data. Gate.
+**Build order:** P1 is code only, with no content change: honor the anchors, keep in-service items before EAS, make the picks follow the member's stage, auto-check with Undo, and a "comes after" field with tests. Gate. P2 is the content: the review sheet, Brandon's sign-off, then the data. Gate.
+
+**As built (2026-12-12):** P1 merged as PR #20 (main 0b2a2b8; migration 0052). P2 follows the signed-off sheet docs/content-review/mmsr-mirror.md: Brandon's decisions D1 to D5 (request opens at 18 months and closes at 12; retiree-only items hidden from separating members; Navy left as a gap; OBI at 6 months and the DD-214 on the day terminal leave starts; the duplicate mv-0086 hidden). The rule is MARADMIN 175/24, not 326/23 as first noted. New fields `retire_only` and `hidden` in the curated data; six new items need migration 0053.
 
 ### Phase 5: Questionnaire and reminders (Peter's idea)
 

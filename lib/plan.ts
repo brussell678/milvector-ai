@@ -57,6 +57,10 @@ export type PlanExtras = {
   action_href?: string | null;
   action_label?: string | null;
   sources?: { label: string; url?: string; file?: string }[];
+  /** Only for members retiring: hidden when the profile says "separate". */
+  retire_only?: boolean | null;
+  /** Kept for its database row and any check, but never shown (a duplicate). */
+  hidden?: boolean | null;
 };
 
 export type DatableTask = {
@@ -217,7 +221,20 @@ export function planVisibility(input: {
   return { showWhileYouServe: forMembers || input.isAdmin, planStart, preview: input.isAdmin && !forMembers };
 }
 
-/** Drops content the member can't see yet. */
-export function visiblePlanTasks<T extends PlanExtras>(tasks: T[], showWhileYouServe: boolean): T[] {
-  return showWhileYouServe ? tasks : tasks.filter((task) => task.content_key !== WHILE_YOU_SERVE);
+/**
+ * Drops what this member doesn't see: content not live for them yet, hidden
+ * duplicates, and retiree-only items for a member who is separating.
+ * "Unsure" and blank still see the retiree items.
+ */
+export function visiblePlanTasks<T extends PlanExtras>(
+  tasks: T[],
+  member: { showWhileYouServe: boolean; separationType?: string | null }
+): T[] {
+  const separating = member.separationType === "separate";
+  return tasks.filter(
+    (task) =>
+      !task.hidden &&
+      !(separating && task.retire_only) &&
+      (member.showWhileYouServe || task.content_key !== WHILE_YOU_SERVE)
+  );
 }

@@ -76,7 +76,7 @@ export function memberPlan(input: MemberPlanInput): MemberPlan {
   });
   const allMilestoneTasks = visiblePlanTasks(
     mergeDashboardTasks(input.tasks, input.fallbacks, input.canOpen),
-    visibility.showWhileYouServe
+    { showWhileYouServe: visibility.showWhileYouServe, separationType }
   );
   const ctx = planContextFor(profile, visibility.planStart);
   const auto = autoChecked(allMilestoneTasks, input.signals ?? NO_SIGNALS, input.dismissed ?? null);

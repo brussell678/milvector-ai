@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Briefcase, Check } from "lucide-react";
-import { isJobStatus, JOB_STATUS_LABEL, jobName, type JobStatus } from "@/lib/jobs/status";
+import { APPLIED_PLAN_TASK_TITLE, isJobStatus, JOB_STATUS_LABEL, jobName, type JobStatus } from "@/lib/jobs/status";
 
 // The job a chat is about (docs/AI_TOOLS_PRD.md 3c): its line at the top of
 // the tool, and the "Did you apply?" card after the resume is downloaded.
@@ -170,7 +170,7 @@ export function ApplyCard({ jobId, onClose }: { jobId: string; onClose: () => vo
           {planTask && !planTask.done && step !== "planned" ? (
             <div className="apply-card-row">
               <p className="text-sm text-[var(--muted)]">
-                Check off <span className="font-semibold text-[var(--foreground)]">Submit resume to interested companies</span> on My Plan?
+                Check off <span className="font-semibold text-[var(--foreground)]">{APPLIED_PLAN_TASK_TITLE}</span> on My Plan?
               </p>
               <button type="button" className="btn btn-secondary !min-h-10 !px-4 text-sm" onClick={() => void checkOff()} disabled={step === "plan-saving"}>
                 {step === "plan-saving" ? "Checking off" : "Check it off"}

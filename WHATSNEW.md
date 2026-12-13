@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Your plan now follows the Marine Corps retirement guides {improvement} {draft}
+My Plan now uses the timeline from the Marine Corps retirement planning guides: the master resume and LinkedIn start at 18 months, the retirement request opens at 18 months (the current rule), and checkout and DD-214 steps count from the day your terminal leave starts. Six new steps cover your beneficiaries, retirement physical, transition fund, move, .mil email and state benefits. If you're separating rather than retiring, the ceremony and retiree-only steps no longer show.
+
 ## 2027 VA disability rates in the calculator {improvement} {draft}
 The Retirement Pay Calculator now uses VA's 2027 compensation rates, effective December 1, 2026, so your VA pay is VA's real figure instead of an estimate.
 

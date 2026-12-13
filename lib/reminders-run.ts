@@ -35,6 +35,7 @@ type ReminderProfile = {
   retirement_ceremony_date?: string | null;
   created_at?: string | null;
   career_stage?: string | null;
+  separation_type?: string | null;
   branch?: string | null;
   rank?: string | null;
   reminder_frequency: Frequency;
@@ -104,7 +105,7 @@ export async function sendDueReminders(admin: SupabaseClient, now: Date = new Da
         easDate,
         now,
       });
-      const tasks = visiblePlanTasks(allTasks, visibility.showWhileYouServe).filter((t) => !t.id.startsWith("fallback:")) as unknown as ReminderTask[];
+      const tasks = visiblePlanTasks(allTasks, { showWhileYouServe: visibility.showWhileYouServe, separationType: profile.separation_type }).filter((t) => !t.id.startsWith("fallback:")) as unknown as ReminderTask[];
       const ctx = planContextFor(profile, visibility.planStart);
 
       const [doneRes, reportRes, sentRes, signals, dismissed] = await Promise.all([

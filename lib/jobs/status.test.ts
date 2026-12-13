@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import tasks from "@/data/milvector_transition_tasks.json";
-import { APPLIED_PLAN_TASK, forwardStatus, interviewHref, isJobStatus, jobName, JOB_STATUSES } from "@/lib/jobs/status";
+import { APPLIED_PLAN_TASK, APPLIED_PLAN_TASK_TITLE, forwardStatus, interviewHref, isJobStatus, jobName, JOB_STATUSES } from "@/lib/jobs/status";
 
 describe("job status", () => {
   it("matches the statuses the table allows", async () => {
@@ -29,9 +29,9 @@ describe("job status", () => {
     expect(jobName({})).toBe("This job");
   });
 
-  it("offers the real My Plan task", () => {
+  it("offers the real My Plan task, by the title My Plan shows", () => {
     const list = (tasks as unknown as { tasks: { external_id: string; title: string }[] }).tasks;
-    expect(list.find((t) => t.external_id === APPLIED_PLAN_TASK)?.title).toBe("Submit resume to interested companies");
+    expect(list.find((t) => t.external_id === APPLIED_PLAN_TASK)?.title).toBe(APPLIED_PLAN_TASK_TITLE);
   });
 
   it("opens the Interview Strategist on the job and its resume", () => {
