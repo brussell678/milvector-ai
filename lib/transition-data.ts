@@ -133,6 +133,8 @@ function planExtras(task: FallbackTask): PlanExtras {
     action_href: task.action_href ?? null,
     action_label: task.action_label ?? null,
     sources: task.sources ?? [],
+    retire_only: task.retire_only ?? null,
+    hidden: task.hidden ?? null,
   };
 }
 

@@ -309,6 +309,12 @@ function buildLinks(wb) {
 }
 
 function main() {
+  // The task file is hand-curated since the MMSR sign-off
+  // (docs/content-review/mmsr-mirror.md). Regenerating it from the workbook
+  // would undo that, so this refuses unless told to.
+  if (fs.existsSync(outTasksPath) && JSON.parse(fs.readFileSync(outTasksPath, "utf8")).curation && !process.argv.includes("--overwrite-curated")) {
+    throw new Error("data/milvector_transition_tasks.json is hand-curated (see its curation field). Edit it directly, or pass --overwrite-curated.");
+  }
   if (!fs.existsSync(workbookPath)) {
     throw new Error(`Workbook not found: ${workbookPath}`);
   }
