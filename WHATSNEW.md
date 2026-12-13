@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead, which can
 link the case. This file is for the general changelog.
 -->
 
+## Easier to read in dark mode {improvement} {draft}
+Green buttons in dark mode now carry dark text, so every one reads clearly. Screen readers find each page's heading and sections more easily, and a mistyped or old link now lands on a page that points you home instead of a blank error.
+
 ## Your Word resume has a cleaner layout {improvement} {draft}
 Targeted resumes now download in a crisp layout made for recruiters and applicant tracking systems: plain contact lines with no icons, a clear rule under each section, and page numbers. Tighter spacing fits more of your record on two pages, and a resume you saved before gets the new look the next time you download it.
 

@@ -62,7 +62,7 @@ export function ChatPage({ title, line, actions, status, notice, doc, children }
         <Link href={ALL_TOOLS_HREF} className="chat-topbar-button" aria-label="Back to AI Tools">
           <ChevronLeft size={22} strokeWidth={2.2} aria-hidden="true" />
         </Link>
-        <p className="chat-topbar-title">{title}</p>
+        <h1 className="chat-topbar-title">{title}</h1>
         <button type="button" className="chat-topbar-button" aria-label="Menu" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
           <LayoutGrid size={20} strokeWidth={2} aria-hidden="true" />
         </button>

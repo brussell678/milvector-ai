@@ -439,7 +439,7 @@ export function BusinessCardBuilder() {
             onClick={() => setTab(item.id)}
             aria-current={tab === item.id ? "page" : undefined}
             className={`grow basis-0 whitespace-nowrap rounded-lg px-2 py-2 text-center text-sm font-semibold transition-colors [overflow-wrap:normal] sm:px-3 ${
-              tab === item.id ? "bg-[var(--accent)] text-white shadow-[var(--shadow-sm)]" : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]"
+              tab === item.id ? "bg-[var(--btn-bg)] text-[var(--btn-fg)] shadow-[var(--shadow-sm)]" : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]"
             }`}
           >
             {item.label}
@@ -952,7 +952,7 @@ export function BusinessCardBuilder() {
             </div>
           </div>
 
-          <aside className="lg:sticky lg:top-4 lg:self-start">
+          <div className="lg:sticky lg:top-4 lg:self-start">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--muted)]">Live preview</p>
             <CardView
               card={draft}
@@ -968,7 +968,7 @@ export function BusinessCardBuilder() {
                 Save Contact
               </div>
             </CardView>
-          </aside>
+          </div>
         </div>
       )}
 

@@ -46,7 +46,7 @@ export function MobileSiteHeader() {
           <Link href="/" className="flex min-h-11 items-center gap-2.5">
             <Image
               src="/assets/milvector-ai-logo-transparent.png"
-              alt="MilVector AI"
+              alt=""
               width={30}
               height={30}
               className="object-contain"
@@ -96,13 +96,14 @@ export function MobileSiteHeader() {
         data-open={open ? "true" : "false"}
         aria-label="Mobile navigation"
         aria-hidden={!open}
+        inert={!open}
       >
         {/* Drawer header */}
         <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
           <Link href="/" className="flex min-h-11 items-center gap-2.5" onClick={() => setOpen(false)}>
             <Image
               src="/assets/milvector-ai-logo-transparent.png"
-              alt="MilVector AI"
+              alt=""
               width={28}
               height={28}
               className="object-contain"

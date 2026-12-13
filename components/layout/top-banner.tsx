@@ -19,7 +19,7 @@ export function TopBanner() {
   }
 
   return (
-    <div className="site-top-banner">
+    <section aria-label="About MilVector" className="site-top-banner">
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4">
         <p className="flex-1 text-center text-sm">
           Built by Marines for service members.{" "}
@@ -39,6 +39,6 @@ export function TopBanner() {
           <X size={14} strokeWidth={2.5} />
         </button>
       </div>
-    </div>
+    </section>
   );
 }

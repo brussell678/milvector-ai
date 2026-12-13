@@ -55,7 +55,7 @@ export function ChipInput({ value, onChange, placeholder, addLabel = "Add" }: Ch
               <button
                 type="button"
                 aria-label={`Remove ${item}`}
-                className="flex h-5 w-5 items-center justify-center rounded-full text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-white"
+                className="flex h-5 w-5 items-center justify-center rounded-full text-[var(--accent)] transition-colors hover:bg-[var(--btn-bg)] hover:text-[var(--btn-fg)]"
                 onClick={() => onChange(value.filter((x) => x !== item))}
               >
                 ×

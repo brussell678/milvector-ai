@@ -43,14 +43,14 @@ export default async function KnowledgeBasePage() {
               Each topic gathers what you need in one place: what to know, the retirement forms and templates, vetted links, and the MilVector tool for the job.
             </p>
           </div>
-          <aside className="page-hero-aside">
+          <div className="page-hero-aside">
             <p className="page-hero-aside-title">BEST USE</p>
             <ul className="page-hero-list">
               <li>Start with the topic you are working on now.</li>
               <li>Expand only the article you need instead of scanning a long dump.</li>
               <li>Open the tool or the form for it when you are ready to act.</li>
             </ul>
-          </aside>
+          </div>
         </div>
 
         {/* Guidance type strip */}

@@ -24,7 +24,7 @@ export function WorkspacePhoneTopBar({ initials }: Pick<WorkspaceNavProps, "init
       </Link>
       <span className="flex items-center gap-1">
         <ThemeToggleIcon />
-        <Link href={profile.href} aria-label="Profile" className="ws-phone-avatar">
+        <Link href={profile.href} aria-label={initials ? `${initials}, your profile` : "Your profile"} className="ws-phone-avatar">
           <span aria-hidden="true">{initials}</span>
         </Link>
       </span>

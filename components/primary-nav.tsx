@@ -28,7 +28,7 @@ export function PrimaryNav() {
       <Link href="/" className="mr-2 flex shrink-0 items-center gap-2.5">
         <Image
           src="/assets/milvector-ai-logo-transparent.png"
-          alt="MilVector AI"
+          alt=""
           width={30}
           height={30}
           className="object-contain"

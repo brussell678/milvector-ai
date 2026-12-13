@@ -516,7 +516,7 @@ export function MessageBoard() {
           <div className="panel p-6 text-sm text-[var(--muted)]">Loading board...</div>
         ) : threads.length === 0 ? (
           <div className="panel p-6">
-            <h3 className="text-base font-bold">No posts here yet.</h3>
+            <h2 className="text-base font-bold">No posts here yet.</h2>
             <p className="mt-2 text-sm text-[var(--muted)]">Try another search or Show choice, or start a discussion.</p>
           </div>
         ) : (

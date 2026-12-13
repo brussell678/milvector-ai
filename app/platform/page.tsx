@@ -77,7 +77,7 @@ export default function PlatformPage() {
               MilVector brings together planning, records, AI workflows, document outputs, community input, and decision support in one platform so service members do not have to rebuild the process from scratch at every step.
             </p>
           </div>
-          <aside className="page-hero-aside">
+          <div className="page-hero-aside">
             <p className="page-hero-aside-title">TRUST LAYER</p>
             <ul className="page-hero-list">
               <li>Free access for service members</li>
@@ -85,7 +85,7 @@ export default function PlatformPage() {
               <li>No selling user information</li>
               <li>Connected workflow between tools and saved outputs</li>
             </ul>
-          </aside>
+          </div>
         </div>
 
         {/* 4-principle strip: negative margins cancel card padding, flush to edges */}

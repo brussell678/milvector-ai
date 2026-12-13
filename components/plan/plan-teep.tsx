@@ -46,9 +46,12 @@ function markerAlign(leftPx: number, widthPx: number, otherPx: number | null, la
   return "center";
 }
 
-function itemLabel(item: PlanItem, status: PlanStatus) {
+// The name starts with the words printed on the mark, so voice control ("tap
+// TA class") finds it, then says the full title, when, and where it stands.
+function itemLabel(item: PlanItem & { showLabel?: boolean }, status: PlanStatus) {
   const statusWord = status === "done" ? "done" : status === "expected" ? "expected" : "to do";
-  return `${item.title}, ${item.when}, ${statusWord}`;
+  const shown = item.showLabel && item.short && !item.title.toLowerCase().includes(item.short.toLowerCase()) ? `${item.short}: ` : "";
+  return `${shown}${item.title}, ${item.when}, ${statusWord}`;
 }
 
 export type AlreadyDoneProps = { offered: boolean; questions: AlreadyDoneOption[]; answers: string[]; signupCount: number };

@@ -278,7 +278,32 @@ Plan: walk all tasks with Brandon, add a "comes after" list to each task, and te
 
 - A real-device walk on iPhone and Android: upload flow, onboarding, TEEP sheet, More sheet.
 - Lighthouse a11y of 95 or higher on every workspace page; dark mode contrast sweep.
-- Optional: a command palette (Ctrl+K "jump to a tool"), using the RIG Suite `CommandPalette.tsx` pattern.
+- ~~Optional: a command palette (Ctrl+K "jump to a tool"), using the RIG Suite `CommandPalette.tsx` pattern.~~ Skipped 2026-12-13 (Brandon): phone first, and the sidebar already lists every tool.
+
+**Phase 6 as built (2026-12-13, branch phase6-hardening).** Brandon widened the sweep to the public pages too, with admin pages scanned. Method: axe (WCAG 2.1 A and AA plus best practice, the engine behind Lighthouse's accessibility score) on 41 pages in light and dark at 390 and 1440, the open More sheet, public menu drawer and chat menu, then Lighthouse accessibility on every page, phone and desktop.
+
+- Found and fixed, each as a class, with a guard in `lib/a11y-rules.test.ts`:
+  - Every green button and hand-made green fill in dark mode was white on #39a67f (3.02:1). `.btn-primary`, the chat send button and seven Tailwind fills now use `--btn-bg`, `--btn-fg` and a new `--btn-bg-hover`. A test checks every theme text pair against 4.5:1.
+  - Content outside a landmark: the announcement bar and top banner are labeled sections, the workspace sidebar is an aside, and the landing page hero is inside its main.
+  - Asides nested in a page's main became divs or labeled sections; only the sidebar uses `<aside>`.
+  - The public menu drawer was aria-hidden but its links could take focus: now inert when closed.
+  - Logo images beside the brand name have an empty alt.
+  - Chat pages on a phone had no h1 (the header is hidden there): the top bar title is the h1.
+  - Plan bars: names start with the words printed on the bar, and no bar is narrower than 24px (`MIN_BAR_PX`, inside the no-overlap layout).
+  - Smaller: the phone avatar's name, the upload drop zone's name, the calculator result panel takes focus, the Community empty state heading level.
+  - No 404 page of our own: `app/not-found.tsx`.
+- Real bug found on the way: in the workspace on a phone, the calculator's income bar sat behind the tab bar. It now sits above it (`.calc-income-bar`).
+- Dependencies: node-forge 1.4.4 (low advisory, Apple Wallet signing) and the non-breaking dev tooling fixes; `npm audit --omit=dev` is clean. Left: `xlsx` (dev only, reads our own spreadsheet in `scripts/build-transition-data.mjs`; SheetJS no longer publishes fixes to npm).
+- Result: axe 0 violations on every page, state, theme and width; Lighthouse accessibility 100 on every page phone and desktop (the 404 page is checked by axe, since Lighthouse will not score a 404 response).
+
+**Real-device walk (Brandon, iPhone and Android):**
+1. Sign in, open Home, then the More sheet: it opens from the bottom, closes with the X and by swiping down, and nothing behind it scrolls.
+2. My Files: upload a PDF from the phone's files and a photo of a page from the camera. Both land in the list.
+3. My Plan: switch the time span, tap a short bar and a diamond; the panel opens for each.
+4. AI Tools: open a chat, type a reply with the keyboard up. The reply box stays above the keyboard, and the page does not jump.
+5. Pay Calculator in the workspace: the income bar sits above the tab bar.
+6. Turn on dark mode: every green button reads clearly.
+7. Signed out on the public site: open the menu, tap a link; then Create free account through to the welcome steps (onboarding).
 
 ## 6. Data and migrations summary
 

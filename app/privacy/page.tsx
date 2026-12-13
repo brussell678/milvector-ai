@@ -99,14 +99,14 @@ export default function PrivacyPage() {
               MilVector exists to help service members transition with more continuity and less friction. The platform is designed to keep that mission ahead of monetizing user data.
             </p>
           </div>
-          <aside className="page-hero-aside">
+          <div className="page-hero-aside">
             <p className="page-hero-aside-title">CORE COMMITMENTS</p>
             <ul className="page-hero-list">
               {commitments.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          </aside>
+          </div>
         </div>
       </section>
 

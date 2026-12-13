@@ -270,7 +270,7 @@ export default async function DashboardPage() {
           />
           <ComingUp items={comingUp} hasDate={line.hasDate} />
         </div>
-        <aside className="home-side-col" aria-label="Your record and community">
+        <section className="home-side-col" aria-label="Your record and community">
           <RecordCard
             evalLabel={evalPlural}
             evalCount={evalCount}
@@ -278,7 +278,7 @@ export default async function DashboardPage() {
             certifications={profile?.civilian_certifications?.length ?? 0}
           />
           <CommunityCard threads={communityThreads} />
-        </aside>
+        </section>
       </div>
     </main>
   );
