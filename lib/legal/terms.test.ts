@@ -1,10 +1,10 @@
-import { readFileSync } from "node:fs";
+import { readText } from "@/lib/read-text";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONTENT_VERSIONS } from "@/lib/content-signoff";
 import { TERMS_SECTIONS, TERMS_VERSION, termsHavePlaceholders } from "@/lib/legal/terms";
 
-const sheet = readFileSync(path.join(process.cwd(), "docs", "content-review", "terms-of-use.md"), "utf8");
+const sheet = readText(path.join(process.cwd(), "docs", "content-review", "terms-of-use.md"));
 
 describe("Terms of Use", () => {
   it("matches the review sheet word for word", () => {

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readText } from "@/lib/read-text";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CLEARED_TABLES } from "@/lib/admin/clear-records";
@@ -23,7 +23,7 @@ describe("what clearing covers", () => {
   });
 
   it("matches the privacy page's list", () => {
-    const privacy = readFileSync(path.join(process.cwd(), "app", "privacy", "page.tsx"), "utf8");
+    const privacy = readText(path.join(process.cwd(), "app", "privacy", "page.tsx"));
     for (const phrase of ["the records you uploaded and the files MilVector made for you in My Files", "your master and targeted resumes", "your Timeline progress", "LinkedIn Builder drafts", "your retirement invitation page"]) {
       expect(privacy).toContain(phrase);
     }

@@ -1,4 +1,5 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
+import { readText } from "@/lib/read-text";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -7,7 +8,7 @@ import { describe, expect, it } from "vitest";
 // defined in globals.css, set inline by a component, or come from next/font.
 // A var() with a fallback, like var(--danger, #c2410c), is allowed.
 
-const css = readFileSync("app/globals.css", "utf8");
+const css = readText("app/globals.css");
 const defined = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
 
 function sources(dir: string): string[] {
@@ -17,7 +18,7 @@ function sources(dir: string): string[] {
     return /\.(tsx|ts)$/.test(name) ? [path] : [];
   });
 }
-const code = ["app", "components", "lib"].flatMap(sources).map((p) => readFileSync(p, "utf8"));
+const code = ["app", "components", "lib"].flatMap(sources).map((p) => readText(p));
 // Tokens a component sets in a style prop, like ["--lane" as string]: lane.color.
 const inline = new Set(code.flatMap((text) => [...text.matchAll(/["'](--[a-z0-9-]+)["']/g)].map((m) => m[1])));
 // Tokens defined in a stylesheet a component writes itself (print cards).

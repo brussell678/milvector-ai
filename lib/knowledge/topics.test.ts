@@ -2,7 +2,8 @@
 // tests hold the topics, the articles, the curated links and migration 0055 to
 // the sheet, and check that everything MilVector has sits in one topic.
 
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
+import { readText } from "@/lib/read-text";
 import { describe, expect, it } from "vitest";
 import { ARTICLE_REWRITES } from "@/lib/knowledge/articles";
 import { groupByTopic } from "@/lib/knowledge/load";
@@ -11,9 +12,9 @@ import { getLibraryLinkFallbacks, getTransitionTaskFallbacks, mergeDashboardTask
 import { toolTitleFor } from "@/lib/tools/registry";
 import type { DashboardTask } from "@/components/dashboard/types";
 
-const sheet = readFileSync("docs/content-review/knowledge-base.md", "utf8").replace(/\r\n/g, "\n");
-const migration = readFileSync("supabase/migrations/0055_knowledge_base.sql", "utf8");
-const curated = JSON.parse(readFileSync("data/milvector_library_links.json", "utf8")) as {
+const sheet = readText("docs/content-review/knowledge-base.md");
+const migration = readText("supabase/migrations/0055_knowledge_base.sql");
+const curated = JSON.parse(readText("data/milvector_library_links.json")) as {
   curation?: string;
   links: { external_id: string; title: string; category: string; url: string | null; removed?: string }[];
 };
@@ -79,7 +80,7 @@ describe("Knowledge Base topics", () => {
 describe("the curated links", () => {
   it("are marked hand-curated, so the workbook script will not overwrite them", () => {
     expect(curated.curation).toMatch(/Hand-curated/);
-    expect(readFileSync("scripts/build-transition-data.mjs", "utf8")).toContain("milvector_library_links.json is hand-curated");
+    expect(readText("scripts/build-transition-data.mjs")).toContain("milvector_library_links.json is hand-curated");
   });
 
   it("win over the database: fixed titles and addresses, removed links dropped", async () => {

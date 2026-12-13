@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readText } from "@/lib/read-text";
 import path from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
@@ -35,7 +35,7 @@ describe("the Decide notice", () => {
   });
 
   it("asks only on the tools migration 0045 allows", () => {
-    const sql = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0045_tool_acknowledgments.sql"), "utf8");
+    const sql = readText(path.join(process.cwd(), "supabase", "migrations", "0045_tool_acknowledgments.sql"));
     expect(sql).toContain(`check (tool in (${ACK_TOOLS.map((t) => `'${t}'`).join(", ")}))`);
     expect(DECISION_NOTICE_VERSION).toBeGreaterThan(0);
   });
