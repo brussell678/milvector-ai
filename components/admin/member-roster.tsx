@@ -282,7 +282,7 @@ export function MemberRoster({ members, emailReady, cronReady }: { members: Memb
       ) : null}
 
       <details className="rounded-lg border border-[var(--line)] p-3 text-sm">
-        <summary className="cursor-pointer font-semibold">How the timeline works</summary>
+        <summary className="mv-summary font-semibold">How the timeline works</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-[var(--muted)]">
           <li>Counted from a member&apos;s last use of MilVector. Under {RETENTION.quietMonths} months: Active. After that: Quiet.</li>
           <li>
@@ -295,12 +295,12 @@ export function MemberRoster({ members, emailReady, cronReady }: { members: Memb
         </ul>
       </details>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={`btn text-sm ${filter === "all" ? "btn-primary" : "btn-secondary"}`} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
+      <div role="group" aria-label="Show members" className="mv-segment">
+        <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
           All ({members.length})
         </button>
         {statuses.map((s) => (
-          <button key={s} type="button" className={`btn text-sm ${filter === s ? "btn-primary" : "btn-secondary"}`} aria-pressed={filter === s} onClick={() => setFilter(s)}>
+          <button key={s} type="button" aria-pressed={filter === s} onClick={() => setFilter(s)}>
             {TAGS[s].label} ({counts.get(s)})
           </button>
         ))}

@@ -64,7 +64,7 @@ const isBuild = (m: Msg): m is BuildMsg => m.role === "assistant" && m.kind === 
 function Fold({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
     <details className="rounded-lg border border-[var(--line)] bg-[var(--panel)]">
-      <summary className="cursor-pointer px-3 py-2.5 text-sm font-semibold">
+      <summary className="mv-summary px-3 py-2.5 text-sm font-semibold">
         {title} {count !== undefined && <span className="font-normal text-[var(--muted)]">({count})</span>}
       </summary>
       <div className="chat-msg-body border-t border-[var(--line)] p-3">{children}</div>
@@ -759,7 +759,7 @@ function ResumeChatSession({ userId, initialTitle, initialPosting, initialFit, i
                 <p className="text-xs text-[var(--muted)]">Every line of your targeted resume comes from it.</p>
                 {corrections.length > 0 && (
                   <details>
-                    <summary className="cursor-pointer text-xs font-semibold text-[var(--accent)]">Corrections to copy into your Word master ({corrections.length})</summary>
+                    <summary className="mv-summary text-xs font-semibold text-[var(--accent)]">Corrections to copy into your Word master ({corrections.length})</summary>
                     <div className="mt-2">
                       <CorrectionsList corrections={corrections} />
                     </div>

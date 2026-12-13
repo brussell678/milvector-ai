@@ -393,6 +393,7 @@ export function BusinessCardBuilder() {
     <div className="flex flex-col gap-4">
       {/* Card switcher */}
       <section className="section-card flex flex-wrap items-center gap-2 !p-4">
+        <div role="group" aria-label="Your cards" className="mv-segment min-w-0">
         {cards.map((card) => (
           <button
             key={card.id}
@@ -402,12 +403,12 @@ export function BusinessCardBuilder() {
               open(card);
             }}
             aria-pressed={card.id === active.id}
-            className={`btn text-sm ${card.id === active.id ? "btn-primary" : "btn-secondary"}`}
           >
             {card.card.name || "Untitled"}
             {card.card.company ? ` · ${card.card.company}` : ""}
           </button>
         ))}
+        </div>
         {cards.length < maxCards && (
           <button type="button" className="btn btn-ghost text-sm" onClick={createCard} disabled={saving}>
             <Plus size={14} aria-hidden="true" />
@@ -828,14 +829,13 @@ export function BusinessCardBuilder() {
               </div>
               <div>
                 <p className="text-sm font-medium">Style</p>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div role="group" aria-label="Style" className="mv-segment mt-2">
                   {CARD_STYLES.map((style) => (
                     <button
                       key={style}
                       type="button"
                       onClick={() => set("style", style)}
                       aria-pressed={draft.style === style}
-                      className={`btn text-sm ${draft.style === style ? "btn-primary" : "btn-secondary"}`}
                     >
                       {STYLE_LABELS[style]}
                     </button>

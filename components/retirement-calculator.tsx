@@ -235,11 +235,11 @@ export function RetirementCalculator({ start = {} }: { start?: CalculatorStart }
             The average of your highest 36 months of basic pay.{" "}
             {component === "reserve" ? "Usually the three years before your retired pay starts." : "Usually your last three years."}
           </p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={`btn text-sm ${high3Mode === "estimate" ? "btn-primary" : "btn-secondary"}`} onClick={() => setHigh3Mode("estimate")}>
+          <div role="group" aria-label="Your High-3" className="mv-segment">
+            <button type="button" aria-pressed={high3Mode === "estimate"} onClick={() => setHigh3Mode("estimate")}>
               Estimate it for me
             </button>
-            <button type="button" className={`btn text-sm ${high3Mode === "enter" ? "btn-primary" : "btn-secondary"}`} onClick={() => setHigh3Mode("enter")}>
+            <button type="button" aria-pressed={high3Mode === "enter"} onClick={() => setHigh3Mode("enter")}>
               I know my High-3
             </button>
           </div>
@@ -584,7 +584,9 @@ export function RetirementCalculator({ start = {} }: { start?: CalculatorStart }
             </span>
             <span className="block text-xl font-extrabold tabular-nums">{usd(result.totalNetMonthly)}</span>
           </span>
-          <span className="btn btn-primary text-sm">See the breakdown</span>
+          <span className="inline-flex flex-none items-center gap-1 text-sm font-semibold text-[var(--accent)]">
+            See the breakdown <span aria-hidden>↓</span>
+          </span>
         </a>
       )}
     </div>

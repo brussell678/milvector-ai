@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import { PageHeader } from "@/components/layout/page-header";
 import { MemberRoster, type MemberView } from "@/components/admin/member-roster";
 import { loadRoster } from "@/lib/admin/members";
 import { isAdminEmail } from "@/lib/auth";
@@ -51,19 +51,12 @@ export default async function AdminMembersPage() {
 
   return (
     <main className="page-shell">
+      <PageHeader
+        title="Members"
+        line="Everyone with an account, the longest since they last used MilVector first. Transition records are cleared after a long absence, with two email notices first; you approve each clear."
+        actions={[{ href: "/app/admin", label: "Back to admin" }]}
+      />
       <section className="section-card">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 grow basis-[240px]">
-            <h1 className="text-lg font-bold">Members</h1>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              Everyone with an account, the longest since they last used MilVector first. Transition records are cleared after a long absence, with two
-              email notices first; you approve each clear.
-            </p>
-          </div>
-          <Link href="/app/admin" className="btn btn-secondary shrink-0 whitespace-nowrap text-sm">
-            Back to Admin
-          </Link>
-        </div>
         {!admin ? (
           <p className="alert-base alert-error">The roster needs SUPABASE_SERVICE_ROLE_KEY on the server.</p>
         ) : roster && !roster.ok ? (

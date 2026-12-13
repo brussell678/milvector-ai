@@ -495,7 +495,7 @@ function SbpChatSession({ userId }: Props) {
               </Field>
             </div>
             <details>
-              <summary className="cursor-pointer text-sm font-semibold text-[var(--accent)]">More details (optional, they sharpen the answer)</summary>
+              <summary className="mv-summary text-sm font-semibold text-[var(--accent)]">More details (optional, they sharpen the answer)</summary>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <Field label="Retirement type">
                   <select className="input" value={form.retirementType} onChange={set("retirementType")}>

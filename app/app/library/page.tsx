@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight, Download } from "lucide-react";
 import { FilesSegment } from "@/components/layout/files-segment";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getLibraryLinkFallbacks, mergeLibraryLinks } from "@/lib/transition-data";
@@ -6,12 +7,9 @@ import { PageHeader } from "@/components/layout/page-header";
 import { getPublicDocs } from "@/lib/public-docs";
 import { topicForLink, topicHref } from "@/lib/knowledge/topics";
 
-type PersonalDocument = {
-  id: string;
-  doc_type: string;
-  filename: string;
-  created_at: string;
-};
+// My Files, Saved: what the member built, the forms and templates, and the
+// links worth keeping. Uploads have their own tab; the Knowledge Base has the
+// articles, so neither is repeated here.
 
 type ResumeArtifact = {
   id: string;
@@ -19,14 +17,6 @@ type ResumeArtifact = {
   title: string;
   created_at: string;
   rendered_document_id?: string | null;
-};
-
-
-type KnowledgeArticle = {
-  id: string;
-  title: string;
-  category: string;
-  content: string;
 };
 
 type LibraryLink = {
@@ -41,6 +31,11 @@ type LibraryLink = {
   raw_reference?: string | null;
 };
 
+const ARTIFACT_LABEL: Record<ResumeArtifact["artifact_type"], string> = {
+  master_bullets: "Master resume bullets",
+  master_resume: "Master resume",
+  targeted_resume: "Targeted resume",
+};
 
 function formatBytes(value: number) {
   if (value < 1024) return `${value} B`;
@@ -54,6 +49,14 @@ function sectionId(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
 
+function host(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
 export default async function LibraryPage() {
   const supabase = await supabaseServer();
   const {
@@ -62,20 +65,12 @@ export default async function LibraryPage() {
 
   if (!user) return null;
 
-  const [personalRes, artifactRes, knowledgeRes, linksRes, publicDocs, linkFallbacks] = await Promise.all([
-    supabase
-      .from("documents")
-      .select("id,doc_type,filename,created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false }),
+  const [uploadsRes, artifactRes, linksRes, publicDocs, linkFallbacks] = await Promise.all([
+    supabase.from("documents").select("id", { count: "exact", head: true }).eq("user_id", user.id),
     supabase
       .from("resume_artifacts")
       .select("id,artifact_type,title,created_at,rendered_document_id")
       .eq("user_id", user.id)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("knowledge_articles")
-      .select("id,title,category,content")
       .order("created_at", { ascending: false }),
     supabase
       .from("library_links")
@@ -85,90 +80,68 @@ export default async function LibraryPage() {
     getLibraryLinkFallbacks(),
   ]);
 
-  const personalDocuments = (personalRes.data ?? []) as PersonalDocument[];
+  const uploadCount = uploadsRes.count ?? 0;
   const resumeArtifacts = (artifactRes.data ?? []) as ResumeArtifact[];
-  const knowledgeArticles = (knowledgeRes.data ?? []) as KnowledgeArticle[];
   const dbLinks = (linksRes.data ?? []) as LibraryLink[];
-  const links = mergeLibraryLinks(dbLinks, linkFallbacks);
-  const knowledgeCategories = [...new Set(knowledgeArticles.map((article) => article.category))].sort((a, b) => a.localeCompare(b));
+  const links = mergeLibraryLinks(dbLinks, linkFallbacks).filter((link) => link.url);
   const linkCategories = [...new Set(links.map((link) => link.category))].sort((a, b) => a.localeCompare(b));
-  const librarySections = [
-    { id: "personal-documents", label: "Personal", count: personalDocuments.length + resumeArtifacts.length },
-    { id: "public-documents", label: "Public", count: publicDocs.length },
-    { id: "knowledge-base", label: "Knowledge", count: knowledgeArticles.length },
-    { id: "links", label: "Links", count: links.length },
-  ];
 
   return (
     <main className="page-shell">
-      <PageHeader title="My Files" line="Everything you've uploaded and built, in one place." />
+      <PageHeader title="My Files" line="What you built, plus the forms and links worth keeping." />
 
       <FilesSegment active="saved" />
 
-      <section className="section-card">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {librarySections.map((section) => (
-            <a key={section.id} href={`#${section.id}`} className="subtle-panel block p-4">
-              <p className="text-xs font-semibold tracking-wide text-[var(--accent)]">{section.label}</p>
-              <p className="mt-2 text-2xl font-bold">{section.count}</p>
-              <p className="mt-1 text-xs text-[var(--muted)]">Open section</p>
-            </a>
-          ))}
-        </div>
+      <section className="section-card scroll-mt-28" id="built">
+        <h2 className="section-title">Resumes you built</h2>
+        {resumeArtifacts.length === 0 ? (
+          <p className="section-description">
+            Nothing yet. Resumes from the{" "}
+            <Link href="/app/tools/fitrep-bullets" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+              Master Resume Builder
+            </Link>{" "}
+            and the{" "}
+            <Link href="/app/tools/resume-targeter" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+              Targeted Resume Builder
+            </Link>{" "}
+            land here.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-[var(--line-soft)]">
+            {resumeArtifacts.map((artifact) => (
+              <li key={artifact.id} className="py-3">
+                <p className="text-xs font-semibold text-[var(--accent)]">{ARTIFACT_LABEL[artifact.artifact_type] ?? "Resume"}</p>
+                <p className="mt-0.5 break-words font-semibold">{artifact.title}</p>
+                <p className="text-xs text-[var(--muted)]">{new Date(artifact.created_at).toLocaleDateString()}</p>
+                <div className="mt-1 flex flex-wrap gap-x-5">
+                  <a className="mv-quiet" href={`/api/resume-artifacts/${artifact.id}/download?format=docx`}>
+                    <Download className="h-4 w-4" aria-hidden /> Word
+                  </a>
+                  <a className="mv-quiet" href={`/api/resume-artifacts/${artifact.id}/download`}>
+                    Plain text
+                  </a>
+                  {artifact.rendered_document_id && (
+                    <a className="mv-quiet" href={`/api/documents/${artifact.rendered_document_id}/download`}>
+                      The file as saved
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-3 text-sm text-[var(--muted)]">
+          {uploadCount === 0 ? "No uploads yet. " : `You have ${uploadCount} upload${uploadCount === 1 ? "" : "s"}. `}
+          <Link href="/app/documents" className="font-semibold text-[var(--accent)] underline underline-offset-2">
+            {uploadCount === 0 ? "Add your records" : "See them on Uploads"}
+          </Link>
+        </p>
       </section>
 
-      <details className="section-card scroll-mt-28" id="personal-documents" open>
-        <summary className="cursor-pointer text-lg font-bold">Personal Documents</summary>
-        <p className="mt-2 text-sm text-[var(--muted)]">Files you uploaded to your account.</p>
-        <div className="mt-3 grid gap-3 lg:grid-cols-2">
-          {personalDocuments.length === 0 && <p className="text-sm text-[var(--muted)]">No personal documents yet.</p>}
-          {personalDocuments.map((doc) => (
-            <article key={doc.id} className="subtle-panel p-4">
-              <p className="text-xs font-semibold tracking-wide text-[var(--accent)]">{doc.doc_type}</p>
-              <p className="mt-1 break-words font-semibold">{doc.filename}</p>
-              <p className="mt-1 text-xs text-[var(--muted)]">{new Date(doc.created_at).toLocaleString()}</p>
-              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <a className="btn btn-secondary text-sm" href={`/api/documents/${doc.id}/download`}>
-                  Download
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-        <h3 className="mt-5 text-base font-semibold">Generated Resume Artifacts</h3>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Outputs produced by resume tools, including targeted resumes.
-        </p>
-        <div className="mt-3 grid gap-3 lg:grid-cols-2">
-          {resumeArtifacts.length === 0 && <p className="text-sm text-[var(--muted)]">No generated artifacts yet.</p>}
-          {resumeArtifacts.map((artifact) => (
-            <article key={artifact.id} className="subtle-panel p-4">
-              <p className="text-xs font-semibold tracking-wide text-[var(--accent)]">{artifact.artifact_type}</p>
-              <p className="mt-1 break-words font-semibold">{artifact.title}</p>
-              <p className="mt-1 text-xs text-[var(--muted)]">{new Date(artifact.created_at).toLocaleString()}</p>
-              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <a className="btn btn-secondary text-sm" href={`/api/resume-artifacts/${artifact.id}/download`}>
-                  Export Text (.txt)
-                </a>
-                <a className="btn btn-secondary text-sm" href={`/api/resume-artifacts/${artifact.id}/download?format=docx`}>
-                  Export Word (.docx)
-                </a>
-                {artifact.rendered_document_id && (
-                  <a className="btn btn-secondary text-sm" href={`/api/documents/${artifact.rendered_document_id}/download`}>
-                    Open Saved File
-                  </a>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-        <Link href="/app/documents" className="btn btn-secondary mt-3 w-full text-sm sm:w-auto">
-          Manage Personal Documents
-        </Link>
-      </details>
-
       <details className="section-card scroll-mt-28" id="public-documents">
-        <summary className="cursor-pointer text-lg font-bold">Public Documents</summary>
+        <summary className="mv-summary text-lg font-bold">
+          Forms and templates <span className="text-sm font-semibold text-[var(--muted)]">({publicDocs.length})</span>
+        </summary>
         <p className="mt-2 text-sm text-[var(--muted)]">
           Retirement forms and ceremony templates, free to download. The{" "}
           <Link href={topicHref("request")} className="font-semibold text-[var(--accent)] underline underline-offset-2">
@@ -176,103 +149,68 @@ export default async function LibraryPage() {
           </Link>{" "}
           has them by topic, with what to know about each.
         </p>
-        <div className="mt-3 grid gap-3 lg:grid-cols-2">
-          {publicDocs.length === 0 && <p className="text-sm text-[var(--muted)]">No public documents found.</p>}
-          {publicDocs.map((file) => (
-            <article key={file.name} className="subtle-panel p-4">
-              <p className="break-words font-semibold">{file.name}</p>
-              <p className="text-xs text-[var(--muted)]">
-                {formatBytes(file.size)} - Updated {new Date(file.updatedAt).toLocaleDateString()}
-              </p>
-              <a
-                href={`/api/public-docs/${encodeURIComponent(file.name)}`}
-                className="btn btn-secondary mt-3 w-full text-sm sm:w-auto"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open
-              </a>
-            </article>
-          ))}
-        </div>
-      </details>
-
-      <details className="section-card scroll-mt-28" id="knowledge-base">
-        <summary className="cursor-pointer text-lg font-bold">Knowledge Base</summary>
-        <p className="mt-2 text-sm text-[var(--muted)]">Field-manual guidance organized by transition topic.</p>
-        <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          {knowledgeCategories.map((category) => (
-            <a key={category} href={`#knowledge-${sectionId(category)}`} className="btn btn-secondary shrink-0 !py-1.5 text-sm">
-              {category}
-            </a>
-          ))}
-        </div>
-        <div className="mt-3 space-y-4">
-          {knowledgeArticles.length === 0 && <p className="text-sm text-[var(--muted)]">No knowledge articles yet.</p>}
-          {knowledgeCategories.map((category) => {
-            const categoryArticles = knowledgeArticles.filter((article) => article.category === category);
-            return (
-              <section key={category} id={`knowledge-${sectionId(category)}`} className="scroll-mt-28">
-                <h3 className="text-base font-semibold">{category}</h3>
-                <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                  {categoryArticles.map((article) => (
-                    <article key={article.id} className="subtle-panel p-4">
-                      <p className="text-xs font-semibold tracking-wide text-[var(--accent)]">{article.category}</p>
-                      <h4 className="mt-1 text-base font-semibold leading-snug">{article.title}</h4>
-                      <p className="mt-2 line-clamp-4 whitespace-pre-line text-sm leading-6 text-[var(--muted)]">{article.content}</p>
-                      <Link href="/app/knowledge-base" className="btn btn-secondary mt-3 w-full text-sm sm:w-auto">
-                        Read In Knowledge Base
-                      </Link>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+        {publicDocs.length === 0 ? (
+          <p className="mt-3 text-sm text-[var(--muted)]">No forms or templates found.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-[var(--line-soft)]">
+            {publicDocs.map((file) => (
+              <li key={file.name}>
+                <a
+                  href={`/api/public-docs/${encodeURIComponent(file.name)}`}
+                  className="flex min-h-11 items-center justify-between gap-3 py-2 hover:text-[var(--accent)]"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="min-w-0">
+                    <span className="block break-words font-medium">{file.name}</span>
+                    <span className="block text-xs text-[var(--muted)]">{formatBytes(file.size)}</span>
+                  </span>
+                  <Download className="h-4 w-4 flex-none text-[var(--accent)]" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </details>
 
       <details className="section-card scroll-mt-28" id="links">
-        <summary className="cursor-pointer text-lg font-bold">Links</summary>
-        <p className="mt-2 text-sm text-[var(--muted)]">External tools and reference sites.</p>
-        <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          {linkCategories.map((category) => (
-            <a key={category} href={`#links-${sectionId(category)}`} className="btn btn-secondary shrink-0 !py-1.5 text-sm">
-              {category}
-            </a>
-          ))}
-        </div>
-        <div className="mt-3 space-y-3">
+        <summary className="mv-summary text-lg font-bold">
+          Links <span className="text-sm font-semibold text-[var(--muted)]">({links.length})</span>
+        </summary>
+        <p className="mt-2 text-sm text-[var(--muted)]">Official sites and tools, by subject. Each opens in a new tab.</p>
+        <div className="mt-2">
           {links.length === 0 && <p className="text-sm text-[var(--muted)]">No links yet.</p>}
           {linkCategories.map((category) => {
             const categoryLinks = links.filter((link) => link.category === category);
             const topic = topicForLink({ category });
             return (
-              <details key={category} id={`links-${sectionId(category)}`} className="subtle-panel scroll-mt-28 p-4">
-                <summary className="cursor-pointer font-semibold">
+              <details key={category} id={`links-${sectionId(category)}`} className="scroll-mt-28 border-t border-[var(--line-soft)]">
+                <summary className="mv-summary font-semibold">
                   {category} <span className="text-xs text-[var(--muted)]">({categoryLinks.length})</span>
                 </summary>
+                <ul className="mb-3">
+                  {categoryLinks.map((link) => (
+                    <li key={link.id}>
+                      <a
+                        href={link.url}
+                        className="flex min-h-11 items-center justify-between gap-3 py-1.5 hover:text-[var(--accent)]"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span className="min-w-0">
+                          <span className="block break-words font-medium leading-snug">{link.title}</span>
+                          <span className="block text-xs text-[var(--muted)]">{host(link.url)}</span>
+                        </span>
+                        <ArrowUpRight className="h-4 w-4 flex-none text-[var(--accent)]" aria-hidden />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
                 {topic && (
-                  <Link href={topicHref(topic.id)} className="mt-2 inline-block text-sm font-semibold text-[var(--accent)] underline underline-offset-2">
+                  <Link href={topicHref(topic.id)} className="mv-quiet mb-2">
                     Read about this in the Knowledge Base: {topic.title}
                   </Link>
                 )}
-                <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                  {categoryLinks.map((link) => (
-                    <article key={link.id} className="subtle-panel p-4">
-                      <h3 className="text-base font-semibold leading-snug">{link.title}</h3>
-                      {link.description && <p className="mt-1 text-sm text-[var(--muted)]">{link.description}</p>}
-                      {link.source && <p className="mt-1 text-xs text-[var(--muted)]">Source: {link.source}</p>}
-                      {link.url ? (
-                        <a href={link.url} className="btn btn-secondary mt-3 w-full text-sm sm:w-auto" target="_blank" rel="noopener noreferrer">
-                          Visit Link
-                        </a>
-                      ) : (
-                        <p className="mt-2 text-xs text-[var(--muted)]">Reference: {link.raw_reference ?? "Needs manual URL review"}</p>
-                      )}
-                    </article>
-                  ))}
-                </div>
               </details>
             );
           })}

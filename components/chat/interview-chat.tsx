@@ -199,7 +199,7 @@ function packageTabs(state: InterviewState, voice: VoiceSettings, answers: Answe
             <p className="text-[var(--muted)]">Examples to prepare for, not predictions. Put the answers in your own words.</p>
             {(pkg.likely_questions ?? []).map((q, i) => (
               <details key={i} className="chat-fold">
-                <summary>
+                <summary className="mv-summary">
                   {q.question}
                   {q.type === "difficult" ? (
                     <span className="tool-badge tool-badge-warn ml-1.5" style={{ fontSize: "0.6rem" }}>
@@ -833,7 +833,7 @@ function InterviewSession({ userId, job, resume }: Props) {
             )}
             {step.feedback.stronger_version && (
               <details className="chat-fold">
-                <summary>A stronger version</summary>
+                <summary className="mv-summary">A stronger version</summary>
                 <p className="pt-1.5 text-[var(--muted)]">{step.feedback.stronger_version}</p>
               </details>
             )}

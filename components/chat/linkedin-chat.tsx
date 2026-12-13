@@ -882,7 +882,7 @@ function LinkedinSession({ userId }: Props) {
           {top.length > 0 && <ul className="!list-none !gap-2 !pl-0">{top.map(role)}</ul>}
           {rest.length > 0 && (
             <details className="chat-fold">
-              <summary>
+              <summary className="mv-summary">
                 {rest.length} more {rest.length === 1 ? "role" : "roles"}
               </summary>
               <ul className="grid list-none gap-2 pt-2">{rest.map(role)}</ul>
@@ -1128,7 +1128,7 @@ function LinkedinSession({ userId }: Props) {
             </div>
             {!profile && savedList.length > 0 && (
               <details className="chat-fold text-sm">
-                <summary>Or open a profile you built before ({savedList.length})</summary>
+                <summary className="mv-summary">Or open a profile you built before ({savedList.length})</summary>
                 <ul className="grid gap-1.5 pt-2">
                   {savedList.map((v) => (
                     <li key={v.id} className="flex items-center justify-between gap-2">

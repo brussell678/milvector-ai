@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## Cleaner, easier pages on your phone {improvement} {draft}
+My Files, Profile, Community and Support now work the way Home and My Plan do. My Files switches between Uploads and Saved, and Saved shows the resumes you built first. Profile folds the sections you have filled in to one line each, so you see at a glance what is there. Community puts the posts first, with Start a discussion one tap away. Support already knows who you are, so you just say what happened. Every fold and button is now big enough for your thumb.
+
 ## The Knowledge Base, now by topic {improvement} {draft}
 The Knowledge Base now gathers everything on a topic in one place: your retirement request, the ceremony, retired pay and SBP, VA benefits, TRICARE, translating your MOS, the job search, SkillBridge and education. Each topic has what to know, the MilVector tool for it, the steps on your plan, and the links, forms and templates you need. Every step on your plan now links to its topic, and we fixed or removed links that no longer worked.
 

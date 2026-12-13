@@ -219,8 +219,9 @@ function FeedbackCard({
           </button>
         ))}
         <button
-          className={`btn inline-flex text-xs ${expanded ? "btn-primary" : "btn-secondary"}`}
+          className="btn btn-secondary inline-flex text-xs"
           type="button"
+          aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
         >
           {item.admin_response ? (item.admin_response ? "Edit Response" : "Respond") : "Respond"}
@@ -491,7 +492,7 @@ export function AdminPortal({
 
           {closedFeedback.length > 0 && (
             <details className={openFeedback.length > 0 ? "mt-2" : ""}>
-              <summary className="cursor-pointer list-none">
+              <summary className="mv-summary mv-summary-plain">
                 <span className="flex items-center gap-2 text-sm font-medium text-[var(--muted)]">
                   <span className="tool-kicker">Closed</span>
                   <span className="rounded-full bg-[var(--surface)] px-2 py-0.5 text-xs">{closedFeedback.length}</span>

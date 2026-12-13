@@ -1827,14 +1827,13 @@ function ShareTab({
             )}
           </div>
           <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex flex-wrap gap-2" role="group" aria-label="QR code color">
+            <div className="mv-segment" role="group" aria-label="QR code color">
               {qrOptions.map((option) => (
                 <button
                   key={option.id}
                   type="button"
                   onClick={() => setQrChoice(option.id)}
                   aria-pressed={qrChoice === option.id}
-                  className={`btn text-sm ${qrChoice === option.id ? "btn-primary" : "btn-secondary"}`}
                 >
                   {option.label}
                 </button>
@@ -1853,7 +1852,7 @@ function ShareTab({
           </div>
         </div>
         <details className="rounded-xl border border-[var(--line)] p-3">
-          <summary className="cursor-pointer text-sm font-semibold">Rules that keep it scannable</summary>
+          <summary className="mv-summary text-sm font-semibold">Rules that keep it scannable</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--muted)]">
             <li>Print it at least 1 inch square. 1.25 to 1.5 inches is comfortable on a card held in the hand.</li>
             <li>Keep the white border around it. Do not crop it tighter or stretch it.</li>

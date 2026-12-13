@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { CONFIRM_WORD } from "@/lib/account/delete";
 
@@ -38,11 +39,17 @@ export function DeleteAccount() {
   }
 
   return (
-    <section className="section-card" aria-labelledby="delete-account-title">
-      <h2 id="delete-account-title" className="section-title">
-        Delete your account
-      </h2>
-      <p className="section-description">This permanently deletes your MilVector account and everything in it. It can&apos;t be undone.</p>
+    // Folded at the bottom of Profile: it is there when needed, never in the way.
+    <details className="section-card group" aria-labelledby="delete-account-title">
+      <summary className="mv-summary mv-summary-plain items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id="delete-account-title" className="section-title">
+            Delete your account
+          </h2>
+          <p className="section-description">This permanently deletes your MilVector account and everything in it. It can&apos;t be undone.</p>
+        </div>
+        <ChevronDown className="h-5 w-5 flex-none text-[var(--muted)] transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
       <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-[var(--muted)]">
         <li>Your profile, uploaded records, and every resume and file MilVector made for you</li>
         <li>Your tool history, My Plan progress, and LinkedIn drafts</li>
@@ -69,6 +76,6 @@ export function DeleteAccount() {
           {error}
         </div>
       ) : null}
-    </section>
+    </details>
   );
 }
