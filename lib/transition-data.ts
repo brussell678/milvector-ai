@@ -1,6 +1,7 @@
 import path from "node:path";
 import { readFile } from "node:fs/promises";
 import type { PlanExtras } from "@/lib/plan";
+import { topicForPlanItem, topicHref } from "@/lib/knowledge/topics";
 
 type FallbackSupportingTask = {
   title: string;
@@ -36,6 +37,8 @@ type FallbackLink = {
   source: string | null;
   review_status: "ready" | "needs_review";
   raw_reference?: string | null;
+  /** Why the link was taken out (docs/content-review/knowledge-base.md). */
+  removed?: string;
 };
 
 type FallbackLinkPayload = {
@@ -138,9 +141,10 @@ function planExtras(task: FallbackTask): PlanExtras {
   };
 }
 
+/** The curated links: those ready to show, and those taken out (the merge drops their database rows). */
 export async function getLibraryLinkFallbacks() {
   const payload = await readJson<FallbackLinkPayload>("milvector_library_links.json");
-  return (payload.links ?? []).filter((link) => link.review_status === "ready" && !!link.url);
+  return (payload.links ?? []).filter((link) => !!link.removed || (link.review_status === "ready" && !!link.url));
 }
 
 /**
@@ -197,11 +201,16 @@ function byTimeline(a: DashboardTaskLike, b: DashboardTaskLike) {
  * member cannot use yet, such as a tool still in preview.
  */
 export function mergeDashboardTasks<T extends DashboardTaskLike>(tasks: T[], fallbackTasks: FallbackTask[], canOpen: (href: string) => boolean = () => true) {
-  const finish = (task: T): T => ({
-    ...task,
-    assistance_ref: publicDocHref(task.assistance_ref),
-    tool_link: task.tool_link && canOpen(task.tool_link) ? task.tool_link : null,
-  });
+  const finish = (task: T): T => {
+    // Each plan item links to its Knowledge Base topic (lib/knowledge/topics.ts).
+    const topic = topicForPlanItem(task.external_id);
+    return {
+      ...task,
+      knowledge_article: topic ? topicHref(topic.id) : task.knowledge_article,
+      assistance_ref: publicDocHref(task.assistance_ref),
+      tool_link: task.tool_link && canOpen(task.tool_link) ? task.tool_link : null,
+    };
+  };
 
   if (shouldUseFallbackTasks(tasks)) {
     return toFallbackDashboardTasks<T>(fallbackTasks).map(finish).sort(byTimeline);
@@ -233,39 +242,52 @@ export function mergeDashboardTasks<T extends DashboardTaskLike>(tasks: T[], fal
   }).sort(byTimeline);
 }
 
+/**
+ * The links a member sees: the database rows, with the curated file
+ * (data/milvector_library_links.json) laid over them, matched by external id,
+ * then by title and category. The curated title, category and address win, so
+ * a fix shows before the database is updated, and a link the file marks
+ * removed is dropped along with its row. Curated links missing from the
+ * database are added.
+ */
 export function mergeLibraryLinks<T extends LibraryLinkLike>(primary: T[], fallback: FallbackLink[]) {
-  const byKey = new Map<string, T>();
+  const key = (link: { title: string; category: string }) => `${normalize(link.title)}|${normalize(link.category)}`;
+  const byId = new Map(fallback.map((link) => [link.external_id, link]));
+  const byKey = new Map(fallback.map((link) => [key(link), link]));
+  const out = new Map<string, T>();
 
   for (const link of primary) {
-    byKey.set(`${normalize(link.title)}|${normalize(link.category)}`, link);
-  }
-
-  for (const fallbackLink of fallback) {
-    const key = `${normalize(fallbackLink.title)}|${normalize(fallbackLink.category)}`;
-    const existing = byKey.get(key);
-
-    if (existing) {
-      byKey.set(key, {
-        ...existing,
-        description: fallbackLink.description ?? existing.description,
-        source: fallbackLink.source ?? existing.source,
-        raw_reference: fallbackLink.raw_reference ?? existing.raw_reference,
-      });
+    const curated = (link.external_id ? byId.get(link.external_id) : undefined) ?? byKey.get(key(link));
+    if (!curated) {
+      out.set(`row:${link.id}`, link);
       continue;
     }
+    if (curated.removed) continue;
+    out.set(curated.external_id, {
+      ...link,
+      title: curated.title,
+      category: curated.category,
+      url: curated.url ?? link.url,
+      description: curated.description ?? link.description,
+      source: curated.source ?? link.source,
+      raw_reference: curated.raw_reference ?? link.raw_reference,
+    });
+  }
 
-    byKey.set(key, {
-      id: fallbackLink.external_id,
-      external_id: fallbackLink.external_id,
-      title: fallbackLink.title,
-      description: fallbackLink.description,
-      category: fallbackLink.category,
-      url: fallbackLink.url ?? "",
-      source: fallbackLink.source,
-      review_status: fallbackLink.review_status,
-      raw_reference: fallbackLink.raw_reference ?? null,
+  for (const curated of fallback) {
+    if (curated.removed || out.has(curated.external_id) || curated.review_status !== "ready" || !curated.url) continue;
+    out.set(curated.external_id, {
+      id: curated.external_id,
+      external_id: curated.external_id,
+      title: curated.title,
+      description: curated.description,
+      category: curated.category,
+      url: curated.url,
+      source: curated.source,
+      review_status: curated.review_status,
+      raw_reference: curated.raw_reference ?? null,
     } as T);
   }
 
-  return [...byKey.values()].sort((a, b) => a.title.localeCompare(b.title));
+  return [...out.values()].sort((a, b) => a.title.localeCompare(b.title));
 }

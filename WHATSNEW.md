@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead — it can
 link the case. This file is for the general changelog.
 -->
 
+## The Knowledge Base, now by topic {improvement} {draft}
+The Knowledge Base now gathers everything on a topic in one place: your retirement request, the ceremony, retired pay and SBP, VA benefits, TRICARE, translating your MOS, the job search, SkillBridge and education. Each topic has what to know, the MilVector tool for it, the steps on your plan, and the links, forms and templates you need. Every step on your plan now links to its topic, and we fixed or removed links that no longer worked.
+
 ## Fill in your Appendix J retirement request {new} {draft}
 The new Appendix J Request tool prepares your Retirement Preapplication Checklist. Pick your month and see when you can submit it, and, with your Pay Entry Base Date, any later date where your pay steps up, each one a tap from the Retirement Pay Calculator. A few quick questions point out the parts of the form that apply to you, it can write your reason line, and you download the official form filled in. You type your EDIPI and sign it yourself: MilVector never asks for it, and your Pay Entry Base Date never leaves your phone. The calculator now sits with the job search tools, so you know your retired pay before you negotiate salary.
 

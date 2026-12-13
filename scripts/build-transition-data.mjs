@@ -315,6 +315,10 @@ function main() {
   if (fs.existsSync(outTasksPath) && JSON.parse(fs.readFileSync(outTasksPath, "utf8")).curation && !process.argv.includes("--overwrite-curated")) {
     throw new Error("data/milvector_transition_tasks.json is hand-curated (see its curation field). Edit it directly, or pass --overwrite-curated.");
   }
+  // The links file too, since the Knowledge Base review (docs/content-review/knowledge-base.md).
+  if (fs.existsSync(outLinksPath) && JSON.parse(fs.readFileSync(outLinksPath, "utf8")).curation && !process.argv.includes("--overwrite-curated")) {
+    throw new Error("data/milvector_library_links.json is hand-curated (see its curation field). Edit it directly, or pass --overwrite-curated.");
+  }
   if (!fs.existsSync(workbookPath)) {
     throw new Error(`Workbook not found: ${workbookPath}`);
   }

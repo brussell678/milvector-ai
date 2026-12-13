@@ -18,7 +18,7 @@ import {
   type Frequency,
   type ReminderTask,
 } from "@/lib/reminders";
-import { getTransitionTaskFallbacks, mergeDashboardTasks } from "@/lib/transition-data";
+import { getLibraryLinkFallbacks, getTransitionTaskFallbacks, mergeDashboardTasks, mergeLibraryLinks } from "@/lib/transition-data";
 import type { DashboardTask } from "@/components/dashboard/types";
 
 // The daily reminder job (app/api/cron/reminders): for each member whose
@@ -57,7 +57,7 @@ export async function sendDueReminders(admin: SupabaseClient, now: Date = new Da
   if (!emailReady()) return { ok: false, notReady: true, error: "Email is not set up (RESEND_API_KEY and RESEND_FROM_EMAIL)." };
 
   // What every member's plan is built from, loaded once.
-  const [tasksRes, fallbacks, signoffs, articlesRes, linksRes] = await Promise.all([
+  const [tasksRes, fallbacks, signoffs, articlesRes, linksRes, curatedLinks] = await Promise.all([
     admin
       .from("transition_tasks")
       .select("id,external_id,title,description,category,phase_month,days_before_event,tool_link,knowledge_article,assistance_type,assistance_ref,assistance_notes")
@@ -65,7 +65,8 @@ export async function sendDueReminders(admin: SupabaseClient, now: Date = new Da
     getTransitionTaskFallbacks(),
     readSignoffs(),
     admin.from("knowledge_articles").select("id,title,category"),
-    admin.from("library_links").select("id,title,category,url"),
+    admin.from("library_links").select("id,external_id,title,description,category,url"),
+    getLibraryLinkFallbacks(),
   ]);
   const allTasks = mergeDashboardTasks((tasksRes.data ?? []) as DashboardTask[], fallbacks);
   const wys = signoffs?.find((row) => row.content_key === "while_you_serve");
@@ -78,7 +79,8 @@ export async function sendDueReminders(admin: SupabaseClient, now: Date = new Da
       url: `${appUrl}/knowledge-base#article-${a.id}`,
       kind: "article" as const,
     })),
-    ...((linksRes.data ?? []) as { id: string; title: string; category: string; url: string }[])
+    // The curated file wins, as on the Library page: fixed addresses, no removed links.
+    ...mergeLibraryLinks((linksRes.data ?? []) as { id: string; external_id: string | null; title: string; description: string | null; category: string; url: string }[], curatedLinks)
       .filter((l) => /^https?:\/\//.test(l.url))
       .map((l) => ({ key: `link:${l.id}`, title: l.title, category: l.category, url: l.url, kind: "link" as const })),
   ];

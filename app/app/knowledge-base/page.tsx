@@ -1,28 +1,17 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { KnowledgeBaseSections } from "@/components/knowledge-base-sections";
 import { PageHeader } from "@/components/layout/page-header";
-
-type Article = {
-  id: string;
-  title: string;
-  category: string;
-  content: string;
-};
+import { loadKnowledge } from "@/lib/knowledge/load";
 
 export default async function AppKnowledgeBasePage() {
   const supabase = await supabaseServer();
-  const { data } = await supabase
-    .from("knowledge_articles")
-    .select("id,title,category,content")
-    .order("created_at", { ascending: false });
-
-  const articles = (data ?? []) as Article[];
+  const topics = await loadKnowledge(supabase);
 
   return (
     <main className="page-shell">
-      <PageHeader title="Knowledge Base" line="Transition guidance, organized like a field manual." />
+      <PageHeader title="Knowledge Base" line="What to know, by topic, with the tools, plan steps, links and forms for each." />
 
-      <KnowledgeBaseSections articles={articles} />
+      <KnowledgeBaseSections topics={topics} />
     </main>
   );
 }

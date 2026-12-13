@@ -5,37 +5,26 @@ import { PageContainer } from "@/components/layout/page-container";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { SIGN_UP_HREF } from "@/lib/public-nav";
+import { loadKnowledge } from "@/lib/knowledge/load";
 
 export const metadata: Metadata = {
   ...pageMetadata({
     title: "Transition Knowledge Base",
-    description: "Military-to-civilian transition guidance organized by mission category, linked straight to the MilVector tool for each step.",
+    description: "Military-to-civilian transition guidance by topic: articles, vetted links, retirement forms and templates, and the MilVector tool for each step.",
     path: "/knowledge-base",
   }),
 };
 
-type Article = {
-  id: string;
-  title: string;
-  category: string;
-  content: string;
-};
-
 const heroStrip = [
   { label: "Field guidance" },
-  { label: "Mission categories" },
+  { label: "By topic" },
   { label: "Expand and act" },
   { label: "Connected to tools" },
 ];
 
 export default async function KnowledgeBasePage() {
   const supabase = await supabaseServer();
-  const { data } = await supabase
-    .from("knowledge_articles")
-    .select("id,title,category,content")
-    .order("created_at", { ascending: false });
-
-  const articles = (data ?? []) as Article[];
+  const topics = await loadKnowledge(supabase);
 
   return (
     <PageContainer className="flex flex-col gap-6" size="lg">
@@ -51,15 +40,15 @@ export default async function KnowledgeBasePage() {
               {" "}not a document dump.
             </h1>
             <p className="page-description">
-              Review mission-category guidance, expand the article you need, and move directly into the related MilVector workflow without losing context.
+              Each topic gathers what you need in one place: what to know, the retirement forms and templates, vetted links, and the MilVector tool for the job.
             </p>
           </div>
           <aside className="page-hero-aside">
             <p className="page-hero-aside-title">BEST USE</p>
             <ul className="page-hero-list">
-              <li>Start with the category closest to your current friction point.</li>
+              <li>Start with the topic you are working on now.</li>
               <li>Expand only the article you need instead of scanning a long dump.</li>
-              <li>Jump from guidance into Tools, Timeline, or Library when you are ready to act.</li>
+              <li>Open the tool or the form for it when you are ready to act.</li>
             </ul>
           </aside>
         </div>
@@ -86,7 +75,7 @@ export default async function KnowledgeBasePage() {
         </div>
       </section>
 
-      <KnowledgeBaseSections articles={articles} />
+      <KnowledgeBaseSections topics={topics} />
 
       {/* ── Dark CTA Band ──────────────────────────────────────── */}
       <section className="cta-band observe-fade">
