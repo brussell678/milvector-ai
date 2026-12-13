@@ -92,7 +92,7 @@
       "source_row": 17,
       "assistance_type": "doc",
       "assistance_ref": "./docs/public/0 - Appendix J Fillable Form.pdf",
-      "assistance_notes": "MilVector has a ready-to-use Appendix J template.",
+      "assistance_notes": "The Appendix J Request tool fills in the official form with your date and reason. The blank form is here too.",
       "supporting_tasks": [
         {
           "title": "Determine Retirement Date",
@@ -116,7 +116,8 @@
         }
       ],
       "window_days": 180,
-      "retire_only": true
+      "retire_only": true,
+      "tool_link": "/app/tools/appendix-j"
     },
     {
       "external_id": "mv-0014",

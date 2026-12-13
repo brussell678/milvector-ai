@@ -10,6 +10,7 @@ import { MosRunSchema, parseMeta, SbpRunSchema, VaRunSchema } from "@/lib/chat/m
 import { FollowUpSchema, InterviewContextSchema, JdContextSchema, LinkedinContextSchema, MasterContextSchema, MosContextSchema, ResumeContextSchema, SbpContextSchema, VaContextSchema } from "@/lib/chat/schemas";
 import { AnswerSplitter, encodeEvent, type ChatEvent } from "@/lib/chat/stream";
 import { chatToolFor, type ChatToolId } from "@/lib/chat/tools";
+import { AppendixJContextSchema } from "@/lib/chat/appendix-j";
 import { AI_MESSAGES, ChatStreamError, streamChat, type ChatTurn } from "@/lib/llm/client";
 import { promptChatSystem, type ChatContext } from "@/lib/llm/prompts-chat";
 
@@ -37,6 +38,7 @@ const SPECS = {
   interview_strategist: { context: InterviewContextSchema, run: null },
   fitrep_bullets: { context: MasterContextSchema, run: null },
   linkedin_builder: { context: LinkedinContextSchema, run: null },
+  appendix_j: { context: AppendixJContextSchema, run: null },
 } satisfies Record<ChatToolId, { context: unknown; run: unknown }>;
 
 async function handlePOST(req: Request, ctx: Ctx) {
@@ -86,6 +88,8 @@ async function handlePOST(req: Request, ctx: Ctx) {
                 ? promptChatSystem("fitrep_bullets", context.data as ChatContext["fitrep_bullets"])
                 : tool === "linkedin_builder"
                   ? promptChatSystem("linkedin_builder", context.data as ChatContext["linkedin_builder"])
+                  : tool === "appendix_j"
+                    ? promptChatSystem("appendix_j", context.data as ChatContext["appendix_j"])
             : promptChatSystem("mos_translator", context.data as ChatContext["mos_translator"]);
 
   const upstream = new AbortController();

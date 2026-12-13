@@ -1,4 +1,4 @@
-import { Calculator, Compass, Crosshair, FileText, HeartHandshake, IdCard, MessagesSquare, PartyPopper, ScanSearch, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
+import { Calculator, Compass, Crosshair, FileSignature, FileText, HeartHandshake, IdCard, MessagesSquare, PartyPopper, ScanSearch, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
 
 // One icon per tool, shared by the start picks and the full list.
 const ICONS: Record<string, LucideIcon> = {
@@ -13,6 +13,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/app/tools/sbp-advisor": HeartHandshake,
   "/app/tools/retirement-invitation": PartyPopper,
   "/app/tools/business-card": IdCard,
+  "/app/tools/appendix-j": FileSignature,
 };
 
 export const toolIcon = (href: string): LucideIcon => ICONS[href] ?? Sparkles;

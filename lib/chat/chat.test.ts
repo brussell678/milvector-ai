@@ -216,7 +216,7 @@ describe("chat rules", () => {
 
 describe("the chat tools", () => {
   it("are every AI tool with a chat, each at its own page, for every member", () => {
-    expect(Object.keys(CHAT_TOOLS)).toEqual(["mos_translator", "jd_decoder", "resume_targeter", "va_rating_navigator", "sbp_advisor", "interview_strategist", "fitrep_bullets", "linkedin_builder"]);
+    expect(Object.keys(CHAT_TOOLS)).toEqual(["mos_translator", "jd_decoder", "resume_targeter", "va_rating_navigator", "sbp_advisor", "interview_strategist", "fitrep_bullets", "linkedin_builder", "appendix_j"]);
     for (const tool of Object.values(CHAT_TOOLS)) expect(tool.href).toMatch(/^\/app\/tools\/[a-z-]+$/);
     // Phase 7 retired the classic pages and the admin switches with them.
     expect(Object.values(CHAT_TOOLS).every((tool) => !("key" in tool))).toBe(true);

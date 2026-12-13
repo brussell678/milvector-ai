@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DecisionNotice } from "@/components/tools/decision-notice";
 import { calculateIncome, decemberIncreasesBy, grossRetiredPay, projectIncome, reserveYearsOfService, type RetirementPlan } from "@/lib/retirement/calc";
 import { estimatedYears, estimateHigh3, PAY_GRADES, PAY_TABLE_YEAR, PAY_TABLE_YEARS, PENDING_RAISE_NOTES } from "@/lib/retirement/pay";
+import { CALCULATOR_YEARS, type CalculatorStart } from "@/lib/retirement/calculator-start";
 import { TAX_YEAR, type FilingStatus } from "@/lib/retirement/tax";
 import { VA_PENDING_COLA, VA_RATES_EFFECTIVE, VA_RATES_LABEL, VA_RATINGS } from "@/lib/va/compensation";
 
@@ -24,7 +25,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 // Retirement years offered: the newest pay table year and the five after it.
 // Reserve and Guard retired pay usually starts at 60, often decades after the
 // last drill, so that list runs 30 years out.
-const YEARS = Array.from({ length: 6 }, (_, i) => PAY_TABLE_YEAR + i);
+const YEARS = CALCULATOR_YEARS;
 const RESERVE_YEARS = Array.from({ length: 31 }, (_, i) => PAY_TABLE_YEAR + i);
 const NEXT_RAISE_YEAR = PAY_TABLE_YEAR + 1;
 const longDate = (iso: string) => {
@@ -58,18 +59,18 @@ function Line({ label, value, strong, muted, sign }: { label: string; value: num
   );
 }
 
-export function RetirementCalculator() {
+export function RetirementCalculator({ start = {} }: { start?: CalculatorStart } = {}) {
   // Service
   const [component, setComponent] = useState<"active" | "reserve">("active");
   const [plan, setPlan] = useState<RetirementPlan>("high3");
-  const [years, setYears] = useState("20");
-  const [months, setMonths] = useState("0");
+  const [years, setYears] = useState(String(start.years ?? 20));
+  const [months, setMonths] = useState(String(start.months ?? 0));
   const [points, setPoints] = useState("3600");
   // High-3
   const [high3Mode, setHigh3Mode] = useState<"estimate" | "enter">("estimate");
-  const [grade, setGrade] = useState("E-7");
-  const [retireMonth, setRetireMonth] = useState(0);
-  const [retireYear, setRetireYear] = useState(NEXT_RAISE_YEAR);
+  const [grade, setGrade] = useState(start.grade ?? "E-7");
+  const [retireMonth, setRetireMonth] = useState(start.retireMonth ?? 0);
+  const [retireYear, setRetireYear] = useState(start.retireYear ?? NEXT_RAISE_YEAR);
   const [promotedRecently, setPromotedRecently] = useState(false);
   const [monthsInGrade, setMonthsInGrade] = useState("12");
   const [previousGrade, setPreviousGrade] = useState("E-6");

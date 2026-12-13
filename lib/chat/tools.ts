@@ -1,7 +1,7 @@
 // The tools that have a chat view (docs/CHAT_TOOLS_PLAN.md). Shared by the
 // pages, the follow-up endpoint, and the transcript route.
 
-export type ChatToolId = "mos_translator" | "jd_decoder" | "resume_targeter" | "va_rating_navigator" | "sbp_advisor" | "interview_strategist" | "fitrep_bullets" | "linkedin_builder";
+export type ChatToolId = "mos_translator" | "jd_decoder" | "resume_targeter" | "va_rating_navigator" | "sbp_advisor" | "interview_strategist" | "fitrep_bullets" | "linkedin_builder" | "appendix_j";
 
 export type ChatToolInfo = {
   label: string;
@@ -22,6 +22,8 @@ export const CHAT_TOOLS: Record<ChatToolId, ChatToolInfo> = {
   fitrep_bullets: { label: "Master Resume Builder", toolName: "fitrep_bullets", href: "/app/tools/fitrep-bullets" },
   // Phase 6c: the LinkedIn Profile Builder.
   linkedin_builder: { label: "LinkedIn Profile Builder", toolName: "linkedin_builder", href: "/app/tools/linkedin-builder" },
+  // Phase 8: the Appendix J Request; its runs are logged after migration 0054.
+  appendix_j: { label: "Appendix J Request", toolName: "appendix_j", href: "/app/tools/appendix-j" },
 };
 
 export function chatToolFor(id: string): ChatToolInfo | null {
