@@ -4426,6 +4426,46 @@ button.home-check::after {
   text-decoration: underline;
 }
 
+/* "More on this": the articles, links and documents about one step. Each row
+   is a whole tap target, as tall as a thumb. */
+.plan-more {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-more a {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.plan-more a > svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.plan-more-label {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.plan-more li + li {
+  border-top: 1px solid var(--line);
+}
+
+.plan-more-kind {
+  color: var(--muted);
+}
+
 .plan-cluster-list {
   margin: 6px 0 0;
   padding: 0;

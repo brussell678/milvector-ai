@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getPublicDocs, publicDocTitle, publicDocUrl } from "@/lib/public-docs";
 import { getLibraryLinkFallbacks, getTransitionTaskFallbacks, mergeLibraryLinks } from "@/lib/transition-data";
 import { TOPICS, topicForArticle, topicForDoc, topicForLink, type Topic, type TopicId } from "@/lib/knowledge/topics";
+import type { KnowledgeIndex } from "@/lib/knowledge/plan-links";
 
 // Everything the Knowledge Base shows, by topic. A failed lookup leaves a
 // topic with less in it, never an error.
@@ -55,4 +56,19 @@ export async function loadKnowledge(supabase: SupabaseClient): Promise<TopicView
     docs: docs.map((d) => d.name),
     plan: plan.map((t) => ({ external_id: t.external_id, title: t.title, hidden: t.hidden })),
   });
+}
+
+/** What My Plan needs for "More on this" on each step (lib/knowledge/plan-links.ts). */
+export async function loadKnowledgeIndex(supabase: SupabaseClient): Promise<KnowledgeIndex> {
+  const [articlesRes, linksRes, curatedLinks, docs] = await Promise.all([
+    supabase.from("knowledge_articles").select("id,title"),
+    supabase.from("library_links").select("id,external_id,title,description,category,url"),
+    getLibraryLinkFallbacks(),
+    getPublicDocs(),
+  ]);
+  return {
+    articles: (articlesRes.data ?? []) as { id: string; title: string }[],
+    links: mergeLibraryLinks((linksRes.data ?? []) as LinkRow[], curatedLinks),
+    docs: docs.map((d) => d.name),
+  };
 }

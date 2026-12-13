@@ -6,6 +6,7 @@ import { monthYear, parseDay } from "@/lib/career-line";
 import { annualSchedule, reportWordFor } from "@/lib/eval-schedule";
 import { LANES, WHILE_YOU_SERVE, laneOf, planDates, type LaneId, type PlanContext, type PlanExtras } from "@/lib/plan";
 import { toolTitleFor } from "@/lib/tools/registry";
+import { moreOnThis, type KnowledgeIndex, type MoreLink } from "@/lib/knowledge/plan-links";
 
 const DAY = 86_400_000;
 
@@ -31,8 +32,8 @@ export type PlanItem = {
   taskId: string | null;
   sources: { label: string; url?: string; file?: string }[];
   note: string | null;
-  /** The Knowledge Base topic this item belongs to. */
-  readMore?: { label: string; href: string } | null;
+  /** The Knowledge Base articles, links and documents about this step (lib/knowledge/plan-links.ts). */
+  more?: MoreLink[];
   steps: { title: string; description: string | null }[];
   /** Shown to the admin only, before sign-off. */
   preview: boolean;
@@ -53,7 +54,6 @@ export type PlanTaskInput = PlanExtras & {
   assistance_type?: "tool" | "doc" | "none";
   assistance_ref?: string | null;
   assistance_notes?: string | null;
-  knowledge_article?: string | null;
   transition_supporting_tasks?: { title: string; description: string | null; order_index: number }[];
 };
 
@@ -101,9 +101,20 @@ function actionFor(task: PlanTaskInput): PlanAction | null {
   return null;
 }
 
-function taskItem(task: PlanTaskInput, done: boolean, dates: { start: Date; end: Date | null } | null, preview: boolean, autoNote: string | null): PlanItem {
+function taskItem(
+  task: PlanTaskInput,
+  done: boolean,
+  dates: { start: Date; end: Date | null } | null,
+  preview: boolean,
+  autoNote: string | null,
+  knowledge: KnowledgeIndex | undefined,
+): PlanItem {
   const start = dates ? startOfDay(dates.start) : 0;
   const end = dates?.end ? startOfDay(dates.end) : null;
+  const action = actionFor(task);
+  const sources = task.sources ?? [];
+  // Nothing twice: what the step already offers is not repeated under "More on this".
+  const already = [action?.href, ...sources.map((s) => s.url)].filter((h): h is string => !!h);
   return {
     id: `task:${task.id}`,
     lane: laneOf(task.category),
@@ -115,11 +126,11 @@ function taskItem(task: PlanTaskInput, done: boolean, dates: { start: Date; end:
     status: done ? "done" : "todo",
     when: dates ? whenText(start, end) : "Needs your EAS date",
     detail: task.description ?? "",
-    action: actionFor(task),
+    action,
     taskId: task.id.startsWith("fallback:") ? null : task.id,
-    sources: task.sources ?? [],
+    sources,
     note: task.assistance_notes ?? null,
-    readMore: task.knowledge_article ? { label: "Read about this in the Knowledge Base", href: task.knowledge_article } : null,
+    more: knowledge ? moreOnThis(task.external_id, knowledge, already) : [],
     steps: [...(task.transition_supporting_tasks ?? [])].sort((a, b) => a.order_index - b.order_index).map((s) => ({ title: s.title, description: s.description })),
     preview: preview && task.content_key === WHILE_YOU_SERVE,
     autoNote,
@@ -176,6 +187,8 @@ export function buildPlan(input: {
   profile: { branch: string | null; rank: string | null; component: string | null };
   /** The admin is previewing content that isn't live. */
   preview: boolean;
+  /** For "More on this" on each step; without it, steps show none. */
+  knowledge?: KnowledgeIndex;
   now?: Date;
 }): PlanModel {
   const now = input.now ?? new Date();
@@ -195,7 +208,7 @@ export function buildPlan(input: {
     const isDone = input.completedIds.has(task.id);
     if (isDone) done++;
     const dates = allDates.get(task.id) ?? null;
-    const item = taskItem(task, isDone, dates, input.preview, input.autoChecked?.get(task.id) ?? null);
+    const item = taskItem(task, isDone, dates, input.preview, input.autoChecked?.get(task.id) ?? null, input.knowledge);
     if (!dates) {
       undated.push(item);
       continue;

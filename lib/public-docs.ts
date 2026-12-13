@@ -24,16 +24,4 @@ export async function getPublicDocs(): Promise<PublicDoc[]> {
   }
 }
 
-export function publicDocUrl(name: string): string {
-  return `/api/public-docs/${encodeURIComponent(name)}`;
-}
-
-/** "Retirement Ceremony LOI", from "3a - Retirement Ceremony  LOI.docx". */
-export function publicDocTitle(name: string): string {
-  return name
-    .replace(/\.[a-z0-9]+$/i, "")
-    .replace(/^[0-9]+[a-z]?\s*-\s*/i, "")
-    .replace(/_/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+export { publicDocTitle, publicDocUrl } from "@/lib/public-doc-names";

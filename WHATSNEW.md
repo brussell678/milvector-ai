@@ -26,6 +26,12 @@ that reporter), use the admin composer at /app/admin/updates instead, which can
 link the case. This file is for the general changelog.
 -->
 
+## Plan steps link to what fits them {improvement} {draft}
+Tap a step on My Plan and "More on this" lists the articles, websites and documents about that step, each one tap away. Steps with nothing written about them no longer send you off to search the Knowledge Base.
+
+## Degrees with a comma stay in one piece {fix} {requested} {draft}
+On Profile, typing a comma in a degree or a training entry no longer cuts it in two, so "B.S. Business Administration, UNC (2025)" saves as one entry. If one of yours was split before, remove the pieces and add it again.
+
 ## Easier to read in dark mode {improvement} {draft}
 Green buttons in dark mode now carry dark text, so every one reads clearly. Screen readers find each page's heading and sections more easily, and a mistyped or old link now lands on a page that points you home instead of a blank error.
 
