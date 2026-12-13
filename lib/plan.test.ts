@@ -83,8 +83,8 @@ describe("who sees While you serve", () => {
 
 describe("migration 0048", () => {
   it("inserts every While you serve item exactly as the curated file has it, and stamps its version", async () => {
-    const { readFileSync } = await import("node:fs");
-    const sql = readFileSync("supabase/migrations/0048_plan_teep.sql", "utf8");
+    const { readText } = await import("@/lib/read-text");
+    const sql = readText("supabase/migrations/0048_plan_teep.sql");
     const quote = (text: string) => `'${text.replace(/'/g, "''")}'`;
     for (const task of serve.tasks) {
       expect(sql, task.external_id).toContain(`(${quote(task.external_id)}, ${quote(task.title)}, ${quote(task.description)},`);

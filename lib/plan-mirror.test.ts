@@ -2,7 +2,7 @@
 // signed off 2026-12-12. These tests hold data/milvector_transition_tasks.json
 // to that sheet, so a later edit to the data can't drift from it unnoticed.
 
-import { readFileSync } from "node:fs";
+import { readText } from "@/lib/read-text";
 import { describe, expect, it } from "vitest";
 import { planDates, taskDates, visiblePlanTasks, type PlanContext } from "@/lib/plan";
 import { getTransitionTaskFallbacks } from "@/lib/transition-data";
@@ -205,7 +205,7 @@ describe("the plan matches the signed-off MMSR sheet", () => {
 });
 
 describe("migration 0053", () => {
-  const sql = readFileSync("supabase/migrations/0053_plan_mmsr_mirror.sql", "utf8");
+  const sql = readText("supabase/migrations/0053_plan_mmsr_mirror.sql");
   const quote = (text: string) => `'${text.replace(/'/g, "''")}'`;
 
   it("inserts every new item exactly as the curated file has it", async () => {

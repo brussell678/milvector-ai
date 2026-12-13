@@ -1,4 +1,5 @@
-import { readFileSync, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
+import { readText } from "@/lib/read-text";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { ADMIN_EMAIL } from "@/lib/auth";
@@ -7,7 +8,7 @@ import { toolGroups, toolTitleFor } from "@/lib/tools/registry";
 import { mergeDashboardTasks, publicDocHref } from "@/lib/transition-data";
 
 type Fallback = Parameters<typeof mergeDashboardTasks>[1][number];
-const data = JSON.parse(readFileSync(path.join(process.cwd(), "data", "milvector_transition_tasks.json"), "utf8")) as { tasks: Fallback[] };
+const data = JSON.parse(readText(path.join(process.cwd(), "data", "milvector_transition_tasks.json"))) as { tasks: Fallback[] };
 
 function row(over: Partial<Parameters<typeof mergeDashboardTasks>[0][number]> = {}) {
   return {

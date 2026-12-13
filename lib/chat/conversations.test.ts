@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readText } from "@/lib/read-text";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACCOUNT_CHAT_TOOLS, conversationHref, conversationTitle, CONVERSATION_KEEP_DAYS, fitForSaving, isAccountChatTool, keptSince, savedChat, SaveConversationSchema, toSummary, whenUsed } from "@/lib/chat/conversations";
@@ -12,10 +12,10 @@ describe("saved chats", () => {
     expect(isAccountChatTool("sbp_advisor")).toBe(false);
     expect(SaveConversationSchema.safeParse({ id: ID, tool: "va_rating_navigator", chat: { v: 1, messages: [{}], extra: {} } }).success).toBe(false);
     // The table refuses them too.
-    const sql = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0050_jobs_and_conversations.sql"), "utf8");
+    const sql = readText(path.join(process.cwd(), "supabase", "migrations", "0050_jobs_and_conversations.sql"));
     expect(sql).toContain("check (tool in ('mos_translator', 'jd_decoder', 'resume_targeter'))");
     // 0051 adds the Phase 6 tools, still never VA or SBP.
-    const later = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0051_phase6_chat_tools.sql"), "utf8");
+    const later = readText(path.join(process.cwd(), "supabase", "migrations", "0051_phase6_chat_tools.sql"));
     expect(later).toContain("check (tool in ('mos_translator', 'jd_decoder', 'resume_targeter', 'interview_strategist', 'fitrep_bullets', 'linkedin_builder'))");
     expect(later).not.toMatch(/va_rating_navigator|sbp_advisor/);
   });

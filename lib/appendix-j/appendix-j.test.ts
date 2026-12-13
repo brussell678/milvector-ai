@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { readText } from "@/lib/read-text";
 import { describe, expect, it } from "vitest";
 import { PDFDocument, PDFSignature, PDFTextField } from "pdf-lib";
 import {
@@ -146,7 +147,7 @@ describe("the filled form", () => {
 });
 
 describe("the review sheet (docs/content-review/appendix-j.md)", () => {
-  const sheet = readFileSync("docs/content-review/appendix-j.md", "utf8");
+  const sheet = readText("docs/content-review/appendix-j.md");
 
   it("has every part of the checklist, word for word", () => {
     for (const i of CHECKLIST) {

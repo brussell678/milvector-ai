@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { CAREER_STAGE_VALUES, SEPARATION_TYPE_VALUES, isMissingCareerColumn, withoutCareerColumns } from "@/lib/career-stage";
-import { readFileSync } from "node:fs";
+import { readText } from "@/lib/read-text";
 import path from "node:path";
 
-const migration = readFileSync(path.join(process.cwd(), "supabase", "migrations", "0047_career_stage.sql"), "utf8");
+const migration = readText(path.join(process.cwd(), "supabase", "migrations", "0047_career_stage.sql"));
 
 describe("career stage", () => {
   it("matches the values migration 0047 allows", () => {

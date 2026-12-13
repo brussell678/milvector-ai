@@ -4,8 +4,8 @@ import { APPLIED_PLAN_TASK, APPLIED_PLAN_TASK_TITLE, forwardStatus, interviewHre
 
 describe("job status", () => {
   it("matches the statuses the table allows", async () => {
-    const { readFileSync } = await import("node:fs");
-    const sql = readFileSync("supabase/migrations/0050_jobs_and_conversations.sql", "utf8");
+    const { readText } = await import("@/lib/read-text");
+    const sql = readText("supabase/migrations/0050_jobs_and_conversations.sql");
     expect(sql).toContain(`check (status in (${JOB_STATUSES.map((s) => `'${s}'`).join(", ")}))`);
   });
 
