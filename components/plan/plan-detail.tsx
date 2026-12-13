@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, ChevronLeft } from "lucide-react";
 import type { PlanItem, PlanStatus } from "@/lib/plan-teep";
 import { LANES } from "@/lib/plan";
 
@@ -35,6 +35,7 @@ export function PlanDetail({
   statusOf,
   onToggle,
   onOpen,
+  onBack,
   saving,
   headingLevel = 2,
 }: {
@@ -42,16 +43,27 @@ export function PlanDetail({
   statusOf: (item: PlanItem) => PlanStatus;
   onToggle: (taskId: string) => void;
   onOpen: (item: PlanItem) => void;
+  /** Set when this item was opened from a list of items on the same day. */
+  onBack?: () => void;
   saving: string | null;
   headingLevel?: 2 | 3;
 }) {
   const lane = LANES.find((l) => l.id === item.lane);
   const status = statusOf(item);
   const Heading = headingLevel === 2 ? "h2" : "h3";
+  // A list counts what is left from the live checkboxes, not from when it opened.
+  const open = item.children?.filter((child) => statusOf(child) !== "done").length ?? 0;
+  const detailText = item.children?.length ? (open === 0 ? "All done." : `${open} of ${item.children.length} still to do.`) : item.detail;
 
   return (
     <div className="plan-detail" style={{ ["--lane" as string]: lane?.color }}>
       <div className="plan-detail-main">
+        {onBack ? (
+          <button type="button" className="plan-detail-back" onClick={onBack}>
+            <ChevronLeft size={16} aria-hidden />
+            Back to the list
+          </button>
+        ) : null}
         <p className="plan-detail-lane">
           <span className="plan-lane-dot" aria-hidden />
           {lane?.label}
@@ -62,7 +74,7 @@ export function PlanDetail({
           <span>{item.when}</span>
           <StatusPill status={status} />
         </p>
-        {item.detail ? <p className="plan-detail-text">{item.detail}</p> : null}
+        {detailText ? <p className="plan-detail-text">{detailText}</p> : null}
         {item.note ? <p className="plan-detail-note">{item.note}</p> : null}
         {item.autoNote && status === "done" ? (
           <p className="plan-detail-note">

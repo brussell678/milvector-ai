@@ -62,6 +62,11 @@ export function PlanTeep({ model, initialCompleted, alreadyDone }: { model: Plan
   const [mode, setMode] = useState<"timeline" | "list">("timeline");
   const [hidden, setHidden] = useState<ReadonlySet<LaneId>>(new Set());
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The list an item was opened from (a cluster), kept as it was opened: a
+  // cluster made on screen changes its id when one of its items is done.
+  const [parent, setParent] = useState<PlanItem | null>(null);
+  // That list, shown again after Back (null: show selectedId).
+  const [pinned, setPinned] = useState<PlanItem | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [completed, setCompleted] = useState<ReadonlySet<string>>(() => new Set(initialCompleted));
   const [saving, setSaving] = useState<string | null>(null);
@@ -135,16 +140,20 @@ export function PlanTeep({ model, initialCompleted, alreadyDone }: { model: Plan
 
   // Markers made on screen (earlier items, diamonds too close to tell apart)
   // aren't in the model, so look them up where they were placed.
-  const selected = useMemo(() => {
-    if (!selectedId) return null;
-    const direct = allItems.get(selectedId);
-    if (direct) return direct;
-    for (const { placed } of laneLayouts) {
-      const hit = placed.find((item) => item.id === selectedId);
-      if (hit) return hit;
-    }
-    return null;
-  }, [selectedId, allItems, laneLayouts]);
+  const find = useCallback(
+    (id: string | null) => {
+      if (!id) return null;
+      const direct = allItems.get(id);
+      if (direct) return direct;
+      for (const { placed } of laneLayouts) {
+        const hit = placed.find((item) => item.id === id);
+        if (hit) return hit;
+      }
+      return null;
+    },
+    [allItems, laneLayouts]
+  );
+  const selected = useMemo(() => pinned ?? find(selectedId), [pinned, find, selectedId]);
 
   const doneCount = useMemo(() => {
     let n = 0;
@@ -153,11 +162,27 @@ export function PlanTeep({ model, initialCompleted, alreadyDone }: { model: Plan
   }, [allItems, statusOf]);
 
   function open(item: PlanItem) {
+    setParent(null);
+    setPinned(null);
     setSelectedId(item.id);
     if (isPhone) setSheetOpen(true);
   }
 
-  async function toggle(taskId: string) {
+  // From a cluster's list: one item, with a way back to the list.
+  function openFromList(child: PlanItem) {
+    setParent(selected);
+    setPinned(null);
+    setSelectedId(child.id);
+  }
+
+  function backToList() {
+    if (!parent) return;
+    setPinned(parent);
+    setSelectedId(parent.id);
+    setParent(null);
+  }
+
+  async function toggle(taskId: string): Promise<boolean> {
     const next = !completed.has(taskId);
     const before = completed;
     const optimistic = new Set(completed);
@@ -174,8 +199,18 @@ export function PlanTeep({ model, initialCompleted, alreadyDone }: { model: Plan
     if (!res?.ok) {
       setCompleted(before);
       setError("That didn't save. Check your connection and try again.");
+      setSaving(null);
+      return false;
     }
     setSaving(null);
+    return true;
+  }
+
+  // Marking one of a list's items done goes back to the list, ready for the next.
+  async function toggleSelected(taskId: string) {
+    const marking = !completed.has(taskId);
+    const ok = await toggle(taskId);
+    if (ok && marking && parent) backToList();
   }
 
   const todayLeft = pct(model.today);
@@ -188,7 +223,15 @@ export function PlanTeep({ model, initialCompleted, alreadyDone }: { model: Plan
   const days = model.stats.daysToEas;
 
   const detail = selected ? (
-    <PlanDetail item={selected} statusOf={statusOf} onToggle={(id) => void toggle(id)} onOpen={open} saving={saving} headingLevel={isPhone ? 3 : 2} />
+    <PlanDetail
+      item={selected}
+      statusOf={statusOf}
+      onToggle={(id) => void toggleSelected(id)}
+      onOpen={openFromList}
+      onBack={parent ? backToList : undefined}
+      saving={saving}
+      headingLevel={isPhone ? 3 : 2}
+    />
   ) : null;
 
   return (
