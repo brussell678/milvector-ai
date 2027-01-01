@@ -6,6 +6,7 @@ import { getLibraryLinkFallbacks, mergeLibraryLinks } from "@/lib/transition-dat
 import { PageHeader } from "@/components/layout/page-header";
 import { getPublicDocs } from "@/lib/public-docs";
 import { topicForLink, topicHref } from "@/lib/knowledge/topics";
+import { savedResumeFiles, type SavedResumeDocument } from "@/lib/saved-resume-files";
 
 // My Files, Saved: what the member built, the forms and templates, and the
 // links worth keeping. Uploads have their own tab; the Knowledge Base has the
@@ -65,8 +66,9 @@ export default async function LibraryPage() {
 
   if (!user) return null;
 
-  const [uploadsRes, artifactRes, linksRes, publicDocs, linkFallbacks] = await Promise.all([
+  const [uploadsRes, resumeFilesRes, artifactRes, linksRes, publicDocs, linkFallbacks] = await Promise.all([
     supabase.from("documents").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+    supabase.from("documents").select("id,doc_type,filename,created_at").eq("user_id", user.id).in("doc_type", ["MASTER_RESUME", "TARGETED_RESUME"]).order("created_at", { ascending: false }),
     supabase
       .from("resume_artifacts")
       .select("id,artifact_type,title,created_at,rendered_document_id")
@@ -82,6 +84,7 @@ export default async function LibraryPage() {
 
   const uploadCount = uploadsRes.count ?? 0;
   const resumeArtifacts = (artifactRes.data ?? []) as ResumeArtifact[];
+  const resumeFiles = savedResumeFiles(resumeArtifacts, (resumeFilesRes.data ?? []) as SavedResumeDocument[]);
   const dbLinks = (linksRes.data ?? []) as LibraryLink[];
   const links = mergeLibraryLinks(dbLinks, linkFallbacks).filter((link) => link.url);
   const linkCategories = [...new Set(links.map((link) => link.category))].sort((a, b) => a.localeCompare(b));
@@ -94,7 +97,7 @@ export default async function LibraryPage() {
 
       <section className="section-card scroll-mt-28" id="built">
         <h2 className="section-title">Resumes you built</h2>
-        {resumeArtifacts.length === 0 ? (
+        {resumeArtifacts.length === 0 && resumeFiles.length === 0 ? (
           <p className="section-description">
             Nothing yet. Resumes from the{" "}
             <Link href="/app/tools/fitrep-bullets" className="font-semibold text-[var(--accent)] underline underline-offset-2">
@@ -126,6 +129,16 @@ export default async function LibraryPage() {
                     </a>
                   )}
                 </div>
+              </li>
+            ))}
+            {resumeFiles.map((doc) => (
+              <li key={doc.id} className="py-3">
+                <p className="text-xs font-semibold text-[var(--accent)]">{doc.doc_type === "MASTER_RESUME" ? "Master resume" : "Targeted resume"}</p>
+                <p className="mt-0.5 break-words font-semibold">{doc.filename}</p>
+                <p className="text-xs text-[var(--muted)]">{new Date(doc.created_at).toLocaleDateString()}</p>
+                <a className="mv-quiet mt-1" href={`/api/documents/${doc.id}/download`}>
+                  <Download className="h-4 w-4" aria-hidden /> Download
+                </a>
               </li>
             ))}
           </ul>

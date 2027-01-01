@@ -26,6 +26,9 @@ that reporter), use the admin composer at /app/admin/updates instead, which can
 link the case. This file is for the general changelog.
 -->
 
+## Added resumes appear in My Files, Saved {fix} {requested} {draft}
+A master or targeted resume you add now appears under Saved as well as Uploads. Resumes built in MilVector still appear just once in the Saved list.
+
 ## Plan steps link to what fits them {improvement} {draft}
 Tap a step on My Plan and "More on this" lists the articles, websites and documents about that step, each one tap away. Steps with nothing written about them no longer send you off to search the Knowledge Base.
 
