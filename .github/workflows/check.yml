@@ -24,7 +24,9 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci
+      # Not npm ci: the lock file is written on Windows and leaves out Linux-only
+      # optional packages, which npm ci refuses. --no-save keeps the lock as it is.
+      - run: npm install --no-save --no-audit --no-fund
       - run: npm run check
 
   prove:
@@ -49,7 +51,7 @@ jobs:
           old=$(git merge-base "$BASE" HEAD)
           mapfile -t tests < <(git diff --name-only --diff-filter=AM "$old" HEAD -- '*.test.ts')
           if [ "${#tests[@]}" -eq 0 ]; then echo "No tests changed."; exit 0; fi
-          npm ci
+          npm install --no-save --no-audit --no-fund
           npx vitest run "${tests[@]}"
           # The old code with only the new tests laid over it.
           git checkout --quiet --detach "$old"
