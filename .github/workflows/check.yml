@@ -1,0 +1,61 @@
+name: Check
+
+# Runs on every pull request. "check" is the same npm run check used by hand.
+# "prove" is for fixes built by the support desk (branches named rig/...): the
+# tests a fix adds must fail on the old code, or they prove nothing.
+# No secrets are used here, and the token can only read.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        if: startsWith(github.head_ref, 'rig/')
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        if: startsWith(github.head_ref, 'rig/')
+        with:
+          node-version: "22"
+          cache: npm
+      - name: New tests must fail on the old code
+        if: startsWith(github.head_ref, 'rig/')
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          old=$(git merge-base "$BASE" HEAD)
+          mapfile -t tests < <(git diff --name-only --diff-filter=AM "$old" HEAD -- '*.test.ts')
+          if [ "${#tests[@]}" -eq 0 ]; then echo "No tests changed."; exit 0; fi
+          npm ci
+          npx vitest run "${tests[@]}"
+          # The old code with only the new tests laid over it.
+          git checkout --quiet --detach "$old"
+          git checkout --quiet "${{ github.sha }}" -- "${tests[@]}"
+          if npx vitest run "${tests[@]}"; then
+            echo "::error::The new tests pass on the old code, so they do not show the problem."
+            exit 1
+          fi
+          echo "The new tests fail on the old code and pass on the new."

@@ -56,7 +56,7 @@ const privacyPoints = [
   {
     title: "Admin Review And Support",
     detail:
-      "Support cases, community moderation, and library submissions can be reviewed by the MilVector admin account so issues can be resolved and unsafe content can be managed inside the workspace.",
+      "Support cases, community moderation, and library submissions can be reviewed by the MilVector admin account so issues can be resolved and unsafe content can be managed inside the workspace. To answer support cases faster, AI assistants run by Russell Innovation Group, the company behind MilVector, read the message you send and draft a fix or a reply. Your name, email address, and phone number are removed first, and the assistants never see your account or files. A person approves every change to the site before it goes live. The AI models they use come from OpenAI and xAI.",
   },
   {
     title: "Services MilVector Uses",

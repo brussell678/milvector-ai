@@ -150,13 +150,14 @@ export async function notifyAdminNewTicket(ticket: {
   });
 }
 
+/** True only when the email service took the message. */
 export async function notifyUserAdminResponse(opts: {
   to: string;
   ticketType: string;
   ticketMessage: string;
   adminResponse: string;
-}) {
-  if (!process.env.RESEND_API_KEY || !FROM) return;
+}): Promise<boolean> {
+  if (!process.env.RESEND_API_KEY || !FROM) return false;
 
   const typeLabel = TYPE_LABELS[opts.ticketType] ?? opts.ticketType;
 
@@ -169,12 +170,13 @@ export async function notifyUserAdminResponse(opts: {
     <a class="btn" href="${APP_URL}/app/feedback">View Your Support Cases</a>
   `;
 
-  await resend().emails.send({
+  const { error } = await resend().emails.send({
     from: FROM,
     to: opts.to,
     subject: `[MilVector] Response to your ${typeLabel.toLowerCase()} support case`,
     html: baseHtml("Your Support Case Has a Response", body),
   });
+  return !error;
 }
 
 export async function notifyUserRequestShipped(opts: {
